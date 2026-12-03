@@ -119,7 +119,7 @@ const sanitize_recall = (result: unknown): unknown => {
             ...next,
             trace: {
                 ...next.trace,
-                candidates: next.trace.candidates.filter((candidate: Record<string, unknown>) => candidate.accepted === true || candidate.included === true),
+                candidates: next.trace.candidates.filter((candidate: Record<string, unknown>) => candidate.accepted === true || candidate.admitted === true || candidate.included === true),
             },
         };
     }
