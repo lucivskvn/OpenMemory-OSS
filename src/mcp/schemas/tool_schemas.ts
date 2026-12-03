@@ -65,6 +65,8 @@ export const recall_schema = {
     user_id: optional_text,
     mode: z.enum(['strict', 'historical', 'associative', 'world_grounded']),
     token_budget,
+    k: z.number().int().min(1).max(1000).optional().describe('Maximum hits (default 8 unless verbose); historical mode limits compact hits only'),
+    verbose: z.boolean().optional().describe('Return the full recall result with diagnostics instead of the compact reply (default false)'),
     include_vectors: z.boolean().optional().describe('Return the full records of the context memories, raw embedding vectors included, instead of their ids and scores (default false)'),
 };
 
@@ -162,4 +164,3 @@ export const manage_asset_schema = {
     expires_at: z.number().finite().optional(), labels: z.array(z.string().trim().min(1)).max(100).optional(),
     payload: z.record(z.string(), z.unknown()).optional(), metadata: z.record(z.string(), z.unknown()).optional(),
 };
-

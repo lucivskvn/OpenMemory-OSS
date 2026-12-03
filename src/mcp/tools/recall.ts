@@ -79,10 +79,11 @@ const shape_ranked = (result: ranked_recall, full_records: boolean) => {
 // records come only with vectors.
 const query_rank = (entry: TimelineEntry) => Number(entry.valid_at_query || entry.believed_at_query) * 2 + Number(entry.is_current);
 
-const shape_historical = (result: HistoricalRecallResult, budget: number, full_records: boolean) => {
+const shape_historical = (result: HistoricalRecallResult, budget: number, full_records: boolean, limit?: number) => {
     const { timeline, trace } = result;
     const ranked = [...timeline.entries].sort((a, b) => query_rank(b) - query_rank(a) || b.recorded_at - a.recorded_at);
-    const context = build_context_packet(ranked, budget, { query_terms: trace.intent.terms });
+    const limited = limit === undefined ? ranked : ranked.slice(0, limit);
+    const context = build_context_packet(limited, budget, { query_terms: trace.intent.terms });
     const included = new Set(context.items.map((node) => node.id));
     const kept = timeline.entries.filter((entry) => included.has(entry.id));
     const entries = full_records ? kept : kept.map(({ node: _node, ...entry }) => entry);
@@ -109,9 +110,37 @@ const shape_historical = (result: HistoricalRecallResult, budget: number, full_r
     };
 };
 
+const sanitize_recall = (result: unknown): unknown => {
+    if (!result || typeof result !== 'object') return result;
+    const value = result as Record<string, any>;
+    let next = value;
+    if (next.trace && typeof next.trace === 'object' && Array.isArray(next.trace.candidates)) {
+        next = {
+            ...next,
+            trace: {
+                ...next.trace,
+                candidates: next.trace.candidates.filter((candidate: Record<string, unknown>) => candidate.accepted === true || candidate.included === true),
+            },
+        };
+    }
+    // context.items is always a subset of items[].node (same recall pass); keep the
+    // one full copy in items[] and collapse the context duplicate to an id reference.
+    if (Array.isArray(next.items) && next.context && Array.isArray(next.context.items)) {
+        const full_node_ids = new Set(next.items.map((item: Record<string, any>) => item.node?.id).filter(Boolean));
+        next = {
+            ...next,
+            context: {
+                ...next.context,
+                items: next.context.items.map((node: Record<string, any>) => full_node_ids.has(node?.id) ? { id: node.id } : node),
+            },
+        };
+    }
+    return next;
+};
+
 // The reply body of one space's recall, the same for a single-space and an all-spaces recall.
-const shape_recall = (result: recall_result, budget: number, full_records: boolean) =>
-    'timeline' in result ? shape_historical(result, budget, full_records) : shape_ranked(result, full_records);
+const shape_recall = (result: recall_result, budget: number, full_records: boolean, limit?: number) =>
+    'timeline' in result ? shape_historical(result, budget, full_records, limit) : shape_ranked(result, full_records);
 
 // An all-spaces entry: the space's reply body, with the fields a ranked body lacks defaulted.
 const recall_entry = (space: { id: string; label: string }, body: ReturnType<typeof shape_recall>) => ({
@@ -125,13 +154,15 @@ const recall_entry = (space: { id: string; label: string }, body: ReturnType<typ
 
 export function register_recall_tool(server: mcp_server_sdk, runtime: mcp_runtime): void {
     server.registerTool('longmemory_recall', {
-        description: 'Recall memory through the selected Hydrograph mode without bypassing gates.',
+        description: 'Recall memory as budgeted context and concise hits. Use k to limit hits and verbose for full diagnostics; recall gates always apply.',
         inputSchema: recall_schema,
         annotations: { readOnlyHint: true, idempotentHint: true },
     }, async (input) => run_audited_tool(runtime, 'longmemory_recall', input, async () => {
         const scopes = read_scopes(runtime, input.space);
         const budget = input.token_budget ?? 256;
         const full_records = includes_vectors(input);
+        const verbose = input.verbose === true;
+        const k = input.k ?? (verbose ? undefined : 8);
         if (scopes === 'all') {
             const scoped_budget = per_space_budget(budget, runtime.spaces.length);
             const results = [];
@@ -149,10 +180,13 @@ export function register_recall_tool(server: mcp_server_sdk, runtime: mcp_runtim
                         text: input.query,
                         mode: input.mode,
                         token_budget: scoped_budget,
+                        k,
                         world_id,
                         permission_context: recall_permission(child.access, input.user_id, project_id),
                     });
-                    results.push(recall_entry(space, shape_recall(result, scoped_budget, full_records)));
+                    results.push(verbose
+                        ? { space: space.id, space_label: space.label, project_missing: false, ...(sanitize_recall(result) as Record<string, unknown>) }
+                        : recall_entry(space, shape_recall(result, scoped_budget, full_records, k)));
                 } catch (error) {
                     // One inaccessible or damaged partition must not hide the other spaces' results.
                     results.push({
@@ -180,13 +214,16 @@ export function register_recall_tool(server: mcp_server_sdk, runtime: mcp_runtim
             text: input.query,
             mode: input.mode,
             token_budget: budget,
+            k,
             world_id,
             permission_context: recall_permission(child.access, input.user_id, project_id),
         });
-        return {
-            ...shape_recall(result, budget, full_records),
-            space: space.id,
-            space_label: space.label,
-        };
+        return verbose
+            ? { ...(sanitize_recall(result) as Record<string, unknown>), space: space.id, space_label: space.label }
+            : {
+                ...shape_recall(result, budget, full_records, k),
+                space: space.id,
+                space_label: space.label,
+            };
     }));
 }
