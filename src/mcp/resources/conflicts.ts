@@ -24,7 +24,7 @@ export function register_conflicts_resource(server: mcp_server_sdk, runtime: mcp
         description: 'Unresolved project memory contradictions', mimeType: 'application/json',
     }, async (uri, values) => {
         const parsed = project_resource_schema.parse({ project_id: variable(values, 'project_id') });
-        const project_id = resolve_project(runtime.access, parsed.project_id)!;
+        const project_id = runtime.resolve_project_id(resolve_project(runtime.access, parsed.project_id));
         const manager = await runtime.find_project(project_id);
         if (!manager) return missing_project_resource(uri, project_id, runtime.space, { conflicts: [] });
         const result = await manager.recallProject(project_id, { text: '', token_budget: 256 }, 'project_historical');

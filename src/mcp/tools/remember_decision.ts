@@ -27,7 +27,7 @@ export function register_remember_decision_tool(server: mcp_server_sdk, runtime:
         const space = runtime.write_scope(input.space);
         const child = runtime.for_space(space.id);
         assert_write_allowed(child.access, 'longmemory_remember_decision');
-        const project_id = resolve_project(child.access, input.project_id)!;
+        const project_id = child.resolve_project_id(resolve_project(child.access, input.project_id));
         const manager = await child.project(project_id, { create: true });
         const memory_id = await manager.ingestProjectEvent(project_id, {
             kind: 'decision', text: input.decision, topic: input.decision,

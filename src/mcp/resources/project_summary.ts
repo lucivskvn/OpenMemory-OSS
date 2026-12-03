@@ -24,7 +24,7 @@ export function register_project_summary_resource(server: mcp_server_sdk, runtim
         description: 'Current project summary and high-level state', mimeType: 'application/json',
     }, async (uri, values) => {
         const parsed = project_resource_schema.parse({ project_id: variable(values, 'project_id') });
-        const project_id = resolve_project(runtime.access, parsed.project_id)!;
+        const project_id = runtime.resolve_project_id(resolve_project(runtime.access, parsed.project_id));
         const manager = await runtime.find_project(project_id);
         if (!manager) return missing_project_resource(uri, project_id, runtime.space, { project_summary: project_id });
         return json_resource(uri, {

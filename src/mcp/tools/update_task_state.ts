@@ -27,7 +27,7 @@ export function register_update_task_state_tool(server: mcp_server_sdk, runtime:
         const space = runtime.write_scope(input.space);
         const child = runtime.for_space(space.id);
         assert_write_allowed(child.access, 'longmemory_update_task_state');
-        const project_id = resolve_project(child.access, input.project_id)!;
+        const project_id = child.resolve_project_id(resolve_project(child.access, input.project_id));
         const manager = await child.project(project_id, { create: true });
         const task_memory_id = await manager.ingestProjectEvent(project_id, {
             kind: 'task', text: input.task, topic: input.task, status: input.status,

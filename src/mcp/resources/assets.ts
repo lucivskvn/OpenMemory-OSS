@@ -29,7 +29,7 @@ export function register_assets_resources(server: mcp_server_sdk, runtime: mcp_r
         description: 'Governed memory assets visible to this MCP identity', mimeType: 'application/json',
     }, async (uri, values) => {
         const parsed = project_resource_schema.parse({ project_id: variable(values, 'project_id') });
-        const project_id = resolve_project(runtime.access, parsed.project_id)!;
+        const project_id = runtime.resolve_project_id(resolve_project(runtime.access, parsed.project_id));
         const manager = await runtime.find_project(project_id);
         if (!manager) return missing_project_resource(uri, project_id, runtime.space, { assets: [] });
         const assets = [];
@@ -40,7 +40,7 @@ export function register_assets_resources(server: mcp_server_sdk, runtime: mcp_r
         description: 'One governed memory asset with policy and binding metadata', mimeType: 'application/json',
     }, async (uri, values) => {
         const parsed = project_resource_schema.parse({ project_id: variable(values, 'project_id') });
-        const project_id = resolve_project(runtime.access, parsed.project_id)!;
+        const project_id = runtime.resolve_project_id(resolve_project(runtime.access, parsed.project_id));
         const asset_id = variable(values, 'asset_id');
         const manager = await runtime.find_project(project_id);
         if (!manager) return missing_project_resource(uri, project_id, runtime.space, { asset_id, assets: [] });

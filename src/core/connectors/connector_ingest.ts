@@ -66,55 +66,60 @@ export async function sync_connector(connector: Connector, memory: Pick<long_mem
     };
     const retries = Math.max(0, options.retry_failed ?? 2);
     let cursor_dirty = false;
-    for await (const item of connector.sync({ mode, cursor, signal: options.signal })) {
-        options.signal?.throwIfAborted();
-        report.discovered++;
-        report[item.event]++;
-        if (item.event === 'unchanged') continue;
-        const previous = cursor.items[item.external_id] ?? null;
-        let last: unknown;
-        let plan: HydrographImportPlan | null = null;
-        for (let attempt = 1; attempt <= retries + 1; attempt++) {
-            try {
-                if (!plan) {
-                    const mapped = await connector.mapToHydrograph(item, {
-                        connector_id: connector.id,
-                        source_type: connector.source_type,
-                        now: now(),
-                        previous: previous ? { checksum: previous.checksum, node_ids: previous.node_ids, version: previous.version } : null,
-                        default_permission: options.default_permission ?? public_permission(),
-                    });
-                    plan = options.transform_plan ? await options.transform_plan(mapped, item) : mapped;
-                    report.plans.push(plan);
+    try {
+        for await (const item of connector.sync({ mode, cursor, signal: options.signal })) {
+            options.signal?.throwIfAborted();
+            report.discovered++;
+            report[item.event]++;
+            if (item.event === 'unchanged') continue;
+            const previous = cursor.items[item.external_id] ?? null;
+            let last: unknown;
+            let plan: HydrographImportPlan | null = null;
+            for (let attempt = 1; attempt <= retries + 1; attempt++) {
+                try {
+                    if (!plan) {
+                        const mapped = await connector.mapToHydrograph(item, {
+                            connector_id: connector.id,
+                            source_type: connector.source_type,
+                            now: now(),
+                            previous: previous ? { checksum: previous.checksum, node_ids: previous.node_ids, version: previous.version } : null,
+                            default_permission: options.default_permission ?? public_permission(),
+                        });
+                        plan = options.transform_plan ? await options.transform_plan(mapped, item) : mapped;
+                        report.plans.push(plan);
+                    }
+                    if (!report.dry_run) {
+                        const applied = await memory.applyImportPlan(plan);
+                        report.applied_plans++;
+                        report.node_ids.push(...applied.node_ids);
+                        report.edge_ids.push(...applied.edge_ids);
+                        report.world_ids.push(...applied.world_ids);
+                        cursor.items[item.external_id] = {
+                            checksum: plan.checksum,
+                            version: item.document?.version ?? item.ref.version ?? plan.checksum,
+                            node_ids: applied.node_ids,
+                            synced_at: now(),
+                            deleted: item.event === 'deleted',
+                        };
+                        cursor.position = item.id;
+                        cursor.updated_at = now();
+                        cursor_dirty = true;
+                    }
+                    last = null;
+                    break;
+                } catch (error) {
+                    last = error;
                 }
-                if (!report.dry_run) {
-                    const applied = await memory.applyImportPlan(plan);
-                    report.applied_plans++;
-                    report.node_ids.push(...applied.node_ids);
-                    report.edge_ids.push(...applied.edge_ids);
-                    report.world_ids.push(...applied.world_ids);
-                    cursor.items[item.external_id] = {
-                        checksum: plan.checksum,
-                        version: item.document?.version ?? item.ref.version ?? plan.checksum,
-                        node_ids: applied.node_ids,
-                        synced_at: now(),
-                        deleted: item.event === 'deleted',
-                    };
-                    cursor.position = item.id;
-                    cursor.updated_at = now();
-                    cursor_dirty = true;
-                }
-                last = null;
-                break;
-            } catch (error) {
-                last = error;
             }
+            if (last) report.failures.push({ item_id: item.id, attempts: retries + 1, message: last instanceof Error ? last.message : String(last) });
         }
-        if (last) report.failures.push({ item_id: item.id, attempts: retries + 1, message: last instanceof Error ? last.message : String(last) });
+        report.completed_at = now();
+        return report;
+    } finally {
+        // Persist once per sync, including after a mid-sync failure: every shipped
+        // cursor store is in-memory, so per-item setCursor only paid a full
+        // structuredClone of the cursor for each item while offering no durability
+        // a process crash could use anyway.
+        if (cursor_dirty && !report.dry_run) await connector.setCursor(cursor);
     }
-    // Persist once per sync: every shipped cursor store is in-memory, so per-item
-    // setCursor only paid a full structuredClone of the cursor for each item.
-    if (cursor_dirty && !report.dry_run) await connector.setCursor(cursor);
-    report.completed_at = now();
-    return report;
 }
