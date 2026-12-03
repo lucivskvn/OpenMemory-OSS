@@ -65,6 +65,7 @@ export async function sync_connector(connector: Connector, memory: Pick<long_mem
         started_at, completed_at: started_at,
     };
     const retries = Math.max(0, options.retry_failed ?? 2);
+    let cursor_dirty = false;
     for await (const item of connector.sync({ mode, cursor, signal: options.signal })) {
         options.signal?.throwIfAborted();
         report.discovered++;
@@ -101,7 +102,7 @@ export async function sync_connector(connector: Connector, memory: Pick<long_mem
                     };
                     cursor.position = item.id;
                     cursor.updated_at = now();
-                    await connector.setCursor(cursor);
+                    cursor_dirty = true;
                 }
                 last = null;
                 break;
@@ -111,6 +112,9 @@ export async function sync_connector(connector: Connector, memory: Pick<long_mem
         }
         if (last) report.failures.push({ item_id: item.id, attempts: retries + 1, message: last instanceof Error ? last.message : String(last) });
     }
+    // Persist once per sync: every shipped cursor store is in-memory, so per-item
+    // setCursor only paid a full structuredClone of the cursor for each item.
+    if (cursor_dirty && !report.dry_run) await connector.setCursor(cursor);
     report.completed_at = now();
     return report;
 }
