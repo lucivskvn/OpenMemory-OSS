@@ -41,6 +41,20 @@ export function parse_markdown_sections(content: string): markdown_section[] {
     }
     if (!headings.length) return [{ key: 'document', heading: 'Document', level: 1, path: ['Document'], content, start_line: 1, end_line: lines.length, checksum: hash(content) }];
     const sections: markdown_section[] = [];
+    const first = headings[0].line;
+    const preamble = lines.slice(0, first).join('\n').trim();
+    if (preamble) {
+        sections.push({
+            key: 'preamble:1',
+            heading: 'Preamble',
+            level: 0,
+            path: ['Preamble'],
+            content: preamble,
+            start_line: 1,
+            end_line: first,
+            checksum: hash(preamble),
+        });
+    }
     const path: string[] = [];
     for (let index = 0; index < headings.length; index++) {
         const current = headings[index];
