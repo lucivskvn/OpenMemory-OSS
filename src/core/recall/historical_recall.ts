@@ -14,7 +14,6 @@
 
 
 import type { HydroEdge } from '../types/hydro_edge.js';
-import type { HydroNode } from '../types/hydro_node.js';
 import type { GateContext } from '../types/recall_mode.js';
 import { can_access_node } from './mode_gates.js';
 import { plan_strict_recall, type RecallDeps } from './recall_planner.js';

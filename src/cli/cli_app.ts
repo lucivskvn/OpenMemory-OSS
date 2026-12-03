@@ -100,7 +100,7 @@ const help = {
     commands: [
         'status', 'init', 'doctor', 'serve [--host <host>] [--port <port>] [--mcp-http]', 'mcp [--read-only] [--server <url> --token-file <path>] [--space <space>]',
         'migrate --from <legacy.db> --to <longmemory.db> [--report <report.json>]',
-        'ingest "memory" [--stdin] [--type <type>] [--source <source>]', 'recall "query" --mode <mode> [--k <n>] [--brief | --full] [--include-vectors]', 'explain <memory-id>',
+        'ingest "memory" [--stdin] [--type <type>] [--source <source>]', 'recall "query" --mode <mode> [--k <n>] [--brief] [--include-vectors]', 'explain <memory-id>',
         'timeline <entity|project|memory>', 'memory list [--limit <n>] [--status <status>]',
         'maintenance decay [--limit <n>] [--all]', 'maintenance reinforce <memory-id>',
         'bench', 'project <init|context|handoff|decisions|tasks|conflicts>',

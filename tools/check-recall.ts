@@ -34,7 +34,7 @@ async function cli(db_path: string, args: string[], expected_code = 0) {
 
 async function check_cli_output(db_path: string) {
     const args = ['recall', 'release checklist', '--mode', 'strict', '--k', '2', '--token-budget', '300'];
-    const full = await cli(db_path, [...args, '--full']);
+    const full = await cli(db_path, args);
     const brief = await cli(db_path, [...args, '--brief']);
     const vectors = await cli(db_path, [...args, '--include-vectors']);
     assert.equal(full.hits.length, 2);
@@ -55,7 +55,7 @@ async function check_cli_output(db_path: string) {
         assert.ok(result.hits.length <= 1);
         assert.ok(result.context.tokens_used <= 64);
     }
-    for (const invalid of [['--brief', '--full'], ['--brief', '--include-vectors'], ['--k', '0'], ['--k', '1.5']]) {
+    for (const invalid of [['--full'], ['--brief', '--include-vectors'], ['--k', '0'], ['--k', '1.5']]) {
         await cli(db_path, [...args, ...invalid], 2);
     }
 }

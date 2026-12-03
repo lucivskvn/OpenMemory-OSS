@@ -77,7 +77,7 @@ function derive_contract(pattern: ConsolidationPattern, override: Partial<Contra
     return { ...inherited, ...override };
 }
 
-function derived_provenance(pattern: ConsolidationPattern, now: number): Provenance {
+function derived_provenance(pattern: ConsolidationPattern): Provenance {
     const source_trace: SourceTraceEntry[] = pattern.sources.flatMap((node) => [
         ...node.provenance.source_trace,
         { source_id: node.id, ref: node.content_hash, at: node.temporal.recorded_at },
@@ -174,7 +174,7 @@ function build_semantic(pattern: ConsolidationPattern, ctx: ConsolidationContext
             salience: Math.min(1, pattern.signals.salience + 0.1),
         },
         vectors: { semantic: avg_vector(pattern.sources), type_vector: null, world_vector: newest.vectors.world_vector },
-        provenance: derived_provenance(pattern, ctx.now),
+        provenance: derived_provenance(pattern),
     });
 }
 
@@ -205,7 +205,7 @@ function build_corrected(pattern: ConsolidationPattern, ctx: ConsolidationContex
             salience: Math.min(1, pattern.signals.salience + 0.1),
         },
         vectors: { semantic: pattern.fact.vector, type_vector: null, world_vector: newest.vectors.world_vector },
-        provenance: derived_provenance(pattern, ctx.now),
+        provenance: derived_provenance(pattern),
     });
 }
 
@@ -224,7 +224,7 @@ export function consolidate_memories(
             continue;
         }
         const contract = derive_contract(pattern, ctx.contract);
-        const provenance = derived_provenance(pattern, ctx.now);
+        const provenance = derived_provenance(pattern);
         const vector = avg_vector(pattern.sources);
         let memory: HydroNode | null;
         if (pattern.kind === 'procedural') {

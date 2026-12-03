@@ -133,7 +133,7 @@ test('mcp fails loudly on a corrupt client config', async () => {
 
 test('mcp exits 6 when the remote rejects the token and never prints it', async () => {
     const fixture = with_home();
-    const server = createServer((request, response) => {
+    const server = createServer((_request, response) => {
         response.statusCode = 401;
         response.setHeader('content-type', 'application/json');
         response.end(JSON.stringify({ jsonrpc: '2.0', error: { code: -32603, message: 'unauthorized' }, id: null }));

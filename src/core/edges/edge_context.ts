@@ -24,7 +24,6 @@ import type {
 import type { NodeState } from '../types/node_state.js';
 import type { Provenance, SourceTraceEntry } from '../types/provenance.js';
 import type { Contradiction } from '../types/contradiction.js';
-import { clamp01 } from '../math/utility.js';
 
 export type EdgeAuditEntry = {
     edge_id: string;

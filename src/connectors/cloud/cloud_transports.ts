@@ -169,7 +169,7 @@ export class onedrive_transport extends oauth_transport {
     }
 
     private start_url(search?: string): string {
-        if (search) return `https://graph.microsoft.com/v1.0/me/drive/root/search(q='${encode(search)}')?$top=${this.options.page_size ?? 100}`;
+        if (search) return `https://graph.microsoft.com/v1.0/me/drive/root/search(q='${encode(search).replace(/'/g, '%27')}')?$top=${this.options.page_size ?? 100}`;
         const root = this.options.root_path ? `/root:/${this.options.root_path.replace(/^\/+|\/+$/g, '')}:/children` : '/root/children';
         return `https://graph.microsoft.com/v1.0/me/drive${root}?$top=${this.options.page_size ?? 100}`;
     }

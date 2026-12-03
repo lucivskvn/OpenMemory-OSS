@@ -66,6 +66,7 @@ function split_speaker(text: string): { speaker: string; body: string } {
     if (!match) return { speaker: '', body: text || '' };
     const candidate = match[1].trim();
     if (!candidate || /[.!?,;]/.test(candidate) || candidate.split(/\s+/).length > 2) return { speaker: '', body: text || '' };
+    if (!/^[A-Z][A-Za-z' -]{0,31}$/.test(candidate) && !/^speaker\s*\d+$/i.test(candidate)) return { speaker: '', body: text || '' };
     return { speaker: candidate, body: match[2] };
 }
 

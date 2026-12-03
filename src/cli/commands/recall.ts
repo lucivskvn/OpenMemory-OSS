@@ -24,12 +24,12 @@ import { compact_recall, recall_hits, strip_vectors_replacer } from '../../core/
 import { cli_error, exit_codes } from '../output/errors.js';
 
 export const recall_command: cli_command = async (context) => {
-    command_flags(context, ['query', 'mode', 'valid-time', 'recorded-time', 'at', 'k', 'world', 'brief', 'full', 'include-vectors']);
+    command_flags(context, ['query', 'mode', 'valid-time', 'recorded-time', 'at', 'k', 'world', 'brief', 'include-vectors']);
     const query = require_value(positional(context) ?? flag(context, 'query'), 'recall query');
     const mode = mode_flag(context);
     const brief = has(context, 'brief');
-    if (brief && (has(context, 'full') || has(context, 'include-vectors'))) {
-        throw new cli_error('validation_error', '--brief cannot be combined with --full or --include-vectors', exit_codes.validation);
+    if (brief && has(context, 'include-vectors')) {
+        throw new cli_error('validation_error', '--brief cannot be combined with --include-vectors', exit_codes.validation);
     }
     const k = number_flag(context, 'k', brief ? 8 : undefined);
     if (k !== undefined && (!Number.isInteger(k) || k < 1 || k > 1000)) {

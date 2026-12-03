@@ -16,6 +16,10 @@ packages:
   - integrations/n8n-nodes-longmemory
   - integrations/opencode-longmemory
 
+overrides:
+  proxy-addr: ">=2.0.8"
+  cross-spawn: ">=7.1.0"
+
 allowBuilds:
   esbuild: true
   better-sqlite3: true

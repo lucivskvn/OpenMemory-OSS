@@ -14,7 +14,7 @@
 
 
 import type { cli_colors } from '../theme/colors.js';
-import { pad, repeat, truncate, visible_length, wrap_text } from '../theme/layout.js';
+import { pad, repeat, truncate, wrap_text } from '../theme/layout.js';
 import { traffic_dots } from './panel.js';
 
 export type utility_window_options = {

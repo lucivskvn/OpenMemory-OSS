@@ -11,7 +11,6 @@ import {
     ListResourceTemplatesRequestSchema, ListResourcesRequestSchema, ListToolsRequestSchema,
     PromptListChangedNotificationSchema, ReadResourceRequestSchema,
     ResourceListChangedNotificationSchema, ToolListChangedNotificationSchema,
-    type Tool,
 } from '@modelcontextprotocol/sdk/types.js';
 import {
     create_remote_mcp_proxy, inject_tool_arguments, resolve_proxy_project_id,

@@ -14,7 +14,7 @@
 
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -74,7 +74,7 @@ test('auth:status verifies a remote config and reports the user without the toke
 
 test('auth:status fails with a permission exit when the token is rejected', async () => {
     const fixture = with_home();
-    const server = createServer((request, response) => { response.statusCode = 401; response.end('{}'); });
+    const server = createServer((_request, response) => { response.statusCode = 401; response.end('{}'); });
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
     const address = server.address();
     const url = `http://127.0.0.1:${(address as { port: number }).port}`;
