@@ -36,21 +36,35 @@ export const status_command: cli_command = async (context) => {
     const result = await with_read_memory(context, async (memory) => {
         const stats = await memory.getStats();
         const scope = await resolve_project_scope(memory, context.project_id);
-        const historical = await memory.recall({ text: '', mode: 'historical', world_id: scope.root?.id, token_budget: 512, permission_context: { user_id: context.user_id, project_ids: [context.project_id] } });
-        const entries = 'timeline' in historical ? historical.timeline.entries : [];
         const scoped_worlds = scope.legacy ? (await memory.listWorlds()).length : scope.world_ids.size;
         const configured = Object.keys(load_local_config(detect_cwd_project(context.cwd).root).connectors ?? {}).length;
+        const base = {
+            ok: true, project: { id: context.project_id, name: context.project_name, initialized: scope.initialized }, db_path: context.db_path,
+            server: { status: 'not_checked', configured: server_configured }, mcp: { status: 'available' }, connectors: { available: connector_definitions.length, configured },
+            last_sync: null, benchmark_health: 'not_run',
+        };
+        // Counts only need node state, not a timeline: skip the recall pass entirely
+        // unless the caller asked for recent memory records.
+        if (memory_limit === 0 && memory.nodeStats) {
+            const nodes = await memory.nodeStats({ world_ids: scope.legacy ? undefined : [...scope.world_ids] });
+            return {
+                ...base,
+                memory: { ...stats, nodes: nodes.total, worlds: scoped_worlds, active: nodes.active, grounded: nodes.grounded, superseded: nodes.superseded },
+                recent_memories: [], active_decisions: nodes.active_decisions, unresolved_conflicts: nodes.contradicted,
+            };
+        }
+        const historical = await memory.recall({ text: '', mode: 'historical', world_id: scope.root?.id, token_budget: 512, permission_context: { user_id: context.user_id, project_ids: [context.project_id] } });
+        const entries = 'timeline' in historical ? historical.timeline.entries : [];
         const decisions = entries.filter((entry) => entry.node.metadata.project_event_kind === 'decision' && entry.node.state.status === 'active').length;
         const conflict_ids = new Set(entries.flatMap((entry) => entry.node.state.status === 'contradicted' ? [entry.node.id] : []));
         return {
-            ok: true, project: { id: context.project_id, name: context.project_name, initialized: scope.initialized }, db_path: context.db_path,
-            server: { status: 'not_checked', configured: server_configured }, mcp: { status: 'available' }, connectors: { available: connector_definitions.length, configured },
+            ...base,
             memory: { ...stats, nodes: entries.length, worlds: scoped_worlds, active: entries.filter((entry) => entry.node.state.status === 'active').length, grounded: entries.filter((entry) => entry.node.grounding.worlddb_ref).length, superseded: entries.filter((entry) => entry.node.temporal.superseded_at !== null).length },
             recent_memories: entries.map((entry) => entry.node)
                 .sort((left, right) => right.temporal.observed_at - left.temporal.observed_at || left.id.localeCompare(right.id))
                 .slice(0, memory_limit)
                 .map(memory_summary),
-            active_decisions: decisions, unresolved_conflicts: conflict_ids.size, last_sync: null, benchmark_health: 'not_run',
+            active_decisions: decisions, unresolved_conflicts: conflict_ids.size,
         };
     });
     emit(context, result, () => {

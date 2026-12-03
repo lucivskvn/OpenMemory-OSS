@@ -204,8 +204,19 @@ export class IngestEngine {
         }
         if (fact) this.worlddb.upsert(fact);
         const staged_edges = this.relationships_for(draft, parsed, grounding);
+        // Consolidation must stay inside one memory scope — the world directly
+        // under the engine root (a personal/zone world or a project root and its
+        // descendants). Without this, pattern detection could merge content
+        // across users or projects into a single derived memory.
         const context_nodes = this.auto_consolidate
-            ? this.graph.node_list()
+            ? (() => {
+                const worlds = new Map(this.worlds.world_list().map((world) => [world.id, world]));
+                const scope_of = new Map<string, string>();
+                for (const world of worlds.values()) scope_of.set(world.id, this.consolidation_scope(world.id, worlds));
+                const scope = scope_of.get(draft.world.world_id) ?? draft.world.world_id;
+                const scoped_worlds = new Set([...scope_of].filter(([, value]) => value === scope).map(([id]) => id));
+                return this.graph.node_list().filter((node) => scoped_worlds.has(node.world.world_id));
+            })()
             : [...new Set(staged_edges.flatMap((edge) => [edge.from, edge.to]))]
                 .flatMap((id) => this.graph.get_node(id) ?? []);
         const context = new EdgeContext({ now: at, nodes: context_nodes });
@@ -283,6 +294,22 @@ export class IngestEngine {
         };
         result_sketch_operations.set(result, sketch_operations);
         return result;
+    }
+
+    // The consolidation boundary is the world directly under the engine root:
+    // each personal/zone world and each project root anchors its own scope, so
+    // derived memories can merge within a scope but never across scopes.
+    private consolidation_scope(world_id: string, worlds: ReadonlyMap<string, World>): string {
+        let current = worlds.get(world_id);
+        if (!current) return world_id;
+        const seen = new Set<string>([current.id]);
+        while (current.parent_world_id !== null && current.parent_world_id !== this.root_world_id && !seen.has(current.parent_world_id)) {
+            seen.add(current.parent_world_id);
+            const parent = worlds.get(current.parent_world_id);
+            if (!parent) return current.id;
+            current = parent;
+        }
+        return current.id;
     }
 
     private select_world(parsed: ParsedPerception): World {

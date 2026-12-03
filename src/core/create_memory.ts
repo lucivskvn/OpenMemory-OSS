@@ -147,6 +147,15 @@ export type timeline_params = {
     permission_context?: GateContext['permission_context'];
 };
 
+export type memory_node_stats = {
+    total: number;
+    active: number;
+    grounded: number;
+    superseded: number;
+    contradicted: number;
+    active_decisions: number;
+};
+
 export type memory_stats = {
     store: memory_store_kind;
     nodes: number;
@@ -170,6 +179,12 @@ export interface long_memory {
     resolveEntity(input: EntityMention): Promise<ReturnType<IngestEngine['resolver']['resolve']>>;
     getTimeline(params?: timeline_params): Promise<HistoricalRecallResult>;
     getStats(): Promise<memory_stats>;
+    // Aggregate node-state counters over the working set, without building a
+    // timeline, supersession chains, or a recall trace. `world_ids` restricts
+    // the count to those worlds; omit it to count every world. Optional so
+    // alternative long_memory implementations can skip it — callers must
+    // handle its absence.
+    nodeStats?(params?: { world_ids?: readonly string[] }): Promise<memory_node_stats>;
     recallMultilingual(query: crosslingual_recall_query): Promise<crosslingual_recall_result>;
     applyImportPlan(plan: HydrographImportPlan): Promise<hydrograph_import_result>;
     // The vector applyImportPlan stores for a planned node with this content: the same provider,
@@ -545,6 +560,20 @@ export function create_memory(config: memory_config = {}): long_memory {
                 consolidation_enabled: cfg.enable_consolidation,
                 closed,
             };
+        },
+        async nodeStats(params = {}) {
+            const world_ids = params.world_ids ? new Set(params.world_ids) : null;
+            const stats: memory_node_stats = { total: 0, active: 0, grounded: 0, superseded: 0, contradicted: 0, active_decisions: 0 };
+            for (const node of engine.graph.node_list()) {
+                if (world_ids && !world_ids.has(node.world.world_id)) continue;
+                stats.total++;
+                if (node.state.status === 'active') stats.active++;
+                if (node.state.status === 'contradicted') stats.contradicted++;
+                if (node.temporal.superseded_at !== null) stats.superseded++;
+                if (node.grounding.worlddb_ref) stats.grounded++;
+                if (node.state.status === 'active' && node.metadata.project_event_kind === 'decision') stats.active_decisions++;
+            }
+            return stats;
         },
         async recallMultilingual(query) {
             ensure_open();

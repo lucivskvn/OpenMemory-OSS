@@ -67,6 +67,7 @@ export class github_transport extends connector_transport {
     private readonly include_file_history: boolean;
     private readonly max_file_history: number;
     private readonly cache = new Map<string, cache_entry>();
+    private static readonly MAX_CACHE_ENTRIES = 500;
     private repository_cache: json | null = null;
     private rate_limit: Record<string, unknown> = {};
 
@@ -337,6 +338,10 @@ export class github_transport extends connector_transport {
         };
         if (response.status === 304 && cached) return cached.data;
         const data = await response.json() as unknown;
+        if (this.cache.size >= github_transport.MAX_CACHE_ENTRIES) {
+            const oldest = this.cache.keys().next().value;
+            if (oldest !== undefined) this.cache.delete(oldest);
+        }
         this.cache.set(url, { etag: response.headers.get('etag'), data });
         return data;
     }
