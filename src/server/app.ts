@@ -55,7 +55,7 @@ export type route_context = {
 
 export type route_result = { status?: number; data: unknown };
 export type route_handler = (context: route_context) => Promise<route_result>;
-type route = { method: string; match(path: string): Record<string, string> | null; handler: route_handler };
+type route = { method: string; key: string; match(path: string): Record<string, string> | null; handler: route_handler };
 export type server_options = { config?: server_config; memory?: long_memory };
 export type long_memory_app = {
     handler: RequestListener;
@@ -76,18 +76,18 @@ const identified = (base: string) => (input: string) => {
 };
 
 const routes: route[] = [
-    { method: 'GET', match: exact('/health'), handler: health_route },
-    { method: 'GET', match: exact('/v1/whoami'), handler: whoami_route },
-    { method: 'POST', match: exact('/v1/ingest'), handler: ingest_route },
-    { method: 'POST', match: exact('/v1/recall'), handler: recall_route },
-    { method: 'POST', match: exact('/v1/project/context'), handler: project_context_route },
-    { method: 'GET', match: identified('/v1/explain'), handler: explain_route },
-    { method: 'GET', match: exact('/v1/worlds'), handler: worlds_list_route },
-    { method: 'GET', match: identified('/v1/worlds'), handler: worlds_route },
-    { method: 'GET', match: identified('/v1/entities'), handler: entities_route },
-    { method: 'GET', match: exact('/v1/timeline'), handler: timeline_route },
-    { method: 'GET', match: exact('/v1/stats'), handler: stats_route },
-    { method: 'GET', match: exact('/v1/runtime'), handler: runtime_route },
+    { method: 'GET', key: '/health', match: exact('/health'), handler: health_route },
+    { method: 'GET', key: '/v1/whoami', match: exact('/v1/whoami'), handler: whoami_route },
+    { method: 'POST', key: '/v1/ingest', match: exact('/v1/ingest'), handler: ingest_route },
+    { method: 'POST', key: '/v1/recall', match: exact('/v1/recall'), handler: recall_route },
+    { method: 'POST', key: '/v1/project/context', match: exact('/v1/project/context'), handler: project_context_route },
+    { method: 'GET', key: '/v1/explain/:id', match: identified('/v1/explain'), handler: explain_route },
+    { method: 'GET', key: '/v1/worlds', match: exact('/v1/worlds'), handler: worlds_list_route },
+    { method: 'GET', key: '/v1/worlds/:id', match: identified('/v1/worlds'), handler: worlds_route },
+    { method: 'GET', key: '/v1/entities/:id', match: identified('/v1/entities'), handler: entities_route },
+    { method: 'GET', key: '/v1/timeline', match: exact('/v1/timeline'), handler: timeline_route },
+    { method: 'GET', key: '/v1/stats', match: exact('/v1/stats'), handler: stats_route },
+    { method: 'GET', key: '/v1/runtime', match: exact('/v1/runtime'), handler: runtime_route },
 ];
 
 const read_body = async (request: IncomingMessage, max_payload_size: number): Promise<unknown> => {
@@ -194,8 +194,12 @@ export function create_long_memory_app(options: server_options = {}): long_memor
                 return;
             }
             const matches = routes.map((item) => ({ item, params: item.match(url.pathname) })).filter((item) => item.params !== null);
-            if (!matches.length) throw new api_error(404, 'not_found', 'Route not found');
+            if (!matches.length) {
+                route_path = 'unmatched';
+                throw new api_error(404, 'not_found', 'Route not found');
+            }
             const selected = matches.find(({ item }) => item.method === request.method);
+            route_path = selected ? selected.item.key : 'method_not_allowed';
             if (!selected) {
                 response.setHeader('allow', matches.map(({ item }) => item.method).join(', '));
                 throw new api_error(405, 'method_not_allowed', 'Method not allowed');
