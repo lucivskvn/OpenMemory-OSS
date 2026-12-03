@@ -61,6 +61,9 @@ export const current_project_id = (cwd: string) => basename(resolve(cwd)).toLowe
 // including read-only runtimes', use it when it exists. close() closes the managers once any build
 // in progress settles; runtimes never close them.
 export class mcp_project_cache {
+    // project_id is caller-controlled when the runtime has no pinned project, so
+    // an unbounded map would let one client mint unlimited project hierarchies.
+    private static readonly MAX_PROJECTS_PER_MEMORY = 64;
     private readonly projects = new Map<long_memory, Map<string, Promise<project_memory>>>();
 
     get(memory: long_memory, project_id: string): Promise<project_memory> | undefined {
@@ -76,6 +79,15 @@ export class mcp_project_cache {
         const built = build();
         projects.set(project_id, built);
         built.catch(() => { if (projects.get(project_id) === built) projects.delete(project_id); });
+        while (projects.size > mcp_project_cache.MAX_PROJECTS_PER_MEMORY) {
+            const oldest = projects.keys().next().value;
+            if (oldest === undefined || oldest === project_id) break;
+            const evicted = projects.get(oldest);
+            projects.delete(oldest);
+            // Project state is rebuilt from the store on next access; dropping the
+            // cached manager is safe (close() is a no-op unless it owns the memory).
+            evicted?.then((manager) => manager.close(), () => { });
+        }
         return built;
     }
 
@@ -294,6 +306,13 @@ export class mcp_runtime {
         if (cached) return cached;
         const manager = await this.build_project(id, create);
         this.projects.set(this.project_key(id), manager);
+        while (this.projects.size > 64) {
+            const oldest = this.projects.keys().next().value;
+            if (oldest === undefined || oldest === this.project_key(id)) break;
+            const evicted = this.projects.get(oldest);
+            this.projects.delete(oldest);
+            evicted?.close().catch(() => { });
+        }
         return manager;
     }
 
