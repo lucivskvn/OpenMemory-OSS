@@ -144,8 +144,13 @@ export class WorldGraph {
 
     create_world(input: WorldInput, options: { defer_hash?: boolean } = {}): World {
         const at = input.at ?? this.now;
+        const base_id = `world:${hash_canonical([slug(input.name), input.parent_world_id ?? null, at]).slice(0, 16)}`;
+        // Distinct names can slug to the same value ("Left!" vs "left?") and share a
+        // timestamp, so the content id alone is not unique; suffix rather than overwrite.
+        let id = base_id;
+        for (let suffix = 2; this.worlds.has(id); suffix++) id = `${base_id}~${suffix}`;
         const world: World = {
-            id: `world:${hash_canonical([slug(input.name), input.parent_world_id ?? null, at]).slice(0, 16)}`,
+            id,
             name: input.name,
             parent_world_id: input.parent_world_id ?? null,
             scope_path: input.scope_path ?? [slug(input.name)],

@@ -35,3 +35,14 @@ test('rolling back changes to two sibling worlds leaves every world hash reprodu
         assert.equal(graph.recompute_world_hash(id), hash, `world ${id} has a digest that does not match its restored state`);
     }
 });
+
+test('sibling worlds whose names slug-collide at the same timestamp keep distinct ids', () => {
+    const graph = new WorldGraph({ now: Date.UTC(2026, 0, 1) });
+    const root = graph.create_world({ name: 'Memory' });
+    const first = graph.create_child_world(root.id, { name: 'Left!' });
+    const second = graph.create_child_world(root.id, { name: 'left?' });
+    assert.notEqual(first.id, second.id);
+    assert.equal(graph.get_world(first.id)?.name, 'Left!');
+    assert.equal(graph.get_world(second.id)?.name, 'left?');
+    assert.equal(graph.world_list().length, 3);
+});
