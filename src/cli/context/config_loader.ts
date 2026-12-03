@@ -13,7 +13,7 @@
  */
 
 
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { chmodSync, existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { detect_cwd_project } from './cwd_project.js';
 
@@ -61,6 +61,7 @@ export const assert_known_global = (args: parsed_cli, local: readonly string[]) 
 export function load_local_config(root: string): local_cli_config {
     const path = resolve(root, '.longmemory', 'config.json');
     if (!existsSync(path)) return {};
+    try { chmodSync(path, 0o600); } catch { /* read-only locations keep their permissions */ }
     try { return JSON.parse(readFileSync(path, 'utf8')) as local_cli_config; }
     catch (error) { throw new Error(`invalid LongMemory config at ${path}: ${error instanceof Error ? error.message : String(error)}`); }
 }
@@ -69,6 +70,8 @@ export function save_local_config(root: string, config: local_cli_config): strin
     const path = resolve(root, '.longmemory', 'config.json');
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, `${JSON.stringify(config, null, 2)}\n`, 'utf8');
+    // Connector configs can hold API tokens; keep the file owner-only like the auth config.
+    chmodSync(path, 0o600);
     return path;
 }
 
