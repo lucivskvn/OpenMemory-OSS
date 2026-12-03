@@ -149,6 +149,18 @@ export class SqliteStore implements MemoryStore {
             .run(this.tenant_id, this.user_id, node.id, JSON.stringify(node.contract));
     }
 
+    private decode_json<T>(json: string, table: string, record_id: string): T | null {
+        try {
+            return JSON.parse(json) as T;
+        } catch (error) {
+            this.runtime_issues.push({
+                table, record_id, code: 'invalid_json',
+                message: error instanceof Error ? error.message : String(error),
+            });
+            return null;
+        }
+    }
+
     load_node(node_id: string): HydroNode | null {
         const row = this.prepare(queries.load_node).get(this.tenant_id, this.user_id, node_id) as NodeRow | undefined;
         return row ? decode_node_safely(row, row.node_id, this.runtime_issues) : null;
@@ -157,16 +169,8 @@ export class SqliteStore implements MemoryStore {
     load_edge(edge_id: string): HydroEdge | null {
         const row = this.prepare(queries.load_edge).get(this.tenant_id, this.user_id, edge_id) as { edge_json: string } | undefined;
         if (!row) return null;
-        try {
-            const edge = JSON.parse(row.edge_json) as HydroEdge;
-            return edge.id === edge_id ? edge : null;
-        } catch (error) {
-            this.runtime_issues.push({
-                table: 'hydro_edges', record_id: edge_id, code: 'invalid_json',
-                message: error instanceof Error ? error.message : String(error),
-            });
-            return null;
-        }
+        const edge = this.decode_json<HydroEdge>(row.edge_json, 'hydro_edges', edge_id);
+        return edge?.id === edge_id ? edge : null;
     }
 
     load_nodes(): HydroNode[] {
@@ -184,21 +188,18 @@ export class SqliteStore implements MemoryStore {
             WHERE tenant_id = ? AND user_id = ? ORDER BY recorded_at, edge_id`)
             .all(this.tenant_id, this.user_id) as Array<{ edge_id: string; edge_json: string }>;
         return rows.flatMap((row) => {
-            try {
-                const edge = JSON.parse(row.edge_json) as HydroEdge;
-                return edge.id === row.edge_id ? [edge] : [];
-            } catch {
-                return [];
-            }
+            const edge = this.decode_json<HydroEdge>(row.edge_json, 'hydro_edges', row.edge_id);
+            return edge?.id === row.edge_id ? [edge] : [];
         });
     }
 
     load_worlds(): World[] {
-        const rows = this.prepare(`SELECT world_json FROM worlds
+        const rows = this.prepare(`SELECT world_id, world_json FROM worlds
             WHERE tenant_id = ? AND user_id = ? ORDER BY updated_at, world_id`)
-            .all(this.tenant_id, this.user_id) as Array<{ world_json: string }>;
+            .all(this.tenant_id, this.user_id) as Array<{ world_id: string; world_json: string }>;
         const worlds = rows.flatMap((row) => {
-            try { return [JSON.parse(row.world_json) as World]; } catch { return []; }
+            const world = this.decode_json<World>(row.world_json, 'worlds', row.world_id);
+            return world ? [world] : [];
         });
         const normalized = this.prepare(`SELECT 1 FROM sqlite_master WHERE type='table' AND name='world_node_refs'`).get();
         if (!normalized) return worlds;
@@ -219,20 +220,22 @@ export class SqliteStore implements MemoryStore {
     }
 
     load_entities(): Entity[] {
-        const rows = this.prepare(`SELECT entity_json FROM entities
+        const rows = this.prepare(`SELECT entity_id, entity_json FROM entities
             WHERE tenant_id = ? AND user_id = ? ORDER BY updated_at, entity_id`)
-            .all(this.tenant_id, this.user_id) as Array<{ entity_json: string }>;
+            .all(this.tenant_id, this.user_id) as Array<{ entity_id: string; entity_json: string }>;
         return rows.flatMap((row) => {
-            try { return [JSON.parse(row.entity_json) as Entity]; } catch { return []; }
+            const entity = this.decode_json<Entity>(row.entity_json, 'entities', row.entity_id);
+            return entity ? [entity] : [];
         });
     }
 
     load_grounded_facts(): GroundedFact[] {
-        const rows = this.prepare(`SELECT fact_json FROM grounded_facts
+        const rows = this.prepare(`SELECT fact_ref, fact_json FROM grounded_facts
             WHERE tenant_id = ? AND user_id = ? ORDER BY observed_at, fact_ref`)
-            .all(this.tenant_id, this.user_id) as Array<{ fact_json: string }>;
+            .all(this.tenant_id, this.user_id) as Array<{ fact_ref: string; fact_json: string }>;
         return rows.flatMap((row) => {
-            try { return [JSON.parse(row.fact_json) as GroundedFact]; } catch { return []; }
+            const fact = this.decode_json<GroundedFact>(row.fact_json, 'grounded_facts', row.fact_ref);
+            return fact ? [fact] : [];
         });
     }
 
@@ -403,7 +406,7 @@ export class SqliteStore implements MemoryStore {
         const row = this.prepare(`SELECT entity_json FROM entities
             WHERE tenant_id=? AND user_id=? AND entity_id=?`).get(this.tenant_id, this.user_id, entity_id) as { entity_json: string } | undefined;
         if (!row) return null;
-        try { return JSON.parse(row.entity_json) as Entity; } catch { return null; }
+        return this.decode_json<Entity>(row.entity_json, 'entities', entity_id);
     }
 
     canonical_entity_id(alias: string): string | null {
@@ -429,7 +432,7 @@ export class SqliteStore implements MemoryStore {
         const row = this.prepare(`SELECT fact_json FROM grounded_facts
             WHERE tenant_id=? AND user_id=? AND fact_ref=?`).get(this.tenant_id, this.user_id, ref) as { fact_json: string } | undefined;
         if (!row) return null;
-        try { return JSON.parse(row.fact_json) as GroundedFact; } catch { return null; }
+        return this.decode_json<GroundedFact>(row.fact_json, 'grounded_facts', ref);
     }
 
     save_sketch_state(key: string, sketches: MemorySketches, at = this.now()): void {

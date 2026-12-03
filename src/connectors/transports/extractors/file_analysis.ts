@@ -142,7 +142,7 @@ function manifest_metadata(path: string, text: string): Record<string, unknown> 
 }
 
 export function analyze_file(path: string, input: Uint8Array | string): file_analysis {
-    const data = typeof input === 'string' ? Buffer.from(input) : Buffer.from(input);
+    const data = Buffer.from(input);
     const binary = is_binary(data);
     const text = binary ? '' : data.toString('utf8');
     const language = detect_language(path, text);

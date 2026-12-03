@@ -49,7 +49,7 @@ export type extraction_input = {
     ffmpeg_path?: string;
 };
 
-const bytes = (data: extraction_input['data']) => typeof data === 'string' ? Buffer.from(data) : Buffer.from(data);
+const bytes = (data: extraction_input['data']) => Buffer.from(data);
 const estimate_tokens = (text: string) => Math.ceil(text.length / 4);
 const result = (text: string, content_type: string, extraction_method: string, metadata: Record<string, unknown> = {}): extraction_result => ({
     text: text.trim(),
