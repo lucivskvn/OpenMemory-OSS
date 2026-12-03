@@ -16,17 +16,31 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { api_error } from './errors.js';
 
-export type rate_limit_config = { enabled: boolean; window_ms: number; max_requests: number };
+export type rate_limit_config = { enabled: boolean; window_ms: number; max_requests: number; trust_proxy?: boolean };
 type bucket = { count: number; reset_at: number };
+
+const MAX_BUCKETS = 50_000;
 
 export class fixed_window_rate_limiter {
     private readonly buckets = new Map<string, bucket>();
     constructor(private readonly config: rate_limit_config, private readonly now = Date.now) {}
 
+    private client_key(request: IncomingMessage): string {
+        if (this.config.trust_proxy) {
+            // Rightmost X-Forwarded-For entry is the address our trusted proxy observed;
+            // earlier entries are client-supplied and spoofable.
+            const forwarded = request.headers['x-forwarded-for'];
+            const value = Array.isArray(forwarded) ? forwarded[forwarded.length - 1] : forwarded;
+            const last = value?.split(',').at(-1)?.trim();
+            if (last) return last;
+        }
+        return request.socket.remoteAddress ?? 'unknown';
+    }
+
     check(request: IncomingMessage, response: ServerResponse): void {
         if (!this.config.enabled) return;
         const at = this.now();
-        const key = request.socket.remoteAddress ?? 'unknown';
+        const key = this.client_key(request);
         let value = this.buckets.get(key);
         if (!value || value.reset_at <= at) value = { count: 0, reset_at: at + this.config.window_ms };
         value.count++;
@@ -39,6 +53,14 @@ export class fixed_window_rate_limiter {
             response.setHeader('retry-after', String(Math.max(1, Math.ceil((value.reset_at - at) / 1_000))));
             throw new api_error(429, 'rate_limit_exceeded', 'Too many requests');
         }
-        if (this.buckets.size > 10_000) for (const [id, current] of this.buckets) if (current.reset_at <= at) this.buckets.delete(id);
+        if (this.buckets.size > 10_000) {
+            for (const [id, current] of this.buckets) if (current.reset_at <= at) this.buckets.delete(id);
+            // trust_proxy lets callers rotate X-Forwarded-For, so expired-window sweeping
+            // alone cannot bound the map; evict oldest entries past a hard cap.
+            for (const id of this.buckets.keys()) {
+                if (this.buckets.size <= MAX_BUCKETS) break;
+                this.buckets.delete(id);
+            }
+        }
     }
 }

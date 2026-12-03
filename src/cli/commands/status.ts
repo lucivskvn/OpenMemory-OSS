@@ -13,9 +13,11 @@
  */
 
 
+import { existsSync } from 'node:fs';
 import { connector_definitions } from '../../connectors/registry.js';
 import type { cli_command } from '../context/cli_context.js';
 import { command_flags, number_flag, with_read_memory } from '../context/cli_context.js';
+import { client_config_path } from '../client/client_config.js';
 import { detect_cwd_project } from '../context/cwd_project.js';
 import { load_local_config } from '../context/config_loader.js';
 import { badge } from '../theme/badges.js';
@@ -30,6 +32,7 @@ export const status_command: cli_command = async (context) => {
     command_flags(context, ['memories']);
     const memory_limit = number_flag(context, 'memories', 0) as number;
     if (!Number.isInteger(memory_limit) || memory_limit < 0 || memory_limit > 200) throw new cli_error('validation_error', '--memories must be an integer between 0 and 200', exit_codes.validation);
+    const server_configured = existsSync(client_config_path(context.env)) || Boolean(context.env.LONGMEMORY_SERVER_URL?.trim());
     const result = await with_read_memory(context, async (memory) => {
         const stats = await memory.getStats();
         const scope = await resolve_project_scope(memory, context.project_id);
@@ -41,7 +44,7 @@ export const status_command: cli_command = async (context) => {
         const conflict_ids = new Set(entries.flatMap((entry) => entry.node.state.status === 'contradicted' ? [entry.node.id] : []));
         return {
             ok: true, project: { id: context.project_id, name: context.project_name, initialized: scope.initialized }, db_path: context.db_path,
-            server: { status: 'offline', configured: true }, mcp: { status: 'ready' }, connectors: { available: connector_definitions.length, configured },
+            server: { status: 'not_checked', configured: server_configured }, mcp: { status: 'available' }, connectors: { available: connector_definitions.length, configured },
             memory: { ...stats, nodes: entries.length, worlds: scoped_worlds, active: entries.filter((entry) => entry.node.state.status === 'active').length, grounded: entries.filter((entry) => entry.node.grounding.worlddb_ref).length, superseded: entries.filter((entry) => entry.node.temporal.superseded_at !== null).length },
             recent_memories: entries.map((entry) => entry.node)
                 .sort((left, right) => right.temporal.observed_at - left.temporal.observed_at || left.id.localeCompare(right.id))
@@ -56,7 +59,7 @@ export const status_command: cli_command = async (context) => {
             panel('', context.colors, {
                 title: 'LongMemory Hydrograph', kind: 'info', width: context.terminal_width, rows: [
                     ['Project', `${result.project.name}${result.project.initialized ? '' : ' (not initialized)'}`], ['Database', result.db_path],
-                    ['Mode', 'local'], ['MCP', badge('ACTIVE', true, context.colors)], ['Server', context.colors.muted('offline')],
+                    ['Mode', 'local'], ['MCP', badge('READY', true, context.colors)], ['Server', server_configured ? context.colors.info('configured, not checked') : context.colors.muted('not configured')],
                 ]
             }), '',
             section(context, `${icons.memory} Memory`, [

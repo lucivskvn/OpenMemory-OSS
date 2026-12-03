@@ -90,6 +90,7 @@ export function load_server_config(env: NodeJS.ProcessEnv = process.env): server
             enabled: bool_alias(env, ['LONGMEMORY_RATE_LIMIT_ENABLED', 'OM_RATE_LIMIT_ENABLED'], false),
             window_ms: num_alias(env, ['LONGMEMORY_RATE_LIMIT_WINDOW_MS', 'OM_RATE_LIMIT_WINDOW_MS'], 60_000, 1_000, 86_400_000),
             max_requests: num_alias(env, ['LONGMEMORY_RATE_LIMIT_MAX_REQUESTS', 'OM_RATE_LIMIT_MAX_REQUESTS'], 100, 1, 1_000_000),
+            trust_proxy: bool_alias(env, ['LONGMEMORY_RATE_LIMIT_TRUST_PROXY', 'OM_RATE_LIMIT_TRUST_PROXY'], false),
         },
         log_auth: bool_alias(env, ['LONGMEMORY_LOG_AUTH', 'OM_LOG_AUTH'], false),
         telemetry: bool_alias(env, ['LONGMEMORY_TELEMETRY', 'OM_TELEMETRY'], true),

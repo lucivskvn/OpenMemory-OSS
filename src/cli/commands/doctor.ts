@@ -15,6 +15,7 @@
 
 import { existsSync } from 'node:fs';
 import { run_cli_benchmarks } from './bench.js';
+import { connector_definitions } from '../../connectors/registry.js';
 import type { cli_command } from '../context/cli_context.js';
 import { command_flags, with_read_memory } from '../context/cli_context.js';
 import { emit } from '../output/pretty.js';
@@ -31,9 +32,9 @@ export const doctor_command: cli_command = async (context) => {
             { check: 'database', status: 'pass', detail: `${stats.nodes} nodes reachable`, fix: '' },
             { check: 'migrations', status: 'pass', detail: 'SQLite schema opened successfully', fix: '' },
             { check: 'project', status: context.project_id ? 'pass' : 'warn', detail: context.project_name, fix: 'Run longmemory project init' },
-            { check: 'MCP', status: 'pass', detail: 'stdio transport available', fix: '' },
-            { check: 'server', status: 'pass', detail: 'server configuration valid', fix: '' },
-            { check: 'connectors', status: 'pass', detail: 'connector registry available', fix: '' },
+            { check: 'MCP', status: 'pass', detail: 'stdio transport built in', fix: '' },
+            { check: 'server', status: 'warn', detail: 'not verified (local CLI)', fix: '' },
+            { check: 'connectors', status: 'pass', detail: `${connector_definitions.length} connectors registered`, fix: '' },
             { check: 'integrity', status: memory.invariants().length >= 14 ? 'pass' : 'fail', detail: `${memory.invariants().length} invariants`, fix: 'Restore or migrate the database' },
             { check: 'benchmark smoke', status: benchmarks.every((item) => item.passed) ? 'pass' : 'fail', detail: `${benchmarks.filter((item) => item.passed).length}/${benchmarks.length} passed`, fix: 'Run longmemory bench' },
             { check: 'database file', status: existsSync(context.db_path) ? 'pass' : 'warn', detail: context.db_path, fix: 'Run longmemory init' },
@@ -42,9 +43,9 @@ export const doctor_command: cli_command = async (context) => {
         { check: 'database', status: 'warn', detail: 'not initialized', fix: 'Run longmemory init' },
         { check: 'migrations', status: 'warn', detail: 'not checked', fix: 'Run longmemory init' },
         { check: 'project', status: 'warn', detail: context.project_name, fix: 'Run longmemory init' },
-        { check: 'MCP', status: 'pass', detail: 'stdio transport available', fix: '' },
-        { check: 'server', status: 'pass', detail: 'server configuration valid', fix: '' },
-        { check: 'connectors', status: 'pass', detail: 'connector registry available', fix: '' },
+        { check: 'MCP', status: 'pass', detail: 'stdio transport built in', fix: '' },
+        { check: 'server', status: 'warn', detail: 'not verified (local CLI)', fix: '' },
+        { check: 'connectors', status: 'pass', detail: `${connector_definitions.length} connectors registered`, fix: '' },
         { check: 'integrity', status: 'warn', detail: 'database not initialized', fix: 'Run longmemory init' },
         { check: 'benchmark smoke', status: benchmarks.every((item) => item.passed) ? 'pass' : 'fail', detail: `${benchmarks.filter((item) => item.passed).length}/${benchmarks.length} passed`, fix: 'Run longmemory bench' },
         { check: 'database file', status: 'warn', detail: context.db_path, fix: 'Run longmemory init' },

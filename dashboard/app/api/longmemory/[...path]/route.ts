@@ -19,6 +19,20 @@ export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 const backend = (process.env.LONGMEMORY_API_URL || 'http://127.0.0.1:7331').replace(/\/+$/, '')
 const apiKey = process.env.LONGMEMORY_API_KEY || process.env.OM_API_KEY || ''
+// This BFF injects the backend API key into every proxied call, so without a
+// dashboard token anyone who can reach it gets full read/write memory access.
+// Set LONGMEMORY_DASHBOARD_TOKEN (and have your proxy/SSO inject the header)
+// to require `Authorization: Bearer <token>` or `x-longmemory-dashboard-token`.
+const dashboardToken = process.env.LONGMEMORY_DASHBOARD_TOKEN || ''
+if (!dashboardToken) {
+    console.warn('[longmemory-dashboard] LONGMEMORY_DASHBOARD_TOKEN is not set: the API proxy forwards requests with the backend API key to any caller that can reach it')
+}
+
+const authorized = (req: NextRequest): boolean => {
+    if (!dashboardToken) return true
+    if (req.headers.get('authorization') === `Bearer ${dashboardToken}`) return true
+    return req.headers.get('x-longmemory-dashboard-token') === dashboardToken
+}
 
 type json = Record<string, any>
 
@@ -104,7 +118,7 @@ async function compatibility(req: NextRequest, path: string): Promise<Response |
     }
 
     if (req.method === 'GET' && path === 'dashboard/activity') {
-        const limit = Number(req.nextUrl.searchParams.get('limit') ?? 20)
+        const limit = Math.min(Math.max(Number(req.nextUrl.searchParams.get('limit')) || 20, 1), 200)
         const entries = (await historical(projectId)).slice(-limit).reverse()
         return NextResponse.json({ activities: entries.map((entry: json) => ({ id: entry.node.id, timestamp: entry.node.temporal.recorded_at, type: entry.node.metadata?.project_event_kind ?? 'memory', content: entry.node.content?.raw ?? entry.node.content?.summary ?? '', sector: primaryFacet(entry.node), salience: entry.node.state.salience, memory_id: entry.node.id })) })
     }
@@ -114,7 +128,7 @@ async function compatibility(req: NextRequest, path: string): Promise<Response |
     }
 
     if (req.method === 'GET' && path === 'dashboard/top-memories') {
-        const limit = Number(req.nextUrl.searchParams.get('limit') ?? 10)
+        const limit = Math.min(Math.max(Number(req.nextUrl.searchParams.get('limit')) || 10, 1), 200)
         const items = (await historical(projectId)).map((entry: json) => legacyMemory(entry.node)).sort((left: json, right: json) => right.salience - left.salience).slice(0, limit)
         return NextResponse.json({ items })
     }
@@ -124,8 +138,8 @@ async function compatibility(req: NextRequest, path: string): Promise<Response |
     }
 
     if (req.method === 'GET' && path === 'memory/all') {
-        const limit = Number(req.nextUrl.searchParams.get('l') ?? 100)
-        const offset = Number(req.nextUrl.searchParams.get('u') ?? 0)
+        const limit = Math.min(Math.max(Number(req.nextUrl.searchParams.get('l')) || 100, 1), 1000)
+        const offset = Math.max(Number(req.nextUrl.searchParams.get('u')) || 0, 0)
         const sector = req.nextUrl.searchParams.get('sector')
         let items = (await historical(projectId)).map((entry: json) => legacyMemory(entry.node))
         if (sector && sector !== 'all') items = items.filter((item: json) => item.primary_sector === sector)
@@ -186,6 +200,7 @@ function isProxyAllowed(path: string): boolean {
 }
 
 async function proxy(req: NextRequest, ctx: { params: Promise<{ path?: string[] }> }) {
+    if (!authorized(req)) return NextResponse.json({ error: 'unauthorized', message: 'dashboard token required' }, { status: 401 })
     const { path: parts = [] } = await ctx.params
     const path = parts.join('/')
     try {

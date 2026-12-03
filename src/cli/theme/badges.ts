@@ -17,7 +17,7 @@ import type { cli_colors } from './colors.js';
 
 export const badge_names = [
     'ACTIVE', 'STALE', 'SUPERSEDED', 'CONTRADICTED', 'GROUNDED', 'UNGROUNDED', 'STRICT', 'HISTORICAL',
-    'ASSOCIATIVE', 'WORLD', 'BLOCKED', 'DONE', 'OPEN', 'FAILED', 'SYNCED', 'DRY RUN', 'DISABLED', 'REVOKED', 'EXPIRED',
+    'ASSOCIATIVE', 'WORLD', 'BLOCKED', 'DONE', 'OPEN', 'FAILED', 'SYNCED', 'DRY RUN', 'DISABLED', 'REVOKED', 'EXPIRED', 'READY',
 ] as const;
 export type badge_name = typeof badge_names[number];
 
