@@ -418,43 +418,48 @@ export function create_memory(config: memory_config = {}): long_memory {
                 };
             }
             const vector = event.vector ?? await embed(cfg.embedding_provider, multilingual_embeddings, embedding_cache, event.text, language, 'document');
-            const result = engine.ingest({
-                ...event,
-                world: event.world ?? cfg.default_world,
-                vector,
-                language,
-                locale: event.locale,
-                translated_text,
-                translation_provenance,
-                enable_transliteration: cfg.enable_transliteration,
+            // The engine mutates every store before the sqlite transaction runs; if persistence
+            // fails, roll the in-memory stores back too so memory and disk cannot diverge.
+            const result = import_transaction().run(() => {
+                const ingested = engine.ingest({
+                    ...event,
+                    world: event.world ?? cfg.default_world,
+                    vector,
+                    language,
+                    locale: event.locale,
+                    translated_text,
+                    translation_provenance,
+                    enable_transliteration: cfg.enable_transliteration,
+                });
+                if (store) {
+                    store.transaction(() => {
+                        store.persist_ingest(ingested);
+                        const worlds = new Map(ingested.diff.world_ids
+                            .flatMap((world_id) => engine.worlds.get_world_path(world_id))
+                            .map((world) => [world.id, world]));
+                        for (const world of worlds.values()) store.save_world(world, false);
+                        for (const node_id of ingested.diff.created_node_ids) {
+                            const node = engine.graph.get_node(node_id);
+                            if (node) store.add_world_node_ref(node.world.world_id, node.id);
+                        }
+                        for (const edge of ingested.edges) {
+                            const source = engine.graph.get_node(edge.from);
+                            if (source) store.add_world_edge_ref(source.world.world_id, edge.id);
+                        }
+                        for (const entity_id of new Set(ingested.diff.resolved_entities.map((item) => item.id))) {
+                            const entity = engine.resolver.get_entity(entity_id);
+                            if (entity) store.save_entity(entity);
+                        }
+                        for (const ref of new Set(ingested.diff.worlddb_refs)) {
+                            const fact = engine.worlddb.get(ref);
+                            if (fact) store.save_grounded_fact(fact);
+                        }
+                        if (cfg.enable_cold_log) store.append_cold_log(event, event.id, event.at);
+                    });
+                }
+                return ingested;
             });
             for (const node of result.changed_nodes) traces.set(node.id, result);
-            if (store) {
-                store.transaction(() => {
-                    store.persist_ingest(result);
-                    const worlds = new Map(result.diff.world_ids
-                        .flatMap((world_id) => engine.worlds.get_world_path(world_id))
-                        .map((world) => [world.id, world]));
-                    for (const world of worlds.values()) store.save_world(world, false);
-                    for (const node_id of result.diff.created_node_ids) {
-                        const node = engine.graph.get_node(node_id);
-                        if (node) store.add_world_node_ref(node.world.world_id, node.id);
-                    }
-                    for (const edge of result.edges) {
-                        const source = engine.graph.get_node(edge.from);
-                        if (source) store.add_world_edge_ref(source.world.world_id, edge.id);
-                    }
-                    for (const entity_id of new Set(result.diff.resolved_entities.map((item) => item.id))) {
-                        const entity = engine.resolver.get_entity(entity_id);
-                        if (entity) store.save_entity(entity);
-                    }
-                    for (const ref of new Set(result.diff.worlddb_refs)) {
-                        const fact = engine.worlddb.get(ref);
-                        if (fact) store.save_grounded_fact(fact);
-                    }
-                    if (cfg.enable_cold_log) store.append_cold_log(event, event.id, event.at);
-                });
-            }
             return result;
         },
         async recall(query) {
