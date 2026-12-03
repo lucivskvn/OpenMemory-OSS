@@ -108,7 +108,7 @@ export async function with_control<T>(context: cli_context, operation: (db: cont
     const db = new ControlDb(context.control_db_path);
     try { return await operation(db); } finally { db.close(); }
 }
-export async function with_memory<T>(context: cli_context, operation: (memory: long_memory) => Promise<T>): Promise<T> {
+export async function with_memory<T>(context: cli_context, operation: (memory: long_memory) => Promise<T> | T): Promise<T> {
     const readonly = context.dry_run && context.db_path !== ':memory:';
     if (readonly && !existsSync(context.db_path)) throw new cli_error('database_not_found', 'Dry-run reads require an existing database', exit_codes.database, { db_path: context.db_path }, 'longmemory init');
     if (!readonly && context.db_path !== ':memory:') mkdirSync(dirname(context.db_path), { recursive: true });
@@ -116,7 +116,7 @@ export async function with_memory<T>(context: cli_context, operation: (memory: l
     const memory = create_memory({ ...memory_config(context), readonly });
     try { return await operation(memory); } finally { await memory.close(); }
 }
-export async function with_project<T>(context: cli_context, operation: (project: project_memory) => Promise<T>): Promise<T> {
+export async function with_project<T>(context: cli_context, operation: (project: project_memory) => Promise<T> | T): Promise<T> {
     const readonly = context.dry_run && context.db_path !== ':memory:';
     if (readonly && !existsSync(context.db_path)) throw new cli_error('database_not_found', 'Dry-run reads require an existing project database', exit_codes.database, { db_path: context.db_path }, 'longmemory project init');
     if (!readonly && context.db_path !== ':memory:') mkdirSync(dirname(context.db_path), { recursive: true });
@@ -128,7 +128,7 @@ export async function with_project<T>(context: cli_context, operation: (project:
         return await operation(project);
     } finally { await project.close(); await memory.close(); }
 }
-export async function with_read_memory<T>(context: cli_context, operation: (memory: long_memory) => Promise<T>): Promise<T> {
+export async function with_read_memory<T>(context: cli_context, operation: (memory: long_memory) => Promise<T> | T): Promise<T> {
     if (context.db_path !== ':memory:' && !existsSync(context.db_path)) throw new cli_error('database_not_found', 'LongMemory is not initialized for this workspace', exit_codes.database, { db_path: context.db_path }, 'longmemory init');
     const { createMemory: create_memory } = await import('../../core/create_memory.js');
     const memory = create_memory({ ...memory_config(context), readonly: context.db_path !== ':memory:' });

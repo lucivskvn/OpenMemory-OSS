@@ -66,10 +66,10 @@ export function decode_node_safely(
 
 function validate_sketch(state: string): void {
     const data = JSON.parse(state) as { kind?: string };
-    if (data.kind === 'memory-sketches') MemorySketches.deserialize(data as never);
-    else if (data.kind === 'count-min') CountMinSketch.deserialize(data as never);
-    else if (data.kind === 'frequent-directions') FrequentDirections.deserialize(data as never);
-    else if (data.kind === 'oja') OjaTracker.deserialize(data as never);
+    if (data.kind === 'memory-sketches') MemorySketches.deserialize(state);
+    else if (data.kind === 'count-min') CountMinSketch.deserialize(state);
+    else if (data.kind === 'frequent-directions') FrequentDirections.deserialize(state);
+    else if (data.kind === 'oja') OjaTracker.deserialize(state);
     else throw new Error(`unknown sketch kind ${String(data.kind)}`);
 }
 

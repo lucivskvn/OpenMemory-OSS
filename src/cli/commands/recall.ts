@@ -14,14 +14,17 @@
 
 
 import type { cli_command } from '../context/cli_context.js';
+import type { recall_mode } from '../../core/create_memory.js';
 import { command_flags, flag, has, mode_flag, number_flag, positional, require_value, time_flag, with_read_memory } from '../context/cli_context.js';
-import { badge } from '../theme/badges.js';
+import { badge, type badge_name } from '../theme/badges.js';
 import { emit, section } from '../output/pretty.js';
 import { panel } from '../output/panel.js';
 import { table } from '../output/table.js';
 import { resolve_project_scope } from '../context/project_scope.js';
 import { compact_recall, recall_hits, strip_vectors_replacer } from '../../core/recall/response.js';
 import { cli_error, exit_codes } from '../output/errors.js';
+
+const mode_badges: Record<Exclude<recall_mode, 'world_grounded'>, badge_name> = { strict: 'STRICT', historical: 'HISTORICAL', associative: 'ASSOCIATIVE' };
 
 export const recall_command: cli_command = async (context) => {
     command_flags(context, ['query', 'mode', 'valid-time', 'recorded-time', 'at', 'k', 'world', 'brief', 'include-vectors']);
@@ -50,7 +53,7 @@ export const recall_command: cli_command = async (context) => {
     if (brief) output = { ok: true, mode, query, ...compact_recall(raw, k, context.token_budget) };
     else if (!has(context, 'include-vectors')) output = JSON.parse(JSON.stringify(result, strip_vectors_replacer));
     emit(context, output, () => [
-        panel(query, context.colors, { title: 'Recall', kind: 'info', width: context.terminal_width, rows: [['Mode', badge(mode === 'world_grounded' ? 'WORLD' : mode.toUpperCase() as any, true, context.colors)], ['Hits', hits.length], ['Budget', context.token_budget]] }), '',
+        panel(query, context.colors, { title: 'Recall', kind: 'info', width: context.terminal_width, rows: [['Mode', badge(mode === 'world_grounded' ? 'WORLD' : mode_badges[mode], true, context.colors)], ['Hits', hits.length], ['Budget', context.token_budget]] }), '',
         hits.length ? section(context, 'Memory hits', table(hits.map((hit) => ({ status: badge(hit.status === 'active' ? 'ACTIVE' : hit.status === 'superseded' ? 'SUPERSEDED' : 'STALE', true, context.colors), score: Number(hit.score).toFixed(3), memory: hit.text, source: hit.citation ?? '—' })), [
             { key: 'status', label: 'STATUS', width: 13 }, { key: 'score', label: 'SCORE', width: 7 }, { key: 'memory', label: 'MEMORY', min: 15 }, { key: 'source', label: 'SOURCE', min: 8 },
         ], context.colors, context.terminal_width)) : context.colors.muted('No memories passed the selected recall gates.'),

@@ -14,11 +14,12 @@
 
 
 import type { memory_event } from '../../core/create_memory.js';
+import { facet_names } from '../../core/types/facets.js';
 import { resolve_user } from '../../mcp/security/permissions.js';
 import type { route_handler } from '../app.js';
 import { api_error, expect_record, optional_array, optional_boolean, optional_number, optional_record, optional_string, required_string } from '../middleware/errors.js';
 
-const facets = new Set(['episodic', 'semantic', 'procedural', 'emotional', 'reflective']);
+const facets: ReadonlySet<string> = new Set(facet_names);
 
 export const ingest_route: route_handler = async ({ body, config, runtime, header_space }) => {
     const input = expect_record(body);

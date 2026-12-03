@@ -56,8 +56,10 @@ token or `X-API-Key` as `/v1/*`. `LONGMEMORY_MCP_HTTP=true` also enables it for
 
 ## Tools
 
-The deny-by-default allowlist contains exactly thirteen high-level tools:
+The deny-by-default allowlist contains sixteen high-level tools:
 
+- `longmemory_who_am_i`
+- `longmemory_list_spaces`
 - `longmemory_project_context`
 - `longmemory_recall`
 - `longmemory_ingest`

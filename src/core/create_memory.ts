@@ -28,7 +28,7 @@ import { strict_recall, type StrictRecallResult } from './recall/strict_recall.j
 import type { Entity, EntityMention } from './types/entity.js';
 import type { HydroEdge } from './types/hydro_edge.js';
 import type { HydroNode } from './types/hydro_node.js';
-import type { GateContext } from './types/recall_mode.js';
+import type { GateContext, RecallMode } from './types/recall_mode.js';
 import type { World } from './types/world.js';
 import { manual_provenance } from './types/provenance.js';
 import type { HydrographImportPlan, hydrograph_import_result, planned_edge } from './connectors/source_event.js';
@@ -45,7 +45,7 @@ import { sha256_hex } from './hash/content_hash.js';
 import type { embedding_context } from './embeddings/types.js';
 
 export type memory_store_kind = 'memory' | 'sqlite';
-export type recall_mode = 'strict' | 'historical' | 'associative' | 'world_grounded';
+export type recall_mode = RecallMode;
 export type memory_event = MemoryEvent;
 export type ingest_result = IngestResult;
 

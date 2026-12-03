@@ -51,8 +51,4 @@ export interface MemoryStore {
     close(): void;
 }
 
-export function stores_ready(): true {
-    return true;
-}
-
 export * from './sqlite/index.js';

@@ -15,7 +15,6 @@
 
 export * from './create_memory.js';
 export * from './invariants.js';
-export * from './types.js';
 export * from './types/index.js';
 export * from './hash/index.js';
 export * from './memory/index.js';
