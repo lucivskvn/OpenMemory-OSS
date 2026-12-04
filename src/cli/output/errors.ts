@@ -13,7 +13,7 @@
  */
 
 
-import type { cli_context, cli_io } from '../context/cli_context.js';
+import type { cli_context, cli_io } from '../context/types.js';
 import { control_error } from '../../control/errors.js';
 import { render_json } from './json.js';
 import { panel } from './panel.js';

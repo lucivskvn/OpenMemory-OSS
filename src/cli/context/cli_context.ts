@@ -19,20 +19,13 @@ import type { control_db } from '../../control/control_db.js';
 import { create_embedding_environment, embedding_memory_fields } from '../../core/embeddings/environment.js';
 import { existsSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { create_colors, type cli_colors } from '../theme/colors.js';
+import { create_colors } from '../theme/colors.js';
 import { terminal_width as detect_width } from '../theme/layout.js';
 import { cli_error, exit_codes } from '../output/errors.js';
 import { assert_known_global, flag_value, has_flag, resolved_config, type parsed_cli } from './config_loader.js';
+import type { cli_command, cli_context, cli_io } from './types.js';
 
-export type cli_io = { stdout(value: string): void; stderr(value: string): void; terminal?: boolean };
-export type cli_command = (context: cli_context) => Promise<void>;
-
-export type cli_context = {
-    args: parsed_cli; env: NodeJS.ProcessEnv; io: cli_io; cwd: string; db_path: string; control_db_path: string; project_id: string;
-    project_name: string; user_id: string; json: boolean; human: boolean; color: boolean; colors: cli_colors;
-    silent: boolean; interactive: boolean; token_budget: number; dry_run: boolean; terminal_width: number; is_tty: boolean;
-    pretty: boolean; compact: boolean; debug: boolean; jsonl: boolean; exit_code: number;
-};
+export type { cli_command, cli_context, cli_io } from './types.js';
 
 export const default_io = (): cli_io => ({
     stdout: (value) => process.stdout.write(`${value}\n`),

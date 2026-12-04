@@ -25,7 +25,7 @@ import type { Entity } from '../../core/types/entity.js';
 import type { HydroEdge } from '../../core/types/hydro_edge.js';
 import type { HydroNode } from '../../core/types/hydro_node.js';
 import type { World } from '../../core/types/world.js';
-import type { MemoryStore, StoreKind, memory_maintenance_event } from '../index.js';
+import type { MemoryStore, StoreKind, memory_maintenance_event } from '../types.js';
 import { check_sqlite_integrity, decode_node_safely, type IntegrityIssue, type IntegrityReport } from './integrity.js';
 import { apply_migrations } from './migrations.js';
 import { queries, type NodeQueryOptions, type StrictQueryOptions } from './queries.js';
