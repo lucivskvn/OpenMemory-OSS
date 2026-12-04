@@ -50,6 +50,9 @@ export type mcp_runtime_config = {
     space_explicit?: boolean;
     requested_space?: string | null;
     project_cache?: mcp_project_cache;
+    // Project managers shared with child runtimes created by for_space(). When set, this
+    // runtime does not own the map: close() leaves the managers open for the sharer.
+    shared_projects?: Map<string, project_memory>;
 };
 
 export type mcp_project_options = { create?: boolean };
@@ -117,14 +120,16 @@ export class mcp_runtime {
     private readonly owns_memory: boolean;
     private readonly connector_registry?: ConnectorRegistry;
     private readonly project_cache: mcp_project_cache | null;
-    private projects = new Map<string, project_memory>();
-    private owns_projects = true;
+    private readonly projects: Map<string, project_memory>;
+    private readonly owns_projects: boolean;
 
     constructor(config: mcp_runtime_config = {}) {
         this.cwd = resolve(config.cwd ?? process.cwd());
         this.tenant_id = config.tenant_id ?? 'default';
         this.connector_registry = config.connector_registry;
         this.project_cache = config.project_cache ?? null;
+        this.projects = config.shared_projects ?? new Map();
+        this.owns_projects = config.shared_projects === undefined;
         const project_id = config.project_id === 'current' ? current_project_id(this.cwd) : config.project_id ?? null;
 
         let identity: catalog_identity;
@@ -277,9 +282,8 @@ export class mcp_runtime {
             audit: this.audit,
             connector_registry: this.connector_registry,
             project_cache: this.project_cache ?? undefined,
+            shared_projects: this.projects,
         });
-        child.projects = this.projects;
-        child.owns_projects = false;
         return child;
     }
 
