@@ -480,7 +480,7 @@ export function create_memory(config: memory_config = {}): long_memory {
             }
             if (mode === 'world_grounded') {
                 return grounded_recall({
-                    text: query.text, now, world_id: query.world_id,
+                    text: query.text, now: query.at ?? now, world_id: query.world_id,
                     entity_names: query.entity_names, k: query.k,
                     token_budget: query.token_budget ?? cfg.max_context_tokens,
                     min_freshness: query.min_freshness,

@@ -114,6 +114,8 @@ Content-Type: application/json
 
 Recall mode is required and must be one of `strict`, `historical`, `associative`, or `world_grounded`.
 
+`now` is the evaluation clock (defaults to the server time). `at` is an as-of override: for `strict`, `associative`, and `world_grounded` it replaces `now` as the instant freshness, decay, and gates evaluate against; for `historical` it is an alias for `valid_time` (when the fact was true in the world). `recorded_time` is the separate bitemporal axis for when the system learned the fact.
+
 Strict recall:
 
 ```json
