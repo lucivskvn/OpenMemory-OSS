@@ -20,6 +20,7 @@ import { includes_vectors, run_audited_tool } from './common.js';
 import { empty_recall, read_scopes, merge_scoped_recall, per_space_budget, scoped_project, type recall_item } from './read_scope.js';
 import { build_context_packet, type AssociativeRecallResult, type GroundedRecallResult, type HistoricalRecallResult, type StrictRecallResult, type TimelineEntry } from '../../core/recall/index.js';
 import type { HydroNode } from '../../core/types/hydro_node.js';
+import type { RecallMode } from '../../core/types/recall_mode.js';
 
 type ranked_recall = StrictRecallResult | AssociativeRecallResult | GroundedRecallResult;
 type recall_result = ranked_recall | HistoricalRecallResult;
@@ -156,6 +157,30 @@ const recall_entry = (space: { id: string; label: string }, body: ReturnType<typ
     item_count: body.items.length,
 });
 
+// One space's recall: resolves the project, scopes the world, and calls memory.recall with
+// the caller's permission context. Shared by the single-space and all-spaces paths so budget,
+// gating, and permission handling cannot drift between them.
+const run_space_recall = async (
+    child: mcp_runtime,
+    input: { query: string; mode?: RecallMode; project_id?: string; user_id?: string },
+    budget: number,
+    k?: number,
+): Promise<{ project_id: string; project_missing: boolean; result: recall_result | null }> => {
+    const project_id = child.resolve_project_id(resolve_project(child.access, input.project_id));
+    const project = await scoped_project(child, project_id);
+    if (project === null) return { project_id, project_missing: true, result: null };
+    const world_id = project.getProject(project_id).root_world_id;
+    const result = await child.memory.recall({
+        text: input.query,
+        mode: input.mode,
+        token_budget: budget,
+        k,
+        world_id,
+        permission_context: recall_permission(child.access, input.user_id, project_id),
+    });
+    return { project_id, project_missing: false, result };
+};
+
 export function register_recall_tool(server: mcp_server_sdk, runtime: mcp_runtime): void {
     server.registerTool('longmemory_recall', {
         description: 'Recall memory as budgeted context and concise hits. Use k to limit hits and verbose for full diagnostics; recall gates always apply.',
@@ -173,24 +198,14 @@ export function register_recall_tool(server: mcp_server_sdk, runtime: mcp_runtim
             for (const space of runtime.spaces) {
                 const child = runtime.for_space(space.id);
                 try {
-                    const project_id = child.resolve_project_id(resolve_project(child.access, input.project_id));
-                    const project = await scoped_project(child, project_id);
-                    if (project === null) {
+                    const recall = await run_space_recall(child, input, scoped_budget, k);
+                    if (recall.project_missing || recall.result === null) {
                         results.push({ space: space.id, space_label: space.label, project_missing: true, ...empty_recall(scoped_budget) });
                         continue;
                     }
-                    const world_id = project.getProject(project_id).root_world_id;
-                    const result = await child.memory.recall({
-                        text: input.query,
-                        mode: input.mode,
-                        token_budget: scoped_budget,
-                        k,
-                        world_id,
-                        permission_context: recall_permission(child.access, input.user_id, project_id),
-                    });
                     results.push(verbose
-                        ? { space: space.id, space_label: space.label, project_missing: false, ...(sanitize_recall(result) as Record<string, unknown>) }
-                        : recall_entry(space, shape_recall(result, scoped_budget, full_records, k)));
+                        ? { space: space.id, space_label: space.label, project_missing: false, ...(sanitize_recall(recall.result) as Record<string, unknown>) }
+                        : recall_entry(space, shape_recall(recall.result, scoped_budget, full_records, k)));
                 } catch (error) {
                     // One inaccessible or damaged partition must not hide the other spaces' results.
                     results.push({
@@ -207,25 +222,14 @@ export function register_recall_tool(server: mcp_server_sdk, runtime: mcp_runtim
 
         const space = scopes[0];
         const child = runtime.for_space(space.id);
-        const project_id = child.resolve_project_id(resolve_project(child.access, input.project_id));
-        const project = await scoped_project(child, project_id);
-        if (project === null) {
-            return { project_id, space: space.id, space_label: space.label, project_missing: true, ...empty_recall(budget) };
+        const recall = await run_space_recall(child, input, budget, k);
+        if (recall.project_missing || recall.result === null) {
+            return { project_id: recall.project_id, space: space.id, space_label: space.label, project_missing: true, ...empty_recall(budget) };
         }
-
-        const world_id = project.getProject(project_id).root_world_id;
-        const result = await child.memory.recall({
-            text: input.query,
-            mode: input.mode,
-            token_budget: budget,
-            k,
-            world_id,
-            permission_context: recall_permission(child.access, input.user_id, project_id),
-        });
         return verbose
-            ? { ...(sanitize_recall(result) as Record<string, unknown>), space: space.id, space_label: space.label }
+            ? { ...(sanitize_recall(recall.result) as Record<string, unknown>), space: space.id, space_label: space.label }
             : {
-                ...shape_recall(result, budget, full_records, k),
+                ...shape_recall(recall.result, budget, full_records, k),
                 space: space.id,
                 space_label: space.label,
             };
