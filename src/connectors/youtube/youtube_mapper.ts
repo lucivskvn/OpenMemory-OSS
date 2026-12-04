@@ -14,7 +14,7 @@
 
 
 import type { connector_map_context, ConnectorSyncItem, HydrographImportPlan } from '../../core/connectors/source_event.js';
-import { add_update_actions, deletion_plan, edge, empty_plan, hash, node, world } from '../plan_helpers.js';
+import { add_update_actions, deletion_plan, edge, empty_plan, finalize_plan_refs, hash, node, world } from '../plan_helpers.js';
 
 export type youtube_segment = { start_seconds: number; duration_seconds: number | null; text: string; speaker?: string | null };
 
@@ -53,9 +53,7 @@ export async function map_youtube_to_hydrograph(connector_id: string, item: Conn
         plan.edges_to_create.push(edge(`contains:${key}`, 'video', key, 'contains', item.recorded_at, { timestamp_seconds: segment.start_seconds }));
     });
     plan.entities_to_resolve.push(...entities, ...plan.nodes_to_create.flatMap((planned) => planned.entities));
-    plan.contracts.push(...plan.nodes_to_create.map((planned) => ({ node_key: planned.key, contract: planned.contract })));
-    plan.provenance.push(...plan.nodes_to_create.map((planned) => planned.provenance));
-    plan.grounding_refs.push(...plan.nodes_to_create.map((planned) => ({ node_key: planned.key, source: planned.grounding_source, ref: planned.url ?? document.external_id })));
+    finalize_plan_refs(plan, (planned) => planned.url ?? document.external_id);
     if (item.event === 'updated' || item.event === 'permission_changed') add_update_actions(plan, context, 'video', document.external_id, item.recorded_at);
     return plan;
 }

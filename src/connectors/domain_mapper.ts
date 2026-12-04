@@ -15,7 +15,7 @@
 
 import type { SourceDocument } from '../core/connectors/source_document.js';
 import type { connector_map_context, ConnectorSyncItem, HydrographImportPlan } from '../core/connectors/source_event.js';
-import { add_update_actions, deletion_plan, edge, empty_plan, hash, node, world } from './plan_helpers.js';
+import { add_update_actions, deletion_plan, edge, empty_plan, finalize_plan_refs, hash, node, world } from './plan_helpers.js';
 
 const object = (value: unknown): Record<string, any> => value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, any> : {};
 const array = (value: unknown): any[] => Array.isArray(value) ? value : [];
@@ -23,9 +23,7 @@ const string = (value: unknown, fallback = '') => value === null || value === un
 
 function finish(plan: HydrographImportPlan, item: ConnectorSyncItem, context: connector_map_context, root_key: string, document: SourceDocument): HydrographImportPlan {
     plan.entities_to_resolve.push(...plan.nodes_to_create.flatMap((planned) => planned.entities));
-    plan.contracts.push(...plan.nodes_to_create.map((planned) => ({ node_key: planned.key, contract: planned.contract })));
-    plan.provenance.push(...plan.nodes_to_create.map((planned) => planned.provenance));
-    plan.grounding_refs.push(...plan.nodes_to_create.map((planned) => ({ node_key: planned.key, source: planned.grounding_source, ref: planned.url ?? planned.external_id })));
+    finalize_plan_refs(plan);
     if (item.event === 'updated' || item.event === 'permission_changed' || item.event === 'moved' || item.event === 'renamed') {
         add_update_actions(plan, context, root_key, document.external_id, item.recorded_at);
     }

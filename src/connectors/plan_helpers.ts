@@ -116,3 +116,8 @@ export function deletion_plan(connector_id: string, item: ConnectorSyncItem, con
     if (!context.previous?.node_ids.length) plan.warnings.push('deleted source had no previously imported nodes');
     return plan;
 }
+export function finalize_plan_refs(plan: HydrographImportPlan, ref: (planned: planned_node) => string = (planned) => planned.url ?? planned.external_id): void {
+    plan.contracts.push(...plan.nodes_to_create.map((planned) => ({ node_key: planned.key, contract: planned.contract })));
+    plan.provenance.push(...plan.nodes_to_create.map((planned) => planned.provenance));
+    plan.grounding_refs.push(...plan.nodes_to_create.map((planned) => ({ node_key: planned.key, source: planned.grounding_source, ref: ref(planned) })));
+}
