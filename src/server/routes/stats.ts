@@ -20,8 +20,7 @@ const counted = ['nodes', 'edges', 'worlds', 'entities', 'grounded_facts', 'work
 
 export const stats_route: route_handler = async ({ runtime, query, header_space }) => {
     const requested = query.get('space') ?? header_space ?? undefined;
-    const scopes = runtime.read_scopes(requested);
-    const spaces = scopes === 'all' ? runtime.spaces : scopes;
+    const spaces = runtime.read_space_list(requested);
     const totals: Record<(typeof counted)[number], number> = { nodes: 0, edges: 0, worlds: 0, entities: 0, grounded_facts: 0, working_memory: 0 };
     let first: memory_stats | null = null;
     for (const space of spaces) {

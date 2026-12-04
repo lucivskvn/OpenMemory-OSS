@@ -229,6 +229,11 @@ export class mcp_runtime {
         return fallback === 'all' ? 'all' : [fallback];
     }
 
+    read_space_list(requested?: string): readonly space_descriptor[] {
+        const scopes = this.read_scopes(requested);
+        return scopes === 'all' ? this.spaces : scopes;
+    }
+
     write_scope(requested?: string): space_descriptor {
         const scope = requested ?? this.requested_space ?? undefined;
         if (scope === 'all') throw new control_error('space_forbidden', 'space all is not writable');

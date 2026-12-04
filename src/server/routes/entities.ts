@@ -19,8 +19,7 @@ import { api_error } from '../middleware/errors.js';
 
 export const entities_route: route_handler = async ({ runtime, params, query, header_space }) => {
     const requested = query.get('space') ?? header_space ?? undefined;
-    const scopes = runtime.read_scopes(requested);
-    const spaces = scopes === 'all' ? runtime.spaces : scopes;
+    const spaces = runtime.read_space_list(requested);
     for (const space of spaces) {
         const child = runtime.for_space(space.id);
         const entity = await child.memory.getEntity(params.id);

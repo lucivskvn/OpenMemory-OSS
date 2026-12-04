@@ -19,8 +19,7 @@ import { api_error } from '../middleware/errors.js';
 
 export const worlds_route: route_handler = async ({ runtime, params, query, header_space }) => {
     const requested = query.get('space') ?? header_space ?? undefined;
-    const scopes = runtime.read_scopes(requested);
-    const spaces = scopes === 'all' ? runtime.spaces : scopes;
+    const spaces = runtime.read_space_list(requested);
     for (const space of spaces) {
         const child = runtime.for_space(space.id);
         const world = await child.memory.getWorld(params.id);
@@ -43,8 +42,7 @@ export const worlds_list_route: route_handler = async ({ runtime, query, header_
     const limit = raw_limit === null ? undefined : Number(raw_limit);
     if (limit !== undefined && (!Number.isInteger(limit) || limit < 1)) throw new api_error(400, 'validation_error', 'limit must be a positive integer');
     const requested = query.get('space') ?? header_space ?? undefined;
-    const scopes = runtime.read_scopes(requested);
-    const spaces = scopes === 'all' ? runtime.spaces : scopes;
+    const spaces = runtime.read_space_list(requested);
     const worlds: unknown[] = [];
     const seen = new Set<string>();
     for (const space of spaces) {
