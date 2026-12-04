@@ -33,7 +33,7 @@ import { longmemory_provider, benchmark_embedding_error } from './providers/long
 import { load_embedding_environment } from '../../src/core/embeddings/environment.js';
 import { create_named_embedding_provider } from '../../src/core/embeddings/providers.js';
 import { associative_recall, default_associative_policy, type associative_policy } from '../../src/core/recall/modes/associative_recall.js';
-import { answer_from_evidence, type evidence_reader_model } from '../../src/answering/evidence_reader.js';
+import { answer_from_evidence, type evidence_reader_model } from '../../src/core/answering/evidence_reader.js';
 import { createProjectMemory as create_project_memory } from '../../src/core/project/project_memory.js';
 
 const directory = temp(join(tmpdir(), 'longmemory-bench-check-'));
