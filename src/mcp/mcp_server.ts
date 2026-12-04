@@ -32,6 +32,7 @@ import { register_assets_resources } from './resources/assets.js';
 import { register_agent_manifest_resource } from './resources/agent_manifest.js';
 import { register_world_resource } from './resources/world.js';
 import { mcp_runtime, type mcp_runtime_config } from './runtime.js';
+import { mcp_tool_names } from './security/tool_allowlist.js';
 import { register_explain_tool } from './tools/explain.js';
 import { register_ingest_tool } from './tools/ingest.js';
 import { register_project_context_tool } from './tools/project_context.js';
@@ -78,18 +79,23 @@ export function create_longmemory_mcp(config: mcp_server_config = {}): longmemor
     for (const [name, register] of Object.entries(tools)) {
         if (runtime.access.allowed_tools.has(name as keyof typeof tools)) register(server, runtime);
     }
-    register_projects_resource(server, runtime);
-    register_project_summary_resource(server, runtime);
-    register_project_context_resource(server, runtime);
-    register_decisions_resource(server, runtime);
-    register_tasks_resource(server, runtime);
-    register_skills_resource(server, runtime);
-    register_assets_resources(server, runtime);
-    register_agent_manifest_resource(server, runtime);
-    register_conflicts_resource(server, runtime);
-    register_entity_resource(server, runtime);
-    register_world_resource(server, runtime);
-    register_memory_resource(server, runtime);
+    // Resources expose the same memory data as the read tools but are not covered by
+    // allowed_tools. When a deployment restricts the tool allowlist, fail closed and
+    // skip resource registration rather than leak an unfiltered read surface.
+    if (mcp_tool_names.every((name) => runtime.access.allowed_tools.has(name))) {
+        register_projects_resource(server, runtime);
+        register_project_summary_resource(server, runtime);
+        register_project_context_resource(server, runtime);
+        register_decisions_resource(server, runtime);
+        register_tasks_resource(server, runtime);
+        register_skills_resource(server, runtime);
+        register_assets_resources(server, runtime);
+        register_agent_manifest_resource(server, runtime);
+        register_conflicts_resource(server, runtime);
+        register_entity_resource(server, runtime);
+        register_world_resource(server, runtime);
+        register_memory_resource(server, runtime);
+    }
     register_before_coding_prompt(server);
     register_after_coding_prompt(server);
     register_debug_session_prompt(server);
