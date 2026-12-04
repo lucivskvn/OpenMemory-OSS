@@ -34,7 +34,12 @@ export class aws_bedrock_embedding_provider implements configured_embedding_prov
             const { BedrockRuntimeClient, InvokeModelCommand } = await import('@aws-sdk/client-bedrock-runtime');
             response = await new BedrockRuntimeClient({ region: this.config.aws_region }).send(new InvokeModelCommand(input));
         }
-        const payload: unknown = JSON.parse(new TextDecoder().decode(response.body));
+        let payload: unknown;
+        try {
+            payload = JSON.parse(new TextDecoder().decode(response.body));
+        } catch {
+            throw new Error('AWS Bedrock returned a malformed response body');
+        }
         return normalize_embedding_vector(json_at(payload, 'embedding'), this.dimension);
     }
 }
