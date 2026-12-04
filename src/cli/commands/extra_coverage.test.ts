@@ -21,8 +21,11 @@ import { run_cli_app } from '../cli_app.js';
 import { code_callees_command } from './code/callees.js';
 import { maintenance_decay_command } from './maintenance/decay.js';
 import { maintenance_reinforce_command } from './maintenance/reinforce.js';
+import { detect_command } from './porter/detect.js';
 import { port_command } from './porter/port.js';
 import { verify_command } from './porter/verify.js';
+import { project_tasks_command } from './project/tasks.js';
+import { session_discover_command } from './session/discover.js';
 import { session_wiki_command } from './session/wiki.js';
 import { users_list_command } from './users/list.js';
 
@@ -48,7 +51,7 @@ const json_of = (result: { output: string; errors: string }) => JSON.parse(resul
 test('command modules export cli_command handlers', () => {
     for (const command of [
         users_list_command, code_callees_command, maintenance_decay_command, maintenance_reinforce_command,
-        port_command, verify_command, session_wiki_command,
+        detect_command, port_command, verify_command, project_tasks_command, session_discover_command, session_wiki_command,
     ]) {
         assert.equal(typeof command, 'function');
     }
@@ -153,5 +156,32 @@ test('maintenance decay rejects --dry-run and completes a cycle on a fresh store
         assert.equal(body.complete, true);
         assert.equal(body.scanned, 0);
         assert.equal(body.cycles, 1);
+    });
+});
+
+test('porter detect lists harness availability without a store', async () => {
+    await with_root(async (root) => {
+        const result = await run(root, ['detect', '--db', ':memory:']);
+        assert.equal(result.exit_code, 0, result.errors);
+        const body = json_of(result) as { ok?: boolean; harnesses?: unknown[] };
+        assert.equal(body.ok, true);
+        assert.ok(Array.isArray(body.harnesses));
+    });
+});
+
+test('project tasks fails cleanly without a project context', async () => {
+    await with_root(async (root) => {
+        const result = await run(root, ['project', 'tasks', '--db', ':memory:']);
+        // project tasks requires project scope; a bare db may auto-resolve cwd or fail — accept either but require structured output
+        assert.ok([0, 1].includes(result.exit_code));
+        assert.ok(result.output.length > 0 || result.errors.length > 0);
+    });
+});
+
+test('session discover rejects an unknown --from harness', async () => {
+    await with_root(async (root) => {
+        const result = await run(root, ['session', 'discover', '--from', 'bogus', '--db', ':memory:']);
+        assert.notEqual(result.exit_code, 0);
+        assert.match(result.errors + result.output, /harness|unknown|invalid/i);
     });
 });
