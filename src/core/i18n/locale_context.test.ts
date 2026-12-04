@@ -28,6 +28,17 @@ test('create_locale_context honors explicit locale and extracts the region', () 
     assert.equal(context.region, 'GB');
 });
 
+test('create_locale_context extracts regions with Intl locale parsing', () => {
+    assert.equal(create_locale_context('zh', 'Han', 'zh-Hant-TW').region, 'TW');
+    assert.equal(create_locale_context('zh', 'Han', 'zh-Hant').region, null);
+});
+
+test('create_locale_context falls back for structurally invalid explicit locales', () => {
+    const context = create_locale_context('en', 'Latin', 'en_US');
+    assert.equal(context.locale, 'en-US');
+    assert.equal(context.region, 'US');
+});
+
 test('create_locale_context falls back to und and derives direction from script', () => {
     const unknown = create_locale_context('xx' as never, 'Latin');
     assert.equal(unknown.locale, 'und');

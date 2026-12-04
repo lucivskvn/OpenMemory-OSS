@@ -23,7 +23,15 @@ const default_locales: Partial<Record<language_code, string>> = {
 };
 
 export function create_locale_context(language: language_code, script: script_name, locale?: string, direction: text_direction = script === 'Arabic' ? 'rtl' : 'ltr'): locale_context {
-    const resolved = locale ?? default_locales[language] ?? 'und';
-    const region = resolved.includes('-') ? resolved.split('-')[1] : null;
-    return { locale: resolved, language, script, region, direction, cultural_context: {} };
+    const fallback = default_locales[language] ?? 'und';
+    let resolved = locale ?? fallback;
+    let parsed: Intl.Locale;
+    try {
+        parsed = new Intl.Locale(resolved);
+    } catch (error) {
+        if (!(error instanceof RangeError)) throw error;
+        resolved = fallback;
+        parsed = new Intl.Locale(resolved);
+    }
+    return { locale: resolved, language, script, region: parsed.region ?? null, direction, cultural_context: {} };
 }
