@@ -78,6 +78,11 @@ curl http://127.0.0.1:7331/v1/stats \
 
 The health endpoint remains unauthenticated so container and hosting health checks can use it.
 
+Two authentication modes exist:
+
+- **Control mode** — when a control database is configured, every request must carry a bearer token issued by the control plane, and each token resolves to its own user, team, and space scope.
+- **Legacy mode** — without a control database, a single `LONGMEMORY_API_KEY` (or no key at all, for local use) maps every request to one shared legacy identity. This mode is retained for self-hosted and embedded deployments that predate the control plane; it is not deprecated and has no removal date, but new multi-user deployments should configure control mode for per-request identity and space isolation.
+
 ## Health
 
 ```http
