@@ -147,15 +147,32 @@ const sanitize_recall = (result: unknown): unknown => {
 const shape_recall = (result: recall_result, budget: number, full_records: boolean, limit?: number) =>
     result.kind === 'historical' ? shape_historical(result, budget, full_records, limit) : shape_ranked(result, full_records);
 
-// An all-spaces entry: the space's reply body, with the fields a ranked body lacks defaulted.
-const recall_entry = (space: { id: string; label: string }, body: ReturnType<typeof shape_recall>) => ({
-    ...empty_recall(256),
-    ...body,
-    space: space.id,
-    space_label: space.label,
-    project_missing: false,
-    item_count: body.items.length,
-});
+// The shaped reply for one space's recall — identical for the single-space and
+// all-spaces paths so budget defaults, item_count, and project_missing cannot drift.
+const space_recall_reply = (
+    space: { id: string; label: string },
+    recall: { project_id: string; project_missing: boolean; result: recall_result | null },
+    budget: number,
+    full_records: boolean,
+    verbose: boolean,
+    k?: number,
+) => {
+    if (recall.project_missing || recall.result === null) {
+        return { project_id: recall.project_id, space: space.id, space_label: space.label, project_missing: true, ...empty_recall(budget) };
+    }
+    if (verbose) {
+        return { ...(sanitize_recall(recall.result) as Record<string, unknown>), space: space.id, space_label: space.label, project_missing: false };
+    }
+    const body = shape_recall(recall.result, budget, full_records, k);
+    return {
+        ...empty_recall(budget),
+        ...body,
+        space: space.id,
+        space_label: space.label,
+        project_missing: false,
+        item_count: body.items.length,
+    };
+};
 
 // One space's recall: resolves the project, scopes the world, and calls memory.recall with
 // the caller's permission context. Shared by the single-space and all-spaces paths so budget,
@@ -198,14 +215,7 @@ export function register_recall_tool(server: mcp_server_sdk, runtime: mcp_runtim
             for (const space of runtime.spaces) {
                 const child = runtime.for_space(space.id);
                 try {
-                    const recall = await run_space_recall(child, input, scoped_budget, k);
-                    if (recall.project_missing || recall.result === null) {
-                        results.push({ space: space.id, space_label: space.label, project_missing: true, ...empty_recall(scoped_budget) });
-                        continue;
-                    }
-                    results.push(verbose
-                        ? { space: space.id, space_label: space.label, project_missing: false, ...(sanitize_recall(recall.result) as Record<string, unknown>) }
-                        : recall_entry(space, shape_recall(recall.result, scoped_budget, full_records, k)));
+                    results.push(space_recall_reply(space, await run_space_recall(child, input, scoped_budget, k), scoped_budget, full_records, verbose, k));
                 } catch (error) {
                     // One inaccessible or damaged partition must not hide the other spaces' results.
                     results.push({
@@ -222,16 +232,6 @@ export function register_recall_tool(server: mcp_server_sdk, runtime: mcp_runtim
 
         const space = scopes[0];
         const child = runtime.for_space(space.id);
-        const recall = await run_space_recall(child, input, budget, k);
-        if (recall.project_missing || recall.result === null) {
-            return { project_id: recall.project_id, space: space.id, space_label: space.label, project_missing: true, ...empty_recall(budget) };
-        }
-        return verbose
-            ? { ...(sanitize_recall(recall.result) as Record<string, unknown>), space: space.id, space_label: space.label }
-            : {
-                ...shape_recall(recall.result, budget, full_records, k),
-                space: space.id,
-                space_label: space.label,
-            };
+        return space_recall_reply(space, await run_space_recall(child, input, budget, k), budget, full_records, verbose, k);
     }));
 }
