@@ -19,7 +19,9 @@ import type { mcp_tool_name } from './tool_allowlist.js';
 
 export type mcp_audit_entry = {
     id: string;
-    tool: mcp_tool_name;
+    // Tool calls record their mcp_tool_name; resource reads record `resource:<name>` so the
+    // same memory surface is auditable no matter which MCP primitive exposed it.
+    tool: mcp_tool_name | `resource:${string}`;
     user_id: string;
     project_id: string | null;
     space: string;

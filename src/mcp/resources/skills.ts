@@ -17,12 +17,12 @@ import type { McpServer as mcp_server_sdk } from '@modelcontextprotocol/sdk/serv
 import type { mcp_runtime } from '../runtime.js';
 import { project_resource_schema } from '../schemas/resource_schemas.js';
 import { resolve_project } from '../security/permissions.js';
-import { json_resource, missing_project_resource, variable } from './common.js';
+import { json_resource, missing_project_resource, run_audited_resource, variable } from './common.js';
 
 export function register_skills_resource(server: mcp_server_sdk, runtime: mcp_runtime): void {
     server.registerResource('longmemory-project-skills', new resource_template('longmemory://project/{project_id}/skills', { list: undefined }), {
         description: 'Current reusable Skills and agent bindings for a project', mimeType: 'application/json',
-    }, async (uri, values) => {
+    }, async (uri, values) => run_audited_resource(runtime, 'longmemory-project-skills', uri, values, async () => {
         const parsed = project_resource_schema.parse({ project_id: variable(values, 'project_id') });
         const project_id = runtime.resolve_project_id(resolve_project(runtime.access, parsed.project_id));
         const manager = await runtime.find_project(project_id);
@@ -38,5 +38,5 @@ export function register_skills_resource(server: mcp_server_sdk, runtime: mcp_ru
             if (decision.allowed) skills.push(skill);
         }
         return json_resource(uri, { project_id, skills, space: runtime.space.id, space_label: runtime.space.label });
-    });
+    }));
 }

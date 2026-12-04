@@ -18,12 +18,12 @@ import type { McpServer as mcp_server_sdk } from '@modelcontextprotocol/sdk/serv
 import type { mcp_runtime } from '../runtime.js';
 import { project_resource_schema } from '../schemas/resource_schemas.js';
 import { resolve_agent, resolve_project } from '../security/permissions.js';
-import { json_resource, missing_project_resource, variable } from './common.js';
+import { json_resource, missing_project_resource, run_audited_resource, variable } from './common.js';
 
 export function register_agent_manifest_resource(server: mcp_server_sdk, runtime: mcp_runtime): void {
     server.registerResource('longmemory-agent-memory-manifest', new resource_template('longmemory://project/{project_id}/agent/{agent_id}/manifest', { list: undefined }), {
         description: 'Authenticated, framework-portable LongMemory asset manifest for one agent', mimeType: 'application/json',
-    }, async (uri, values) => {
+    }, async (uri, values) => run_audited_resource(runtime, 'longmemory-agent-memory-manifest', uri, values, async () => {
         const parsed = project_resource_schema.parse({ project_id: variable(values, 'project_id') });
         const project_id = runtime.resolve_project_id(resolve_project(runtime.access, parsed.project_id));
         const agent_id = resolve_agent(runtime.access, variable(values, 'agent_id'))!;
@@ -38,5 +38,5 @@ export function register_agent_manifest_resource(server: mcp_server_sdk, runtime
             space: runtime.space.id,
             space_label: runtime.space.label,
         });
-    });
+    }));
 }

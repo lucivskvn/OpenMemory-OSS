@@ -14,6 +14,9 @@
 
 
 import type { ReadResourceResult as read_resource_result } from '@modelcontextprotocol/sdk/types.js';
+import type { mcp_runtime } from '../runtime.js';
+import { mcp_permission_error } from '../security/permissions.js';
+import { store_error } from '../../stores/errors.js';
 
 export const json_resource = (uri: URL | string, value: unknown): read_resource_result => ({
     contents: [{ uri: String(uri), mimeType: 'application/json', text: JSON.stringify(value) }],
@@ -39,3 +42,35 @@ export const variable = (values: Record<string, string | string[]>, key: string)
     if (Array.isArray(value)) return value[0] ?? '';
     return value ?? '';
 };
+
+// Resource reads expose the same memory data as the read tools, so they go through the same
+// audit log under a `resource:<name>` tool label. Permission checks still live inside each
+// handler; this wrapper only records the outcome.
+export async function run_audited_resource(
+    runtime: mcp_runtime,
+    resource: string,
+    uri: URL,
+    values: Record<string, string | string[]>,
+    operation: () => Promise<read_resource_result>,
+): Promise<read_resource_result> {
+    const started_at = Date.now();
+    const project_id = variable(values, 'project_id') || runtime.access.project_id;
+    const record = (outcome: 'allowed' | 'denied' | 'error', error: string | null) => runtime.audit.record({
+        tool: `resource:${resource}`,
+        user_id: runtime.access.user_id,
+        project_id,
+        space: runtime.requested_space ?? runtime.space_id,
+        outcome, dry_run: null, started_at, completed_at: Date.now(), error,
+    });
+    try {
+        const result = await operation();
+        record('allowed', null);
+        return result;
+    } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        const denied = error instanceof mcp_permission_error
+            || (!(error instanceof store_error) && /not allowed|read-only|permission denied|forbidden/i.test(message));
+        record(denied ? 'denied' : 'error', message);
+        throw error;
+    }
+}

@@ -171,7 +171,11 @@ const { server, runtime } = create_longmemory_mcp({
 ```
 
 `allowed_tools` can reduce the advertised tools. Unknown names are rejected at
-startup, and omitted tools are not registered.
+startup, and omitted tools are not registered. Resources expose the same memory
+data as the read tools, so they follow the same rule: when the allowlist is
+restricted, resource registration is skipped entirely rather than leaking an
+unfiltered read surface. Every resource read is recorded in the audit log under
+a `resource:<name>` tool label.
 
 A host that creates a runtime per request can pass one `mcp_project_cache` as
 `project_cache` to each, so later requests reuse the project state an earlier

@@ -150,3 +150,18 @@ test('an existing project resource still returns its data', async () => {
     assert.equal(current.project_summary, context.project_summary);
     await f.close();
 });
+
+test('resource reads are recorded in the audit log', async () => {
+    const f = fixture();
+    const { server, resources } = capture_server();
+    register_project_summary_resource(server, f.runtime);
+
+    const resource = resources.find((item) => item.name === 'longmemory-project-summary')!;
+    await resource.handler(new URL('longmemory://project/release/summary'), { project_id: 'release' });
+
+    const entry = f.runtime.audit.entries().at(-1);
+    assert.equal(entry?.tool, 'resource:longmemory-project-summary');
+    assert.equal(entry?.project_id, 'release');
+    assert.equal(entry?.outcome, 'allowed');
+    await f.close();
+});
