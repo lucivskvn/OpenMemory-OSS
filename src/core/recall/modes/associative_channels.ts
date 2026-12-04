@@ -376,7 +376,6 @@ export function compute_associative_channels(ctx: associative_channel_context): 
     const fusion_channel = fusion_weight > 0 && admitted.length > 1
         ? reciprocal_rank_fusion([rank_indices(vector_channel), rank_indices(lexical)], admitted.length)
         : new Float64Array(admitted.length);
-    const recency_weight = ctx.temporal ? weights.recency ?? 0 : 0;
     const observed_span = newest_observed - oldest_observed;
     const session_weight = weights.session ?? 0;
     const session = session_weight > 0 ? session_relevance(admitted, direct) : null;

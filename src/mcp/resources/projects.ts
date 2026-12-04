@@ -20,6 +20,6 @@ import { json_resource, run_audited_resource } from './common.js';
 export function register_projects_resource(server: mcp_server_sdk, runtime: mcp_runtime): void {
     server.registerResource('longmemory-projects', 'longmemory://projects', {
         description: 'Projects visible to the configured MCP scope', mimeType: 'application/json',
-    }, async (uri) => run_audited_resource(runtime, 'longmemory-projects', uri, {}, async () =>
+    }, async (uri) => run_audited_resource(runtime, 'longmemory-projects', {}, async () =>
         json_resource(uri, await runtime.list_projects())));
 }

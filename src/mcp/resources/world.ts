@@ -23,7 +23,7 @@ import { json_resource, run_audited_resource, variable } from './common.js';
 export function register_world_resource(server: mcp_server_sdk, runtime: mcp_runtime): void {
     server.registerResource('longmemory-world', new resource_template('longmemory://world/{world_id}', { list: undefined }), {
         description: 'A permission-scoped recursive world', mimeType: 'application/json',
-    }, async (uri, values) => run_audited_resource(runtime, 'longmemory-world', uri, values, async () => {
+    }, async (uri, values) => run_audited_resource(runtime, 'longmemory-world', values, async () => {
         const parsed = world_resource_schema.parse({ world_id: variable(values, 'world_id') });
         const world = await runtime.memory.getWorld(parsed.world_id);
         if (world) assert_world_readable(runtime.access, world);

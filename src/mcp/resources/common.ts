@@ -49,7 +49,6 @@ export const variable = (values: Record<string, string | string[]>, key: string)
 export async function run_audited_resource(
     runtime: mcp_runtime,
     resource: string,
-    uri: URL,
     values: Record<string, string | string[]>,
     operation: () => Promise<read_resource_result>,
 ): Promise<read_resource_result> {

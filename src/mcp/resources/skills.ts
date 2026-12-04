@@ -22,7 +22,7 @@ import { json_resource, missing_project_resource, run_audited_resource, variable
 export function register_skills_resource(server: mcp_server_sdk, runtime: mcp_runtime): void {
     server.registerResource('longmemory-project-skills', new resource_template('longmemory://project/{project_id}/skills', { list: undefined }), {
         description: 'Current reusable Skills and agent bindings for a project', mimeType: 'application/json',
-    }, async (uri, values) => run_audited_resource(runtime, 'longmemory-project-skills', uri, values, async () => {
+    }, async (uri, values) => run_audited_resource(runtime, 'longmemory-project-skills', values, async () => {
         const parsed = project_resource_schema.parse({ project_id: variable(values, 'project_id') });
         const project_id = runtime.resolve_project_id(resolve_project(runtime.access, parsed.project_id));
         const manager = await runtime.find_project(project_id);

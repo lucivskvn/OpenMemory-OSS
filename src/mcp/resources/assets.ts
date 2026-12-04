@@ -27,7 +27,7 @@ const access = (runtime: mcp_runtime) => ({
 export function register_assets_resources(server: mcp_server_sdk, runtime: mcp_runtime): void {
     server.registerResource('longmemory-project-assets', new resource_template('longmemory://project/{project_id}/assets', { list: undefined }), {
         description: 'Governed memory assets visible to this MCP identity', mimeType: 'application/json',
-    }, async (uri, values) => run_audited_resource(runtime, 'longmemory-project-assets', uri, values, async () => {
+    }, async (uri, values) => run_audited_resource(runtime, 'longmemory-project-assets', values, async () => {
         const parsed = project_resource_schema.parse({ project_id: variable(values, 'project_id') });
         const project_id = runtime.resolve_project_id(resolve_project(runtime.access, parsed.project_id));
         const manager = await runtime.find_project(project_id);
@@ -38,7 +38,7 @@ export function register_assets_resources(server: mcp_server_sdk, runtime: mcp_r
     }));
     server.registerResource('longmemory-project-asset', new resource_template('longmemory://project/{project_id}/asset/{asset_id}', { list: undefined }), {
         description: 'One governed memory asset with policy and binding metadata', mimeType: 'application/json',
-    }, async (uri, values) => run_audited_resource(runtime, 'longmemory-project-asset', uri, values, async () => {
+    }, async (uri, values) => run_audited_resource(runtime, 'longmemory-project-asset', values, async () => {
         const parsed = project_resource_schema.parse({ project_id: variable(values, 'project_id') });
         const project_id = runtime.resolve_project_id(resolve_project(runtime.access, parsed.project_id));
         const asset_id = variable(values, 'asset_id');

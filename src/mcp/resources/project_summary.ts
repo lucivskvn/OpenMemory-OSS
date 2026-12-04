@@ -22,7 +22,7 @@ import { json_resource, missing_project_resource, run_audited_resource, variable
 export function register_project_summary_resource(server: mcp_server_sdk, runtime: mcp_runtime): void {
     server.registerResource('longmemory-project-summary', new resource_template('longmemory://project/{project_id}/summary', { list: undefined }), {
         description: 'Current project summary and high-level state', mimeType: 'application/json',
-    }, async (uri, values) => run_audited_resource(runtime, 'longmemory-project-summary', uri, values, async () => {
+    }, async (uri, values) => run_audited_resource(runtime, 'longmemory-project-summary', values, async () => {
         const parsed = project_resource_schema.parse({ project_id: variable(values, 'project_id') });
         const project_id = runtime.resolve_project_id(resolve_project(runtime.access, parsed.project_id));
         const manager = await runtime.find_project(project_id);
