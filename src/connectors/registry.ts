@@ -21,24 +21,11 @@ import { github_connector } from './github/github_connector.js';
 import { local_file_connector } from './local/local_file_connector.js';
 import { markdown_connector } from './local/markdown_connector.js';
 import { mock_connector } from './mock_connector.js';
-import { configurable_connector_definitions, type connector_service_auth, type connector_service_category, type service_connector_definition } from './service_catalog.js';
+import { configurable_connector_definitions, type connector_definition, type service_connector_definition } from './service_catalog.js';
 import { rss_connector, sitemap_connector, website_connector } from './web/website_connector.js';
 import { youtube_connector } from './youtube/youtube_connector.js';
 import { document_connector } from './extraction/document_connector.js';
 import { google_drive_connector, google_sheets_connector, google_slides_connector, notion_connector, onedrive_connector } from './cloud/cloud_connectors.js';
-
-export type connector_definition = {
-    id: string;
-    name: string;
-    source_type: string;
-    status: 'real' | 'starter' | 'configurable' | 'mock';
-    category: connector_service_category;
-    auth: connector_service_auth;
-    credential_env: string[];
-    documentation_url: string;
-    required_config: string[];
-    maps: string[];
-};
 
 const built_in_connector_definitions: connector_definition[] = [
     { id: 'youtube', name: 'YouTube', source_type: 'youtube', status: 'starter', category: 'web', auth: 'api_key', credential_env: ['YOUTUBE_API_KEY'], documentation_url: 'https://developers.google.com/youtube/v3', required_config: [], maps: ['video metadata', 'transcript segments', 'timestamps', 'channels', 'speakers', 'topics'] },
@@ -61,6 +48,8 @@ const built_in_connector_definitions: connector_definition[] = [
     { id: 'generic_api', name: 'Generic API', source_type: 'generic_api', status: 'configurable', category: 'database', auth: 'token', credential_env: [], documentation_url: 'https://developer.mozilla.org/docs/Web/HTTP', required_config: ['list_url', 'item_url', 'fields'], maps: ['records', 'events', 'permissions', 'versions'] },
 ];
 
+// Single merge point for the two connector catalogs: built-in definitions win on
+// id collision, so a configurable service can never shadow a shipped connector.
 export const connector_definitions: connector_definition[] = [
     ...built_in_connector_definitions,
     ...configurable_connector_definitions.filter((definition) => !built_in_connector_definitions.some((built_in) => built_in.id === definition.id)),
@@ -86,6 +75,8 @@ export function create_connector_registry(): ConnectorRegistry {
     registry.register('notion', (config) => new notion_connector(config));
     const generic = built_in_connector_definitions.find((definition) => definition.id === 'generic_api') as connector_definition;
     registry.register('generic_api', (config) => new configurable_connector(generic as service_connector_definition, config as never));
+    // Registration mirrors connector_definitions precedence: built-in factories are
+    // registered first, so a configurable definition with the same id never wins.
     for (const definition of configurable_connector_definitions.filter((item) => !registry.has(item.id))) {
         registry.register(definition.id, (config) => new configurable_connector(definition, config as never));
     }

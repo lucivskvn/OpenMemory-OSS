@@ -363,3 +363,17 @@ test('adapter_connector testConnection reflects adapter health', async () => {
     adapter.list = async () => { throw new Error('down'); };
     assert.equal(await connector.testConnection(), false);
 });
+
+test('connector_definitions merges both catalogs with unique ids and built-ins winning', async () => {
+    const { connector_definitions } = await import('./registry.js');
+    const { configurable_connector_definitions } = await import('./service_catalog.js');
+    const ids = connector_definitions.map((definition) => definition.id);
+    assert.equal(new Set(ids).size, ids.length, 'connector_definitions must not contain duplicate ids');
+    for (const definition of configurable_connector_definitions) {
+        const merged = connector_definitions.find((item) => item.id === definition.id);
+        assert.ok(merged, `configurable connector ${definition.id} missing from merged catalog`);
+        assert.equal(merged.status, definition.status);
+    }
+    const generic = connector_definitions.find((definition) => definition.id === 'generic_api');
+    assert.equal(generic?.status, 'configurable');
+});

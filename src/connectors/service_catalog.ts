@@ -16,18 +16,22 @@
 export type connector_service_category = 'code' | 'cloud_storage' | 'knowledge' | 'communication' | 'project' | 'web' | 'database' | 'local';
 export type connector_service_auth = 'none' | 'token' | 'oauth' | 'api_key' | 'connection_string' | 'service_account';
 
-export type service_connector_definition = {
+// The canonical connector metadata shape. Both catalogs below describe connectors;
+// registry.ts merges them with built-in definitions winning on id collision.
+export type connector_definition = {
     id: string;
     name: string;
     source_type: string;
-    status: 'configurable';
+    status: 'real' | 'starter' | 'configurable' | 'mock';
     category: connector_service_category;
     auth: connector_service_auth;
     credential_env: string[];
     documentation_url: string;
-    maps: string[];
     required_config: string[];
+    maps: string[];
 };
+
+export type service_connector_definition = connector_definition & { status: 'configurable' };
 
 export const configurable_connector_definitions: service_connector_definition[] = [
     ['gitlab', 'GitLab', 'code', 'token', ['GITLAB_TOKEN'], 'https://docs.gitlab.com/api/', 'Repositories, files, merge requests, issues, commits, and releases.'],
