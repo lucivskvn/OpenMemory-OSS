@@ -22,6 +22,8 @@ import type { HydroNode } from '../core/types/hydro_node.js';
 import type { IntegrityReport } from './sqlite/integrity.js';
 import type { NodeQueryOptions, StrictQueryOptions } from './sqlite/queries.js';
 
+// SqliteStore is the only backend today; the union stays single-member until a second
+// store (e.g. Postgres) ships, at which point the kind narrows nothing and widens here.
 export type StoreKind = 'sqlite';
 
 export type memory_maintenance_event = {
@@ -31,6 +33,11 @@ export type memory_maintenance_event = {
     details?: Record<string, unknown>;
 };
 
+// The durable-state seam between the engine and its persistence backend. SqliteStore is the
+// only implementation; the interface exists so tests and migration tooling can substitute a
+// double and so a second backend has one contract to satisfy. Method failures must surface
+// as store_error (see ./errors.js) so callers can distinguish infrastructure failures from
+// permission denials without inspecting messages.
 export interface MemoryStore {
     readonly kind: StoreKind;
     transaction<T>(operation: () => T): T;
