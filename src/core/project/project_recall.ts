@@ -14,6 +14,7 @@
 
 
 import type { long_memory, public_recall_query } from '../create_memory.js';
+import type { recall_union } from '../recall/index.js';
 import type { HydroEdge } from '../types/hydro_edge.js';
 import type { HydroNode } from '../types/hydro_node.js';
 import { code_fact_from_node, rank_code_facts, type project_code_fact } from './project_code_index.js';
@@ -94,10 +95,9 @@ export function citation_from_node(node: HydroNode): project_citation {
     };
 }
 
-const nodes_from_raw = (raw: any): Array<{ node: HydroNode; score: number }> => {
-    if (Array.isArray(raw?.items)) return raw.items.map((item: any) => ({ node: item.node, score: Number(item.score ?? item.grounding_score ?? 0) }));
-    if (Array.isArray(raw?.timeline?.entries)) return raw.timeline.entries.map((item: any) => ({ node: item.node, score: item.is_current ? 1 : 0.5 }));
-    return [];
+const nodes_from_raw = (raw: recall_union): Array<{ node: HydroNode; score: number }> => {
+    if (raw.kind === 'historical') return raw.timeline.entries.map((item) => ({ node: item.node, score: item.is_current ? 1 : 0.5 }));
+    return raw.items.map((item) => ({ node: item.node, score: Number('score' in item ? item.score : item.grounding_score) }));
 };
 
 const mode_categories: Partial<Record<project_recall_mode, Set<string>>> = {

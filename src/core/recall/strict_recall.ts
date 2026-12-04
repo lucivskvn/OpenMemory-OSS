@@ -32,6 +32,7 @@ export type StrictRecallOptions = {
 };
 
 export type StrictRecallResult = {
+    kind: 'strict';
     items: ScoredCandidate[];
     context: ContextPacket;
     trace: ExplainTrace;
@@ -161,5 +162,5 @@ export function strict_recall(
         cold_scans: deps.index.cold_scans,
     };
 
-    return { items, context, trace };
+    return { kind: 'strict', items, context, trace };
 }

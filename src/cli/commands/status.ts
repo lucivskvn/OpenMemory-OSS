@@ -54,7 +54,7 @@ export const status_command: cli_command = async (context) => {
             };
         }
         const historical = await memory.recall({ text: '', mode: 'historical', world_id: scope.root?.id, token_budget: 512, permission_context: { user_id: context.user_id, project_ids: [context.project_id] } });
-        const entries = 'timeline' in historical ? historical.timeline.entries : [];
+        const entries = historical.kind === 'historical' ? historical.timeline.entries : [];
         const decisions = entries.filter((entry) => entry.node.metadata.project_event_kind === 'decision' && entry.node.state.status === 'active').length;
         const conflict_ids = new Set(entries.flatMap((entry) => entry.node.state.status === 'contradicted' ? [entry.node.id] : []));
         return {

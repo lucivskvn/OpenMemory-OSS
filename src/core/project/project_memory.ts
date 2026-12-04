@@ -555,7 +555,7 @@ export class project_memory {
             text: '', mode: 'historical', now: Date.now(), valid_time: Date.now(), world_id: state.project.root_world_id,
             permission_context: { project_ids: [state.project.project_id] },
         });
-        if (!('timeline' in recalled)) return;
+        if (recalled.kind !== 'historical') return;
         for (const entry of recalled.timeline.entries) {
             const node = entry.node;
             if (node.metadata.project_id !== state.project.project_id) continue;

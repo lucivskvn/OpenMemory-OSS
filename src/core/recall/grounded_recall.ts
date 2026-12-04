@@ -63,6 +63,7 @@ export type GroundedItem = {
 };
 
 export type GroundedRecallResult = {
+    kind: 'world_grounded';
     items: GroundedItem[];
     context: ContextPacket;
     trace: WorldGroundedTrace;
@@ -220,5 +221,5 @@ export function grounded_recall(query: GroundedQuery, deps: GroundedDeps): Groun
         candidates,
     };
 
-    return { items: ranked, context, trace };
+    return { kind: 'world_grounded', items: ranked, context, trace };
 }

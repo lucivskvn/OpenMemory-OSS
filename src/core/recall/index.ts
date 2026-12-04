@@ -27,3 +27,10 @@ export * from './historical_recall.js';
 export * from './grounding_trace.js';
 export * from './grounded_recall.js';
 export * from './associative_recall.js';
+
+import type { StrictRecallResult } from './strict_recall.js';
+import type { HistoricalRecallResult } from './historical_recall.js';
+import type { AssociativeRecallResult } from './associative_recall.js';
+import type { GroundedRecallResult } from './grounded_recall.js';
+
+export type recall_union = StrictRecallResult | HistoricalRecallResult | AssociativeRecallResult | GroundedRecallResult;

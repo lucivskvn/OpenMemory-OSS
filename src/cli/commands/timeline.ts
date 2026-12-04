@@ -33,7 +33,7 @@ export const timeline_command: cli_command = async (context) => {
             recorded_time: time_flag(context, 'recorded-time'),
             permission_context: { user_id: context.user_id, project_ids: [context.project_id] },
         });
-        if (!('timeline' in recalled)) throw new Error('historical timeline was not returned');
+        if (recalled.kind !== 'historical') throw new Error('historical timeline was not returned');
         return recalled;
     });
     const entries = result.timeline.entries.map((entry) => ({ at: entry.node.temporal.recorded_at, status: entry.node.temporal.superseded_at ? 'SUPERSEDED' : entry.node.state.status === 'active' ? 'ACTIVE' : entry.node.state.status.toUpperCase(), text: entry.node.content.raw, id: entry.node.id }));

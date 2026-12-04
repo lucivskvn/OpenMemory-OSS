@@ -63,7 +63,7 @@ const shape_ranked = (result: ranked_recall, full_records: boolean) => {
         items: context_items(result.items, included, full_records),
         context: { ...result.context, items: result.context.items.map((node) => ({ id: node.id })) },
     };
-    if (!full_records && 'hopfield' in result && result.hopfield) {
+    if (!full_records && result.kind === 'associative' && result.hopfield) {
         const { best, weights } = result.hopfield;
         return {
             ...result,
@@ -144,7 +144,7 @@ const sanitize_recall = (result: unknown): unknown => {
 
 // The reply body of one space's recall, the same for a single-space and an all-spaces recall.
 const shape_recall = (result: recall_result, budget: number, full_records: boolean, limit?: number) =>
-    'timeline' in result ? shape_historical(result, budget, full_records, limit) : shape_ranked(result, full_records);
+    result.kind === 'historical' ? shape_historical(result, budget, full_records, limit) : shape_ranked(result, full_records);
 
 // An all-spaces entry: the space's reply body, with the fields a ranked body lacks defaulted.
 const recall_entry = (space: { id: string; label: string }, body: ReturnType<typeof shape_recall>) => ({

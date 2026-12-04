@@ -25,6 +25,7 @@ import { associative_recall, associative_policy_from_env, type AssociativeRecall
 import { grounded_recall, type GroundedRecallResult } from './recall/grounded_recall.js';
 import { historical_recall, type HistoricalRecallResult } from './recall/historical_recall.js';
 import { strict_recall, type StrictRecallResult } from './recall/strict_recall.js';
+import type { recall_union } from './recall/index.js';
 import type { Entity, EntityMention } from './types/entity.js';
 import type { HydroEdge } from './types/hydro_edge.js';
 import type { HydroNode } from './types/hydro_node.js';
@@ -171,7 +172,7 @@ export type memory_stats = {
 
 export interface long_memory {
     ingest(event: MemoryEvent): Promise<IngestResult>;
-    recall(query: public_recall_query): Promise<StrictRecallResult | HistoricalRecallResult | AssociativeRecallResult | GroundedRecallResult>;
+    recall(query: public_recall_query): Promise<recall_union>;
     explain(id: string): Promise<memory_explanation>;
     getWorld(id: string): Promise<World | null>;
     listWorlds(params?: world_list_params): Promise<World[]>;

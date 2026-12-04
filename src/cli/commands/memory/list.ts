@@ -34,7 +34,7 @@ export const memory_list_command: cli_command = async (context) => {
             text: '', mode: 'historical', now: time_flag(context, 'at') ?? Date.now(), world_id: flag(context, 'world') ?? scope.root?.id,
             permission_context: { user_id: context.user_id, project_ids: [context.project_id] },
         });
-        const entries = 'timeline' in recalled ? recalled.timeline.entries : [];
+        const entries = recalled.kind === 'historical' ? recalled.timeline.entries : [];
         const memories = entries
             .map((entry) => entry.node)
             .filter((node) => !status || node.state.status === status)

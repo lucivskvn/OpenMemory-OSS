@@ -97,7 +97,7 @@ const skill_nodes = async (manager: project_memory, project_id: string): Promise
         text: '', mode: 'historical', now: Date.now(), valid_time: Date.now(), world_id: project.world_ids.skills,
         permission_context: { project_ids: [project_id] },
     });
-    if (!('timeline' in result)) return [];
+    if (result.kind !== 'historical') return [];
     return result.timeline.entries.map((entry) => entry.node)
         .filter((node) => node.metadata.project_id === project_id && node.metadata.project_event_kind === 'skill');
 };

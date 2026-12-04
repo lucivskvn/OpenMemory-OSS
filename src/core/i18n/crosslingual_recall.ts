@@ -14,6 +14,7 @@
 
 
 import type { long_memory, public_recall_query } from '../create_memory.js';
+import type { recall_union } from '../recall/index.js';
 import type { HydroNode } from '../types/hydro_node.js';
 import type { language_code } from './language_detection.js';
 import { count_multilingual_tokens } from './multilingual_tokenizer.js';
@@ -56,14 +57,13 @@ export type crosslingual_recall_result = {
     output_language: language_code;
 };
 
-const nodes_from_result = (result: any): HydroNode[] => {
-    if (Array.isArray(result?.items)) return result.items.map((item: any) => item.node).filter(Boolean);
-    if (Array.isArray(result?.timeline?.entries)) return result.timeline.entries.map((item: any) => item.node).filter(Boolean);
-    return [];
+const nodes_from_result = (result: recall_union): HydroNode[] => {
+    if (result.kind === 'historical') return result.timeline.entries.map((item) => item.node).filter(Boolean);
+    return result.items.map((item) => item.node).filter(Boolean);
 };
 
 export async function format_crosslingual_recall(
-    original_result: unknown,
+    original_result: recall_union,
     query: crosslingual_recall_query,
     options: {
         query_language: language_code;

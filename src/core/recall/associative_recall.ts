@@ -275,6 +275,7 @@ export type AssociativeTrace = {
 };
 
 export type AssociativeRecallResult = {
+    kind: 'associative';
     items: AssociativeItem[];
     context: ContextPacket;
     trace: AssociativeTrace;
@@ -970,5 +971,5 @@ export function associative_recall(
         },
     };
 
-    return { items: ranked, context, trace, hopfield };
+    return { kind: 'associative', items: ranked, context, trace, hopfield };
 }

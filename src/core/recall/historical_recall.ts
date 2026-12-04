@@ -60,6 +60,7 @@ export type HistoricalExplainTrace = {
 };
 
 export type HistoricalRecallResult = {
+    kind: 'historical';
     timeline: Timeline;
     trace: HistoricalExplainTrace;
 };
@@ -106,5 +107,5 @@ export function historical_recall(query: HistoricalQuery, deps: HistoricalDeps):
         entries: timeline.entries,
     };
 
-    return { timeline, trace };
+    return { kind: 'historical', timeline, trace };
 }
