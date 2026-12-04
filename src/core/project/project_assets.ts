@@ -142,6 +142,13 @@ const transitions: Record<memory_asset_status, ReadonlySet<memory_asset_status>>
     failed: new Set(['draft', 'candidate', 'failed', 'archived']),
 };
 
+export const asset_status_transition_allowed = (from: memory_asset_status, to: memory_asset_status): boolean =>
+    transitions[from].has(to);
+
+export const assert_asset_status_transition = (from: memory_asset_status, to: memory_asset_status): void => {
+    if (!asset_status_transition_allowed(from, to)) throw new Error(`invalid asset status transition: ${from} -> ${to}`);
+};
+
 const record = (value: unknown): Record<string, unknown> => value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
 const strings = (value: unknown): string[] => Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
 const clean_strings = (values: string[] = []): string[] => [...new Set(values.map((value) => value.trim()).filter(Boolean))];
@@ -259,7 +266,7 @@ export async function register_memory_asset(manager: project_memory_api, project
     const asset_id = input.asset_id?.trim() || `asset:${type}:${hash_canonical([project_id, type, name, content_ref]).slice(0, 24)}`;
     const prior = await get_memory_asset(manager, project_id, asset_id);
     const status = required_enum(input.status ?? prior?.status ?? 'draft', asset_statuses, 'asset status');
-    if (prior && !transitions[prior.status].has(status)) throw new Error(`invalid asset status transition: ${prior.status} -> ${status}`);
+    if (prior) assert_asset_status_transition(prior.status, status);
     const at = input.at ?? Date.now();
     if (!Number.isFinite(at)) throw new Error('asset timestamp must be finite');
     const expires_at = input.expires_at === undefined ? prior?.expires_at ?? null : input.expires_at;
@@ -318,6 +325,14 @@ const binding_match = (binding: memory_asset_binding, context: memory_asset_acce
             : binding.target_id.toLocaleLowerCase() === context.framework?.toLocaleLowerCase()
 );
 
+const asset_visibility_grant = (asset: memory_asset, context: memory_asset_access): string | null => {
+    if (asset.visibility === 'project') return 'project visibility';
+    if (asset.visibility === 'team' && asset.team_ids.some((team_id) => context.team_ids?.includes(team_id))) return 'team visibility';
+    if (asset.visibility === 'agent' && asset.bindings.some((binding) => binding.target_type === 'agent' && binding_match(binding, context))) return 'agent binding';
+    if (asset.visibility === 'task' && asset.bindings.some((binding) => binding.target_type === 'task' && binding_match(binding, context))) return 'task binding';
+    return null;
+};
+
 export function decide_memory_asset_access(asset: memory_asset, context: memory_asset_access, permission: memory_asset_permission): memory_asset_decision {
     const matched = asset.acl.filter((acl) => acl.permissions.includes(permission) && subject_match(acl, context));
     const denied = matched.find((acl) => acl.effect === 'deny');
@@ -326,10 +341,8 @@ export function decide_memory_asset_access(asset: memory_asset, context: memory_
     const allowed = matched.find((acl) => acl.effect === 'allow');
     if (allowed) return { allowed: true, permission, reason: `allowed by ${allowed.subject_type}:${allowed.subject_id}`, matched_acl: allowed };
     if (!['read', 'use'].includes(permission)) return { allowed: false, permission, reason: `${permission} requires owner or explicit ACL`, matched_acl: null };
-    if (asset.visibility === 'project') return { allowed: true, permission, reason: 'project visibility', matched_acl: null };
-    if (asset.visibility === 'team' && asset.team_ids.some((team_id) => context.team_ids?.includes(team_id))) return { allowed: true, permission, reason: 'team visibility', matched_acl: null };
-    if (asset.visibility === 'agent' && asset.bindings.some((binding) => binding.target_type === 'agent' && binding_match(binding, context))) return { allowed: true, permission, reason: 'agent binding', matched_acl: null };
-    if (asset.visibility === 'task' && asset.bindings.some((binding) => binding.target_type === 'task' && binding_match(binding, context))) return { allowed: true, permission, reason: 'task binding', matched_acl: null };
+    const grant = asset_visibility_grant(asset, context);
+    if (grant) return { allowed: true, permission, reason: grant, matched_acl: null };
     return { allowed: false, permission, reason: `${asset.visibility} visibility did not grant access`, matched_acl: null };
 }
 

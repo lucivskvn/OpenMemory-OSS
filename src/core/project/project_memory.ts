@@ -650,31 +650,59 @@ export async function create_project_memory(config: project_memory_config): Prom
 
 export { create_project_memory as createProjectMemory };
 
+/** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
 export const linkSourceToProject = (manager: project_memory, project_id: string, source: project_source_input) => manager.linkSourceToProject(project_id, source);
+/** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
 export const linkSourceIfAbsent = (manager: project_memory, project_id: string, source: project_source_input) => manager.linkSourceIfAbsent(project_id, source);
+/** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
 export const ingestProjectEvent = (manager: project_memory, project_id: string, event: project_event) => manager.ingestProjectEvent(project_id, event);
+/** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
 export const syncProjectSource = (manager: project_memory, project_id: string, connector_id: string, options?: project_sync_options) => manager.syncProjectSource(project_id, connector_id, options);
+/** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
 export const recallProject = (manager: project_memory, project_id: string, query: project_recall_query, mode: project_recall_mode) => manager.recallProject(project_id, query, mode);
+/** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
 export const getProjectContext = (manager: project_memory, project_id: string, task: string, token_budget?: number, agent_id?: string, framework?: string, access?: Partial<Pick<memory_asset_loadout_input, 'user_id' | 'team_ids' | 'roles' | 'task_id'>>) => manager.getProjectContext(project_id, task, token_budget, agent_id, framework, access);
+/** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
 export const getProjectDecisions = (manager: project_memory, project_id: string) => manager.getProjectDecisions(project_id);
+/** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
 export const getProjectTasks = (manager: project_memory, project_id: string) => manager.getProjectTasks(project_id);
+/** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
 export const createProjectSkill = (manager: project_memory, project_id: string, input: project_skill_input) => manager.createSkill(project_id, input);
+/** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
 export const getProjectSkill = (manager: project_memory, project_id: string, skill_id: string) => manager.getSkill(project_id, skill_id);
+/** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
 export const listProjectSkills = (manager: project_memory, project_id: string, include_archived?: boolean) => manager.listSkills(project_id, include_archived);
+/** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
 export const matchProjectSkills = (manager: project_memory, project_id: string, query: string, agent_id?: string, limit?: number) => manager.matchSkills(project_id, query, agent_id, limit);
+/** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
 export const bindProjectSkill = (manager: project_memory, project_id: string, skill_id: string, agent_ids: string[], at?: number) => manager.bindSkill(project_id, skill_id, agent_ids, at);
+/** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
 export const archiveProjectSkill = (manager: project_memory, project_id: string, skill_id: string, at?: number) => manager.archiveSkill(project_id, skill_id, at);
+/** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
 export const searchProjectCodeSymbols = (manager: project_memory, project_id: string, query: string, limit?: number) => manager.searchCodeSymbols(project_id, query, limit);
+/** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
 export const getProjectCodeCallers = (manager: project_memory, project_id: string, symbol: string) => manager.getCodeCallers(project_id, symbol);
+/** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
 export const getProjectCodeCallees = (manager: project_memory, project_id: string, symbol: string) => manager.getCodeCallees(project_id, symbol);
+/** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
 export const getProjectCodeImpact = (manager: project_memory, project_id: string, symbol: string, max_depth?: number) => manager.getCodeImpact(project_id, symbol, max_depth);
+/** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
 export const importProjectSession = (manager: project_memory, project_id: string, input: project_session_input) => manager.importSession(project_id, input);
+/** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
 export const listProjectSessions = (manager: project_memory, project_id: string) => manager.listSessions(project_id);
+/** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
 export const registerMemoryAsset = (manager: project_memory, project_id: string, input: memory_asset_input) => manager.registerAsset(project_id, input);
+/** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
 export const getMemoryAsset = (manager: project_memory, project_id: string, asset_id: string) => manager.getAsset(project_id, asset_id);
+/** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
 export const listMemoryAssets = (manager: project_memory, project_id: string, include_terminal?: boolean) => manager.listAssets(project_id, include_terminal);
+/** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
 export const governMemoryAsset = (manager: project_memory, project_id: string, asset_id: string, patch: Parameters<typeof govern_memory_asset>[3]) => manager.governAsset(project_id, asset_id, patch);
+/** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
 export const resolveMemoryAssetLoadout = (manager: project_memory, project_id: string, input: memory_asset_loadout_input) => manager.resolveAssetLoadout(project_id, input);
+/** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
 export const decideMemoryAssetAccess = (manager: project_memory, project_id: string, asset_id: string, context: memory_asset_access, permission: memory_asset_permission) => manager.decideAssetAccess(project_id, asset_id, context, permission);
+/** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
 export const buildAgentMemoryManifest = (manager: project_memory, project_id: string, input: agent_memory_manifest_input) => manager.buildAgentManifest(project_id, input);
+/** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
 export const explainProjectMemory = (manager: project_memory, project_id: string, memory_id: string) => manager.explainProjectMemory(project_id, memory_id);
