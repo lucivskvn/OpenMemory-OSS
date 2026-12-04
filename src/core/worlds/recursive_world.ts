@@ -14,6 +14,7 @@
 
 
 import { hash_canonical } from '../hash/content_hash.js';
+import { compare_strings } from '../hash/canonical_json.js';
 import type { Contract } from '../types/contract.js';
 import {
     empty_ontology,
@@ -352,7 +353,7 @@ export class WorldGraph {
             for (const n of world.node_refs) node_ids.add(n);
             for (const c of world.child_world_ids) stack.push(c);
         }
-        return { world_ids: world_ids.sort(), node_ids: [...node_ids].sort() };
+        return { world_ids: world_ids.sort(compare_strings), node_ids: [...node_ids].sort(compare_strings) };
     }
 
     /** Effective contract for a world, inherited/overridden down the tree. */

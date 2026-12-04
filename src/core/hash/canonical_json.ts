@@ -13,6 +13,10 @@
  */
 
 
+// Code-unit ordering for strings: deterministic across locales, unlike localeCompare,
+// which is required anywhere a sort feeds a hash, merkle root, or serialized payload.
+export const compare_strings = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
 export function canonicalize(value: unknown): string {
     return serialize(value);
 }
@@ -45,7 +49,7 @@ function serialize(value: unknown): string {
         const obj = value as Record<string, unknown>;
         const keys = Object.keys(obj)
             .filter((k) => obj[k] !== undefined)
-            .sort();
+            .sort(compare_strings);
         const parts = keys.map((k) => JSON.stringify(k) + ':' + serialize(obj[k]));
         return '{' + parts.join(',') + '}';
     }

@@ -15,6 +15,7 @@
 
 import type { GroundedFact } from '../grounding/exocortex.js';
 import { clamp01, memory_utility } from '../math/utility.js';
+import { compare_strings } from '../hash/canonical_json.js';
 import type { Contradiction } from '../types/contradiction.js';
 import type { HydroNode } from '../types/hydro_node.js';
 
@@ -172,7 +173,7 @@ function reflection_patterns(
         const sources = [...member_ids].map((id) => by_id.get(id)).filter((node): node is HydroNode => node !== undefined);
         if (sources.length < 2) continue;
         out.push({
-            id: `reflection:${[...member_ids].sort().join(':')}`,
+            id: `reflection:${[...member_ids].sort(compare_strings).join(':')}`,
             kind: 'reflection',
             sources,
             statement: sources.map((node) => node.content.summary).join(' | '),

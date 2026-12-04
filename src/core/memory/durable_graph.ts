@@ -23,6 +23,7 @@ import {
     type NodeHashPolicy,
 } from '../hash/content_hash.js';
 import { hash_merkle_children } from '../hash/merkle.js';
+import { compare_strings } from '../hash/canonical_json.js';
 import type { HydroEdge, HydroEdgeInput } from '../types/hydro_edge.js';
 import type { HydroNode, HydroNodeInput } from '../types/hydro_node.js';
 
@@ -217,7 +218,7 @@ export class DurableGraph {
 
     /** Deterministic, sorted list of node content hashes. */
     node_hashes(): string[] {
-        return [...this.nodes.values()].map((n) => n.content_hash).sort();
+        return [...this.nodes.values()].map((n) => n.content_hash).sort(compare_strings);
     }
 
     /** Single Merkle integrity root over all durable node hashes. */

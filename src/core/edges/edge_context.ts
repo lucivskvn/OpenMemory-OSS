@@ -15,6 +15,7 @@
 
 import { deep_freeze } from '../memory/durable_graph.js';
 import { hash_merkle_children } from '../hash/merkle.js';
+import { compare_strings } from '../hash/canonical_json.js';
 import type { HydroEdge } from '../types/hydro_edge.js';
 import type {
     HydroNode,
@@ -221,7 +222,7 @@ export class EdgeContext {
     world_merkle_root(parent_id: string): string {
         const hashes = this.children_of(parent_id)
             .map((id) => this.get_node(id).content_hash)
-            .sort();
+            .sort(compare_strings);
         return hash_merkle_children(hashes);
     }
 
