@@ -28,3 +28,4 @@ benchmarks/runs/
 # superpowers SDD scratch
 .superpowers/
 superpowers/.desloppify/
+.desloppify/
