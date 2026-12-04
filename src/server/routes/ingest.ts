@@ -14,12 +14,14 @@
 
 
 import type { memory_event } from '../../core/create_memory.js';
+import type { GroundingSourceKind } from '../../core/grounding/types.js';
 import { facet_names } from '../../core/types/facets.js';
 import { resolve_user } from '../../mcp/security/permissions.js';
 import type { route_handler } from '../types.js';
 import { api_error, expect_record, optional_array, optional_boolean, optional_number, optional_record, optional_string, required_string } from '../middleware/errors.js';
 
 const facets: ReadonlySet<string> = new Set(facet_names);
+const source_kinds: ReadonlySet<string> = new Set<GroundingSourceKind>(['tool', 'api', 'document', 'database', 'sensor', 'worlddb', 'manual']);
 
 export const ingest_route: route_handler = async ({ body, config, runtime, header_space }) => {
     const input = expect_record(body);
@@ -35,6 +37,12 @@ export const ingest_route: route_handler = async ({ body, config, runtime, heade
     optional_array(input, 'vector', 'number');
     optional_array(input, 'entity_hints');
     for (const key of ['source', 'contract', 'metadata']) optional_record(input, key);
+    if (input.source !== undefined) {
+        const source = input.source as Record<string, unknown>;
+        if (typeof source.id !== 'string' || !source.id.trim()) throw new api_error(400, 'validation_error', 'source.id must be a non-empty string');
+        if (typeof source.kind !== 'string' || !source_kinds.has(source.kind)) throw new api_error(400, 'validation_error', 'source.kind must be tool, api, document, database, sensor, worlddb, or manual');
+        if (typeof source.reliability !== 'number' || !Number.isFinite(source.reliability) || source.reliability < 0 || source.reliability > 1) throw new api_error(400, 'validation_error', 'source.reliability must be a number between 0 and 1');
+    }
     const requested = typeof input.space === 'string' ? input.space : header_space ?? undefined;
     const space = runtime.write_scope(requested);
     const child = runtime.for_space(space.id);
