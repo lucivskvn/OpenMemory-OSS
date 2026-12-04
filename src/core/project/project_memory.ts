@@ -46,6 +46,7 @@ import {
     project_contract_to_memory,
     project_hierarchy,
     project_root_world,
+    project_world_of_kind,
     type ProjectMemoryContract,
     type ProjectWorld,
     type project_config,
@@ -518,7 +519,7 @@ export class project_memory {
         const root = project_root_world(worlds, config.project_id);
         if (!root) throw new Error(`project hierarchy was not created: ${config.project_id}`);
         let current = worlds;
-        const missing_kinds = project_world_kinds.filter((kind) => !current.some((world) => world.metadata.project_id === config.project_id && world.metadata.hierarchy === kind));
+        const missing_kinds = project_world_kinds.filter((kind) => !project_world_of_kind(current, config.project_id, kind));
         if (missing_kinds.length && upgrade) {
             const contracts = project_contract_to_memory(contract, config.project_id);
             await this.memory.applyImportPlan({
@@ -540,7 +541,7 @@ export class project_memory {
         const project = empty_project(config, contract, at);
         project.root_world_id = root.id;
         for (const kind of project_world_kinds) {
-            const world = current.find((item) => item.metadata.project_id === config.project_id && item.metadata.hierarchy === kind);
+            const world = project_world_of_kind(current, config.project_id, kind);
             if (!world && upgrade && !this.readonly) throw new Error(`project ${config.project_id} is missing ${kind} world`);
             project.world_ids[kind] = world?.id ?? root.id;
         }

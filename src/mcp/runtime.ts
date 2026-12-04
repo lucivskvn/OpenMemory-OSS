@@ -17,7 +17,7 @@ import { basename, resolve } from 'node:path';
 import { create_memory, type long_memory } from '../core/create_memory.js';
 import type { ConnectorRegistry } from '../core/connectors/connector_registry.js';
 import { project_memory } from '../core/project/project_memory.js';
-import { project_root_world } from '../core/project/project_world.js';
+import { project_root_world, project_worlds } from '../core/project/project_world.js';
 import type { World } from '../core/types/world.js';
 import type { catalog_identity, space_catalog, space_descriptor } from '../control/space_catalog.js';
 import { control_error } from '../control/errors.js';
@@ -330,7 +330,7 @@ export class mcp_runtime {
     async list_projects(): Promise<Array<Record<string, unknown>>> {
         const worlds = await this.memory.listWorlds();
         const allowed = this.access.project_id;
-        const roots = worlds.filter((world) => world.metadata.hierarchy === 'project' && (!allowed || world.metadata.project_id === allowed));
+        const roots = project_worlds(worlds).filter((world) => !allowed || world.metadata.project_id === allowed);
         return roots.map((world) => ({
             tenant_id: String(world.metadata.tenant_id ?? this.tenant_id),
             organization_id: String(world.metadata.organization_id ?? this.tenant_id),

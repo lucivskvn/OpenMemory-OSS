@@ -14,7 +14,7 @@
 
 
 import type { long_memory } from '../../core/create_memory.js';
-import { project_root_world } from '../../core/project/project_world.js';
+import { project_root_world, project_world_of_kind, project_worlds } from '../../core/project/project_world.js';
 import type { World } from '../../core/types/world.js';
 import { cli_error, exit_codes } from '../output/errors.js';
 
@@ -27,7 +27,7 @@ export type cli_project_scope = {
 
 export async function resolve_project_scope(memory: long_memory, project_id: string): Promise<cli_project_scope> {
     const worlds = await memory.listWorlds();
-    const projects = worlds.filter((world) => world.metadata.hierarchy === 'project');
+    const projects = project_worlds(worlds);
     const root = project_root_world(worlds, project_id) ?? null;
     if (!root) {
         if (!projects.length) return { root: null, world_ids: new Set(), initialized: false, legacy: true };
@@ -55,5 +55,5 @@ export const project_world = async (memory: long_memory, project_id: string, hie
     const scope = await resolve_project_scope(memory, project_id);
     if (!scope.root) return null;
     const worlds = await memory.listWorlds();
-    return worlds.find((world) => world.metadata.project_id === project_id && world.metadata.hierarchy === hierarchy) ?? scope.root;
+    return project_world_of_kind(worlds, project_id, hierarchy) ?? scope.root;
 };

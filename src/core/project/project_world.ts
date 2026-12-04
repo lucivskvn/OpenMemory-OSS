@@ -121,6 +121,14 @@ export function project_root_world(worlds: readonly World[], project_id: string)
     return worlds.find((world) => world.metadata.hierarchy === 'project' && world.metadata.project_id === project_id);
 }
 
+export function project_worlds(worlds: readonly World[]): World[] {
+    return worlds.filter((world) => world.metadata.hierarchy === 'project');
+}
+
+export function project_world_of_kind(worlds: readonly World[], project_id: string, kind: string): World | undefined {
+    return worlds.find((world) => world.metadata.project_id === project_id && world.metadata.hierarchy === kind);
+}
+
 export function project_contract_to_memory(contract: ProjectMemoryContract, project_id: string): Partial<Contract> {
     return {
         use_for_reasoning: contract.use_for_code_generation || contract.use_for_planning || contract.use_for_debugging || contract.use_for_decision_making,
