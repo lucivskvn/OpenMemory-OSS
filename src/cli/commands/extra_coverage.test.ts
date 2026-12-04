@@ -19,6 +19,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { run_cli_app } from '../cli_app.js';
 import { code_callees_command } from './code/callees.js';
+import { maintenance_decay_command } from './maintenance/decay.js';
 import { maintenance_reinforce_command } from './maintenance/reinforce.js';
 import { port_command } from './porter/port.js';
 import { verify_command } from './porter/verify.js';
@@ -46,7 +47,7 @@ const json_of = (result: { output: string; errors: string }) => JSON.parse(resul
 
 test('command modules export cli_command handlers', () => {
     for (const command of [
-        users_list_command, code_callees_command, maintenance_reinforce_command,
+        users_list_command, code_callees_command, maintenance_decay_command, maintenance_reinforce_command,
         port_command, verify_command, session_wiki_command,
     ]) {
         assert.equal(typeof command, 'function');
@@ -136,5 +137,21 @@ test('session wiki requires --all or --id and fails cleanly without a harness st
         const missing_store = await run(root, ['session', 'wiki', '--from', 'claude-code', '--all', '--db', ':memory:']);
         assert.notEqual(missing_store.exit_code, 0);
         assert.match(missing_store.errors + missing_store.output, /not found|not readable|command_failed/);
+    });
+});
+
+test('maintenance decay rejects --dry-run and completes a cycle on a fresh store', async () => {
+    await with_root(async (root) => {
+        const dry_run = await run(root, ['maintenance', 'decay', '--dry-run', '--db', ':memory:']);
+        assert.notEqual(dry_run.exit_code, 0);
+        assert.match(dry_run.errors + dry_run.output, /dry-run/);
+
+        const result = await run(root, ['maintenance', 'decay', '--db', ':memory:']);
+        assert.equal(result.exit_code, 0, result.errors);
+        const body = json_of(result) as { ok?: boolean; complete?: boolean; scanned?: number; cycles?: number };
+        assert.equal(body.ok, true);
+        assert.equal(body.complete, true);
+        assert.equal(body.scanned, 0);
+        assert.equal(body.cycles, 1);
     });
 });
