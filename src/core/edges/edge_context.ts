@@ -25,6 +25,11 @@ import type {
 import type { NodeState } from '../types/node_state.js';
 import type { Provenance, SourceTraceEntry } from '../types/provenance.js';
 import type { Contradiction } from '../types/contradiction.js';
+import { EdgeRelations } from './edge_relations.js';
+import type { EdgeRelationsSnapshot } from './edge_relations.js';
+
+export type { SemanticShift } from './edge_relations.js';
+import type { SemanticShift } from './edge_relations.js';
 
 export type EdgeAuditEntry = {
     edge_id: string;
@@ -56,36 +61,17 @@ type ContextSnapshot = {
     nodes: Map<string, HydroNode>;
     dirty_node_ids: Set<string>;
     contradictions: Map<string, Contradiction>;
-    resolver: Map<string, string>;
-    containment: Map<string, Set<string>>;
-    references: Map<string, Set<string>>;
-    derivations: Map<string, Set<string>>;
-    supports: Map<string, string[]>;
+    relations: EdgeRelationsSnapshot;
     pressure: Map<string, number>;
-    history: Map<string, string>;
-    semantic_shifts: SemanticShift[];
     audit: EdgeAuditEntry[];
-};
-
-export type SemanticShift = {
-    from: string;
-    to: string;
-    at: number;
-    note: string;
 };
 
 export class EdgeContext {
     private nodes = new Map<string, HydroNode>();
     private dirty_node_ids = new Set<string>();
     private contradictions = new Map<string, Contradiction>();
-    private resolver = new Map<string, string>();
-    private containment = new Map<string, Set<string>>();
-    private references = new Map<string, Set<string>>();
-    private derivations = new Map<string, Set<string>>();
-    private supports = new Map<string, string[]>();
+    private readonly relations = new EdgeRelations();
     private pressure = new Map<string, number>();
-    private history = new Map<string, string>();
-    private semantic_shifts: SemanticShift[] = [];
     private audit: EdgeAuditEntry[] = [];
 
     readonly now: number;
@@ -190,32 +176,21 @@ export class EdgeContext {
     // ---- entity resolution ----------------------------------------------
 
     set_alias(alias_id: string, canonical_id: string): void {
-        this.resolver.set(alias_id, canonical_id);
+        this.relations.set_alias(alias_id, canonical_id);
     }
 
     resolve_entity(id: string): string {
-        let current = id;
-        const seen = new Set<string>();
-        while (this.resolver.has(current) && !seen.has(current)) {
-            seen.add(current);
-            current = this.resolver.get(current) as string;
-        }
-        return current;
+        return this.relations.resolve_entity(id);
     }
 
     // ---- containment / worlds -------------------------------------------
 
     add_containment(parent_id: string, child_id: string): void {
-        let set = this.containment.get(parent_id);
-        if (!set) {
-            set = new Set<string>();
-            this.containment.set(parent_id, set);
-        }
-        set.add(child_id);
+        this.relations.add_containment(parent_id, child_id);
     }
 
     children_of(parent_id: string): string[] {
-        return [...(this.containment.get(parent_id) ?? new Set<string>())];
+        return this.relations.children_of(parent_id);
     }
 
     /** Merkle root over the content hashes of a parent's contained children. */
@@ -229,50 +204,39 @@ export class EdgeContext {
     // ---- references / derivations / support / drift ---------------------
 
     add_reference(from_id: string, to_id: string): void {
-        this.add_to_set_map(this.references, from_id, to_id);
+        this.relations.add_reference(from_id, to_id);
     }
 
     add_derivation(derived_id: string, source_id: string): void {
-        this.add_to_set_map(this.derivations, derived_id, source_id);
+        this.relations.add_derivation(derived_id, source_id);
     }
 
     sources_of(derived_id: string): string[] {
-        return [...(this.derivations.get(derived_id) ?? new Set<string>())];
+        return this.relations.sources_of(derived_id);
     }
 
     add_support(target_id: string, source_id: string): void {
-        const list = this.supports.get(target_id) ?? [];
-        list.push(source_id);
-        this.supports.set(target_id, list);
+        this.relations.add_support(target_id, source_id);
     }
 
     supports_of(target_id: string): string[] {
-        return [...(this.supports.get(target_id) ?? [])];
+        return this.relations.supports_of(target_id);
     }
 
     link_history(old_id: string, new_id: string): void {
-        this.history.set(old_id, new_id);
+        this.relations.link_history(old_id, new_id);
     }
 
     successor_of(old_id: string): string | undefined {
-        return this.history.get(old_id);
+        return this.relations.successor_of(old_id);
     }
 
     record_semantic_shift(from_id: string, to_id: string, note: string): void {
-        this.semantic_shifts.push({ from: from_id, to: to_id, at: this.now, note });
+        this.relations.record_semantic_shift(from_id, to_id, this.now, note);
     }
 
     shifts(): SemanticShift[] {
-        return [...this.semantic_shifts];
-    }
-
-    private add_to_set_map(map: Map<string, Set<string>>, key: string, value: string): void {
-        let set = map.get(key);
-        if (!set) {
-            set = new Set<string>();
-            map.set(key, set);
-        }
-        set.add(value);
+        return this.relations.shifts();
     }
 
     // ---- audit -----------------------------------------------------------
@@ -300,14 +264,8 @@ export class EdgeContext {
             nodes: new Map(this.nodes),
             dirty_node_ids: new Set(this.dirty_node_ids),
             contradictions: new Map(this.contradictions),
-            resolver: new Map(this.resolver),
-            containment: clone_set_map(this.containment),
-            references: clone_set_map(this.references),
-            derivations: clone_set_map(this.derivations),
-            supports: clone_array_map(this.supports),
+            relations: this.relations.snapshot(),
             pressure: new Map(this.pressure),
-            history: new Map(this.history),
-            semantic_shifts: [...this.semantic_shifts],
             audit: [...this.audit],
         };
     }
@@ -316,26 +274,8 @@ export class EdgeContext {
         this.nodes = new Map(snap.nodes);
         this.dirty_node_ids = new Set(snap.dirty_node_ids);
         this.contradictions = new Map(snap.contradictions);
-        this.resolver = new Map(snap.resolver);
-        this.containment = clone_set_map(snap.containment);
-        this.references = clone_set_map(snap.references);
-        this.derivations = clone_set_map(snap.derivations);
-        this.supports = clone_array_map(snap.supports);
+        this.relations.restore(snap.relations);
         this.pressure = new Map(snap.pressure);
-        this.history = new Map(snap.history);
-        this.semantic_shifts = [...snap.semantic_shifts];
         this.audit = [...snap.audit];
     }
-}
-
-function clone_set_map(map: Map<string, Set<string>>): Map<string, Set<string>> {
-    const out = new Map<string, Set<string>>();
-    for (const [k, v] of map) out.set(k, new Set(v));
-    return out;
-}
-
-function clone_array_map(map: Map<string, string[]>): Map<string, string[]> {
-    const out = new Map<string, string[]>();
-    for (const [k, v] of map) out.set(k, [...v]);
-    return out;
 }
