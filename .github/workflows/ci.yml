@@ -27,6 +27,18 @@ concurrency:
     cancel-in-progress: true
 
 jobs:
+    static-analysis:
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-python@v5
+              with:
+                  python-version: "3.12"
+            - run: python -m pip install --disable-pip-version-check semgrep==1.181.0 ruff==0.16.10
+            - run: semgrep scan --config .semgrep/rules --metrics=off --error .
+            - run: ruff check packages/longmemory-py
+
     validate:
         runs-on: ubuntu-latest
         timeout-minutes: 30

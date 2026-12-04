@@ -55,3 +55,8 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 longmemory = ["py.typed"]
+
+[tool.ruff.lint]
+# The SDK supports Python 3.9 without typing_extensions; the PYI034 suggestion
+# would require Self, which is not available from typing on the supported floor.
+ignore = ["PYI034"]

@@ -31,8 +31,9 @@ Node.js 20 or newer and pnpm 11.5.2 are supported. Docker is optional.
 1. Open an issue or discussion before broad architectural changes.
 2. Keep changes scoped and preserve immutable memory, project isolation, provenance, and read-only recall invariants.
 3. Run `pnpm branding:check`, `pnpm typecheck`, `pnpm integration:check`, `pnpm bench:ci`, and production builds.
-4. Update public docs and `CHANGELOG.md` for user-visible behavior.
-5. Never commit credentials, benchmark corpora, runtime databases, generated builds, or proprietary agent stores.
+4. Run the static analysis gates — `pnpm scan:semgrep` (offline baseline), `pnpm lint:python` (Python SDK), and `pnpm scan:desloppify` — plus `pnpm scan:semgrep:registry` when you touch server, connector, or security-sensitive code. See [`docs/quality-scanners.md`](docs/quality-scanners.md) for setup and scope.
+5. Update public docs and `CHANGELOG.md` for user-visible behavior.
+6. Never commit credentials, benchmark corpora, runtime databases, generated builds, or proprietary agent stores.
 
 ## Style
 

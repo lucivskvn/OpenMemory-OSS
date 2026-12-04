@@ -1,0 +1,12 @@
+# Build output and vendored code
+dist/
+node_modules/
+**/node_modules/
+
+# Generated artifacts and caches
+.desloppify/
+benchmarks/runs/
+coverage/
+
+# Generated dependency trees inside integration workspaces
+integrations/*/node_modules/

@@ -25,8 +25,10 @@ pnpm serve
 For a built package:
 
 ```bash
-node dist/server/index.js
+node --env-file=.env dist/server/index.js
 ```
+
+The server does not auto-load `.env`; `--env-file` is required when configuration comes from that file. Without it the process silently uses environment variables and built-in defaults only.
 
 ## Environment
 
@@ -109,6 +111,15 @@ Content-Type: application/json
 ```
 
 The response is the core `IngestResult`, including the immutable node, executable edges, memory diff, and 14-step ingest trace.
+
+An optional `source` object attributes the event to an external system and routes it through grounding analysis. When present it is strictly validated: `id` must be a non-empty string, `kind` must be one of `tool`, `api`, `document`, `database`, `sensor`, `worlddb`, or `manual`, and `reliability` must be a finite number between 0 and 1. Invalid shapes are rejected with `400 validation_error` before any storage or exocortex processing:
+
+```json
+{
+    "text": "The deploy finished",
+    "source": { "id": "ci-pipeline", "kind": "tool", "reliability": 0.9 }
+}
+```
 
 ## Recall
 

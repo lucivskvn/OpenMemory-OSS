@@ -29,3 +29,5 @@ benchmarks/runs/
 .superpowers/
 superpowers/.desloppify/
 .desloppify/
+reports/security/
+scorecard.png

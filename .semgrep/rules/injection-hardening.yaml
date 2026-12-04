@@ -1,0 +1,21 @@
+rules:
+  - id: unsafe-eval-expression
+    severity: ERROR
+    languages: [typescript, javascript]
+    pattern: "eval(...)"
+    message: avoid evaluating runtime strings
+  - id: unsafe-function-constructor
+    severity: ERROR
+    languages: [typescript, javascript]
+    pattern: "new Function(...)"
+    message: avoid dynamic function construction
+  - id: tainted-exec-shell-true
+    severity: ERROR
+    languages: [typescript, javascript]
+    pattern: "child_process.exec($CMD, {shell: true, ...}, ...)"
+    message: explicit shell expands command metacharacters
+  - id: tainted-spawn-shell-true
+    severity: ERROR
+    languages: [typescript, javascript]
+    pattern: "child_process.spawn($CMD, $ARGS, {shell: true, ...})"
+    message: explicit shell expands command metacharacters

@@ -20,6 +20,7 @@ export function apply_cors(request: IncomingMessage, response: ServerResponse, a
     if (!origin) return false;
     const allowed = allowed_origins.includes('*') || allowed_origins.includes(origin);
     if (!allowed) return false;
+    // nosemgrep: javascript.express.security.cors-misconfiguration.cors-misconfiguration — reflected origin passes the allowlist check above; '*' is explicit operator config, not user input
     response.setHeader('access-control-allow-origin', allowed_origins.includes('*') ? '*' : origin);
     response.setHeader('vary', 'Origin');
     response.setHeader('access-control-allow-methods', 'GET, POST, DELETE, OPTIONS');
