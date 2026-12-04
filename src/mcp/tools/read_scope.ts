@@ -46,7 +46,7 @@ export type recall_item = {
     reconciliation?: Reconciliation;
 };
 
-type scoped_recall_entry = {
+export type scoped_recall_entry = {
     space: string;
     space_label: string;
     project_missing: boolean;
@@ -67,7 +67,7 @@ type scoped_recall_entry = {
     within_budget?: boolean;
 };
 
-type merged_recall = {
+export type merged_recall = {
     space: 'all';
     spaces: Array<{ space: string; space_label: string; project_missing: boolean; error?: string }>;
     items: recall_item[];
@@ -99,6 +99,33 @@ export const empty_recall = (budget: number) => ({
     bundled_items: 0,
     within_budget: true,
 });
+
+// Runs `read` once per accessible space with an equal share of the budget, captures a
+// failing space as an error entry instead of aborting the merge, and merges the results.
+// Shared by the MCP recall tool and the REST recall route so fan-out behavior cannot drift.
+export async function recall_across_spaces(
+    runtime: mcp_runtime,
+    budget: number,
+    read: (child: mcp_runtime, space: space_descriptor, scoped_budget: number) => Promise<scoped_recall_entry>,
+): Promise<merged_recall> {
+    const scoped_budget = per_space_budget(budget, runtime.spaces.length);
+    const results: scoped_recall_entry[] = [];
+    for (const space of runtime.spaces) {
+        try {
+            results.push(await read(runtime.for_space(space.id), space, scoped_budget));
+        } catch (error) {
+            // One inaccessible or damaged partition must not hide the other spaces' results.
+            results.push({
+                space: space.id,
+                space_label: space.label,
+                project_missing: false,
+                error: error instanceof Error ? error.message : String(error),
+                ...empty_recall(scoped_budget),
+            });
+        }
+    }
+    return merge_scoped_recall(results, budget);
+}
 
 export function merge_scoped_recall(results: scoped_recall_entry[], budget: number): merged_recall {
     if (results.length === 0) return { space: 'all', spaces: [], ...empty_recall(budget) };

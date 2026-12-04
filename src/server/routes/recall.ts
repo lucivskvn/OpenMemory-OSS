@@ -16,7 +16,7 @@
 import type { public_recall_query, recall_mode } from '../../core/create_memory.js';
 import type { catalog_identity, space_descriptor } from '../../control/space_catalog.js';
 import { control_error } from '../../control/errors.js';
-import { merge_scoped_recall, per_space_budget } from '../../mcp/tools/read_scope.js';
+import { recall_across_spaces, type scoped_recall_entry } from '../../mcp/tools/read_scope.js';
 import type { permission_context_input } from '../middleware/errors.js';
 import type { route_handler } from '../types.js';
 import { default_permission } from './default_permission.js';
@@ -72,28 +72,19 @@ export const recall_route: route_handler = async ({ body, config, runtime, ident
     };
 
     if (scopes === 'all') {
-        const scoped_budget = per_space_budget(budget, runtime.spaces.length);
-        const results = [];
-        for (const space of runtime.spaces) {
-            const child = runtime.for_space(space.id);
-            try {
-                const result = await child.memory.recall({
+        return {
+            data: await recall_across_spaces(runtime, budget, async (child, space, scoped_budget) => ({
+                space: space.id,
+                space_label: space.label,
+                project_missing: false,
+                budget: scoped_budget,
+                ...(await child.memory.recall({
                     ...query,
                     token_budget: scoped_budget,
                     permission_context: permission_for(space),
-                } as unknown as public_recall_query);
-                results.push({ space: space.id, space_label: space.label, project_missing: false, budget: scoped_budget, ...(result as Record<string, unknown>) });
-            } catch (error) {
-                results.push({
-                    space: space.id, space_label: space.label, project_missing: false,
-                    error: error instanceof Error ? error.message : String(error),
-                    items: [], timeline: { entries: [], current_truth: [], world_truth_at_time: [], agent_belief_at_time: [] },
-                    context: { text: '' }, tokens_used: 0, budget: scoped_budget, item_count: 0,
-                    evidence: 0, bundled_items: 0, within_budget: true,
-                });
-            }
-        }
-        return { data: merge_scoped_recall(results, budget) };
+                } as unknown as public_recall_query) as Record<string, unknown>),
+            } as scoped_recall_entry)),
+        };
     }
 
     const space = scopes[0];

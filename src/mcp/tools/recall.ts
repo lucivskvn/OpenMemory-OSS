@@ -17,7 +17,7 @@ import type { mcp_runtime } from '../runtime.js';
 import { recall_schema } from '../schemas/tool_schemas.js';
 import { recall_permission, resolve_project } from '../security/permissions.js';
 import { includes_vectors, run_audited_tool } from './common.js';
-import { empty_recall, read_scopes, merge_scoped_recall, per_space_budget, scoped_project, type recall_item } from './read_scope.js';
+import { empty_recall, read_scopes, recall_across_spaces, scoped_project, type recall_item, type scoped_recall_entry } from './read_scope.js';
 import { build_context_packet, type AssociativeRecallResult, type GroundedRecallResult, type HistoricalRecallResult, type StrictRecallResult, type TimelineEntry } from '../../core/recall/index.js';
 import type { HydroNode } from '../../core/types/hydro_node.js';
 import type { RecallMode } from '../../core/types/recall_mode.js';
@@ -156,14 +156,19 @@ const space_recall_reply = (
     full_records: boolean,
     verbose: boolean,
     k?: number,
-) => {
+    merged_entry = false,
+): scoped_recall_entry => {
     if (recall.project_missing || recall.result === null) {
-        return { project_id: recall.project_id, space: space.id, space_label: space.label, project_missing: true, ...empty_recall(budget) };
+        return { project_id: recall.project_id, space: space.id, space_label: space.label, project_missing: true, ...empty_recall(budget) } as scoped_recall_entry;
     }
     if (verbose) {
-        return { ...(sanitize_recall(recall.result) as Record<string, unknown>), space: space.id, space_label: space.label, project_missing: false };
+        const body = { ...(sanitize_recall(recall.result) as Record<string, unknown>), space: space.id, space_label: space.label };
+        return (merged_entry ? { ...body, project_missing: false } : body) as scoped_recall_entry;
     }
     const body = shape_recall(recall.result, budget, full_records, k);
+    if (!merged_entry) {
+        return { ...body, space: space.id, space_label: space.label } as unknown as scoped_recall_entry;
+    }
     return {
         ...empty_recall(budget),
         ...body,
@@ -171,7 +176,7 @@ const space_recall_reply = (
         space_label: space.label,
         project_missing: false,
         item_count: body.items.length,
-    };
+    } as scoped_recall_entry;
 };
 
 // One space's recall: resolves the project, scopes the world, and calls memory.recall with
@@ -210,24 +215,8 @@ export function register_recall_tool(server: mcp_server_sdk, runtime: mcp_runtim
         const verbose = input.verbose === true;
         const k = input.k ?? (verbose ? undefined : 8);
         if (scopes === 'all') {
-            const scoped_budget = per_space_budget(budget, runtime.spaces.length);
-            const results = [];
-            for (const space of runtime.spaces) {
-                const child = runtime.for_space(space.id);
-                try {
-                    results.push(space_recall_reply(space, await run_space_recall(child, input, scoped_budget, k), scoped_budget, full_records, verbose, k));
-                } catch (error) {
-                    // One inaccessible or damaged partition must not hide the other spaces' results.
-                    results.push({
-                        space: space.id,
-                        space_label: space.label,
-                        project_missing: false,
-                        error: error instanceof Error ? error.message : String(error),
-                        ...empty_recall(scoped_budget),
-                    });
-                }
-            }
-            return merge_scoped_recall(results, budget);
+            return recall_across_spaces(runtime, budget, async (child, space, scoped_budget) =>
+                space_recall_reply(space, await run_space_recall(child, input, scoped_budget, k), scoped_budget, full_records, verbose, k, true));
         }
 
         const space = scopes[0];
