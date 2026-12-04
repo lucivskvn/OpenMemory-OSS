@@ -34,3 +34,12 @@ import type { AssociativeRecallResult } from './associative_recall.js';
 import type { GroundedRecallResult } from './grounded_recall.js';
 
 export type recall_union = StrictRecallResult | HistoricalRecallResult | AssociativeRecallResult | GroundedRecallResult;
+
+// Correlates the recall result shape with the requested mode so typed callers get
+// the concrete result for the mode they pass instead of the full union.
+export type recall_result_for_mode<mode> = mode extends 'historical' ? HistoricalRecallResult
+    : mode extends 'world_grounded' ? GroundedRecallResult
+    : mode extends 'associative' ? AssociativeRecallResult
+    : StrictRecallResult;
+
+export type recall_result_for_query<query> = query extends { mode?: infer mode } ? recall_result_for_mode<mode> : StrictRecallResult;

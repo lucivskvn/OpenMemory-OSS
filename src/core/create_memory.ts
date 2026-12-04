@@ -25,7 +25,7 @@ import { associative_recall, associative_policy_from_env, type associative_polic
 import { grounded_recall } from './recall/grounded_recall.js';
 import { historical_recall, type HistoricalRecallResult } from './recall/historical_recall.js';
 import { strict_recall } from './recall/strict_recall.js';
-import type { recall_union } from './recall/index.js';
+import type { recall_result_for_query, recall_union } from './recall/index.js';
 import type { Entity, EntityMention } from './types/entity.js';
 import type { HydroEdge } from './types/hydro_edge.js';
 import type { HydroNode } from './types/hydro_node.js';
@@ -158,7 +158,7 @@ export type memory_stats = {
 
 export interface long_memory {
     ingest(event: MemoryEvent): Promise<IngestResult>;
-    recall(query: public_recall_query): Promise<recall_union>;
+    recall<query_type extends public_recall_query>(query: query_type): Promise<recall_result_for_query<query_type>>;
     explain(id: string): Promise<memory_explanation>;
     getWorld(id: string): Promise<World | null>;
     listWorlds(params?: world_list_params): Promise<World[]>;
@@ -449,8 +449,9 @@ export function create_memory(config: memory_config = {}): long_memory {
             for (const node of result.changed_nodes) traces.set(node.id, result);
             return result;
         },
-        async recall(query) {
+        async recall<query_type extends public_recall_query>(query: query_type): Promise<recall_result_for_query<query_type>> {
             ensure_open();
+            const result: recall_union = await (async (): Promise<recall_union> => {
             const now = query.now ?? Date.now();
             const mode = query.mode ?? 'strict';
             if (mode === 'historical') {
@@ -493,6 +494,8 @@ export function create_memory(config: memory_config = {}): long_memory {
                 min_confidence: query.min_confidence ?? cfg.strict_confidence_threshold,
                 permission_context: query.permission_context,
             }, deps());
+            })();
+            return result as recall_result_for_query<query_type>;
         },
         async explain(id) {
             ensure_open();
