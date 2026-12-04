@@ -16,6 +16,7 @@
 import { resolve_client_config } from '../client/client_config.js';
 import { run_remote_mcp_proxy, remote_proxy_error, resolve_proxy_project_id } from '../../mcp/transports/remote_proxy.js';
 import { run_mcp_stdio } from '../../mcp/transports/stdio.js';
+import { default_connector_registry } from '../../connectors/registry.js';
 import type { cli_command, cli_context } from '../context/cli_context.js';
 import { command_flags, flag, has } from '../context/cli_context.js';
 import { cli_error, exit_codes } from '../output/errors.js';
@@ -31,6 +32,7 @@ export const local_mcp_config = (context: cli_context, space: string | null) => 
     tenant_id: context.env.LONGMEMORY_TENANT_ID?.trim() || 'default',
     read_only: has(context, 'read-only'),
     audit_path: flag(context, 'audit') ?? `${context.db_path}.mcp-audit.jsonl`,
+    connector_registry: default_connector_registry,
     env: context.env,
     requested_space: space,
     space_explicit: space !== null,

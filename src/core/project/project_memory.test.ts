@@ -473,7 +473,7 @@ test('repeated syncs of a connector keep only its latest report, without plans, 
     const recorded = t.mock.method(project_state.prototype, 'record');
     const memory = createMemory({ store: 'memory' });
     const config = { tenant_id: 'default', project_id: 'release', name: 'Release' };
-    const manager = new project_memory({ memory, ...config });
+    const manager = new project_memory({ memory, ...config, connector_registry: default_connector_registry });
     await manager.createProject(config);
     await manager.ingestProjectEvent('release', { kind: 'decision', text: 'Ship monthly.', topic: 'cadence' });
     await manager.linkSourceToProject('release', { connector_id: 'docs', config: { documents: release_documents } });
@@ -787,7 +787,7 @@ test('a connector sync embeds the asset it registers before it waits for its tur
     const embedder = gated_embedder(['Earlier decision.', asset_text]);
     const memory = createMemory({ store: 'memory', embedding_provider: embedder.provider });
     const config = { tenant_id: 'default', project_id: 'release', name: 'Release' };
-    const manager = new project_memory({ memory, ...config });
+    const manager = new project_memory({ memory, ...config, connector_registry: default_connector_registry });
     await manager.createProject(config);
     await manager.linkSourceToProject('release', { connector_id: 'docs', config: { documents: release_documents } });
 

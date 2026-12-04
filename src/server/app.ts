@@ -18,6 +18,7 @@ import { createMemory, type long_memory } from '../core/create_memory.js';
 import { create_space_catalog, type catalog_identity, type space_catalog } from '../control/space_catalog.js';
 import { control_db } from '../control/control_db.js';
 import { mcp_project_cache, mcp_runtime } from '../mcp/runtime.js';
+import { default_connector_registry } from '../connectors/registry.js';
 import { load_server_config, type server_config } from './config.js';
 import { authenticate } from './middleware/auth.js';
 import { api_error, clean_error } from './middleware/errors.js';
@@ -166,6 +167,7 @@ export function create_long_memory_app(options: server_options = {}): long_memor
         space_explicit: requested !== null,
         requested_space: requested,
         audit_path: `${config.memory.db_path}.mcp-audit.jsonl`,
+        connector_registry: default_connector_registry,
         project_cache: project_cache ?? undefined,
     });
     const handler: RequestListener = async (request, response) => {
