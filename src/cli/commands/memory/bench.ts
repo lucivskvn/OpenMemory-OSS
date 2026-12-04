@@ -13,13 +13,13 @@
  */
 
 
-import { createMemory as create_memory } from '../../core/create_memory.js';
-import type { cli_command } from '../context/cli_context.js';
-import { command_flags } from '../context/cli_context.js';
-import { cli_error, exit_codes } from '../output/errors.js';
-import { emit } from '../output/pretty.js';
-import { panel } from '../output/panel.js';
-import { table } from '../output/table.js';
+import { createMemory as create_memory } from '../../../core/create_memory.js';
+import type { cli_command } from '../../context/cli_context.js';
+import { command_flags } from '../../context/cli_context.js';
+import { cli_error, exit_codes } from '../../output/errors.js';
+import { emit } from '../../output/pretty.js';
+import { panel } from '../../output/panel.js';
+import { table } from '../../output/table.js';
 
 export const bench_command: cli_command = async (context) => {
     command_flags(context, []);

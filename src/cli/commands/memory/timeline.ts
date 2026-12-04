@@ -13,12 +13,12 @@
  */
 
 
-import type { cli_command } from '../context/cli_context.js';
-import { command_flags, flag, positional, require_value, time_flag, with_read_memory } from '../context/cli_context.js';
-import { emit } from '../output/pretty.js';
-import { panel } from '../output/panel.js';
-import { badge } from '../theme/badges.js';
-import { resolve_project_scope } from '../context/project_scope.js';
+import type { cli_command } from '../../context/cli_context.js';
+import { command_flags, flag, positional, require_value, time_flag, with_read_memory } from '../../context/cli_context.js';
+import { emit } from '../../output/pretty.js';
+import { panel } from '../../output/panel.js';
+import { badge } from '../../theme/badges.js';
+import { resolve_project_scope } from '../../context/project_scope.js';
 
 export const timeline_command: cli_command = async (context) => {
     command_flags(context, ['entity', 'memory', 'valid-time', 'recorded-time']);

@@ -13,16 +13,16 @@
  */
 
 
-import type { cli_command } from '../context/cli_context.js';
-import type { recall_mode } from '../../core/create_memory.js';
-import { command_flags, flag, has, mode_flag, number_flag, positional, require_value, time_flag, with_read_memory } from '../context/cli_context.js';
-import { badge, type badge_name } from '../theme/badges.js';
-import { emit, section } from '../output/pretty.js';
-import { panel } from '../output/panel.js';
-import { table } from '../output/table.js';
-import { resolve_project_scope } from '../context/project_scope.js';
-import { compact_recall, recall_hits, strip_vectors_replacer } from '../../core/recall/response.js';
-import { cli_error, exit_codes } from '../output/errors.js';
+import type { cli_command } from '../../context/cli_context.js';
+import type { recall_mode } from '../../../core/create_memory.js';
+import { command_flags, flag, has, mode_flag, number_flag, positional, require_value, time_flag, with_read_memory } from '../../context/cli_context.js';
+import { badge, type badge_name } from '../../theme/badges.js';
+import { emit, section } from '../../output/pretty.js';
+import { panel } from '../../output/panel.js';
+import { table } from '../../output/table.js';
+import { resolve_project_scope } from '../../context/project_scope.js';
+import { compact_recall, recall_hits, strip_vectors_replacer } from '../../../core/recall/response.js';
+import { cli_error, exit_codes } from '../../output/errors.js';
 
 const mode_badges: Record<Exclude<recall_mode, 'world_grounded'>, badge_name> = { strict: 'STRICT', historical: 'HISTORICAL', associative: 'ASSOCIATIVE' };
 

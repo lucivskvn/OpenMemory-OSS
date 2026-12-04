@@ -14,13 +14,13 @@
 
 
 import { existsSync } from 'node:fs';
-import { run_cli_benchmarks } from './bench.js';
-import { connector_definitions } from '../../connectors/registry.js';
-import type { cli_command } from '../context/cli_context.js';
-import { command_flags, with_read_memory } from '../context/cli_context.js';
-import { emit } from '../output/pretty.js';
-import { panel } from '../output/panel.js';
-import { table } from '../output/table.js';
+import { run_cli_benchmarks } from '../memory/bench.js';
+import { connector_definitions } from '../../../connectors/registry.js';
+import type { cli_command } from '../../context/cli_context.js';
+import { command_flags, with_read_memory } from '../../context/cli_context.js';
+import { emit } from '../../output/pretty.js';
+import { panel } from '../../output/panel.js';
+import { table } from '../../output/table.js';
 
 export const doctor_command: cli_command = async (context) => {
     command_flags(context, []);

@@ -14,14 +14,14 @@
 
 
 import type { AddressInfo } from 'node:net';
-import { createMemory as create_memory } from '../../core/create_memory.js';
-import { create_long_memory_server } from '../../server/app.js';
-import { load_server_config } from '../../server/config.js';
-import type { cli_command } from '../context/cli_context.js';
-import { command_flags, flag, has, memory_config, number_flag } from '../context/cli_context.js';
-import { cli_error, exit_codes } from '../output/errors.js';
-import { emit } from '../output/pretty.js';
-import { panel } from '../output/panel.js';
+import { createMemory as create_memory } from '../../../core/create_memory.js';
+import { create_long_memory_server } from '../../../server/app.js';
+import { load_server_config } from '../../../server/config.js';
+import type { cli_command } from '../../context/cli_context.js';
+import { command_flags, flag, has, memory_config, number_flag } from '../../context/cli_context.js';
+import { cli_error, exit_codes } from '../../output/errors.js';
+import { emit } from '../../output/pretty.js';
+import { panel } from '../../output/panel.js';
 
 export const serve_command: cli_command = async (context) => {
     command_flags(context, ['host', 'port', 'mcp-http']);

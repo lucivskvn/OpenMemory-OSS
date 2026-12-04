@@ -4,10 +4,10 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
-import { run_cli_app } from '../cli_app.js';
-import { client_config_path, write_client_config } from '../client/client_config.js';
-import { create_cli_context } from '../context/cli_context.js';
-import { parse_argv } from '../context/config_loader.js';
+import { run_cli_app } from '../../cli_app.js';
+import { client_config_path, write_client_config } from '../../client/client_config.js';
+import { create_cli_context } from '../../context/cli_context.js';
+import { parse_argv } from '../../context/config_loader.js';
 import { local_mcp_config } from './mcp.js';
 
 const with_home = () => {

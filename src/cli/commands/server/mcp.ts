@@ -13,15 +13,15 @@
 */
 
 
-import { resolve_client_config } from '../client/client_config.js';
-import { run_remote_mcp_proxy, remote_proxy_error, resolve_proxy_project_id } from '../../mcp/transports/remote_proxy.js';
-import { run_mcp_stdio } from '../../mcp/transports/stdio.js';
-import { default_connector_registry } from '../../connectors/registry.js';
-import type { cli_command, cli_context } from '../context/cli_context.js';
-import { command_flags, flag, has } from '../context/cli_context.js';
-import { cli_error, exit_codes } from '../output/errors.js';
-import { emit } from '../output/pretty.js';
-import { panel } from '../output/panel.js';
+import { resolve_client_config } from '../../client/client_config.js';
+import { run_remote_mcp_proxy, remote_proxy_error, resolve_proxy_project_id } from '../../../mcp/transports/remote_proxy.js';
+import { run_mcp_stdio } from '../../../mcp/transports/stdio.js';
+import { default_connector_registry } from '../../../connectors/registry.js';
+import type { cli_command, cli_context } from '../../context/cli_context.js';
+import { command_flags, flag, has } from '../../context/cli_context.js';
+import { cli_error, exit_codes } from '../../output/errors.js';
+import { emit } from '../../output/pretty.js';
+import { panel } from '../../output/panel.js';
 
 const space_pattern = /^(personal|all|team:[a-z0-9][a-z0-9._-]{0,63})$/;
 

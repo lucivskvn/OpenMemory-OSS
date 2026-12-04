@@ -14,19 +14,19 @@
 
 
 import { existsSync } from 'node:fs';
-import { connector_definitions } from '../../connectors/registry.js';
-import type { cli_command } from '../context/cli_context.js';
-import { command_flags, number_flag, with_read_memory } from '../context/cli_context.js';
-import { client_config_path } from '../client/client_config.js';
-import { detect_cwd_project } from '../context/cwd_project.js';
-import { load_local_config } from '../context/config_loader.js';
-import { badge } from '../theme/badges.js';
-import { icons } from '../theme/icons.js';
-import { emit, section } from '../output/pretty.js';
-import { panel } from '../output/panel.js';
-import { cli_error, exit_codes } from '../output/errors.js';
-import { memory_summary } from './memory/summary.js';
-import { resolve_project_scope } from '../context/project_scope.js';
+import { connector_definitions } from '../../../connectors/registry.js';
+import type { cli_command } from '../../context/cli_context.js';
+import { command_flags, number_flag, with_read_memory } from '../../context/cli_context.js';
+import { client_config_path } from '../../client/client_config.js';
+import { detect_cwd_project } from '../../context/cwd_project.js';
+import { load_local_config } from '../../context/config_loader.js';
+import { badge } from '../../theme/badges.js';
+import { icons } from '../../theme/icons.js';
+import { emit, section } from '../../output/pretty.js';
+import { panel } from '../../output/panel.js';
+import { cli_error, exit_codes } from '../../output/errors.js';
+import { memory_summary } from '../memory/summary.js';
+import { resolve_project_scope } from '../../context/project_scope.js';
 
 export const status_command: cli_command = async (context) => {
     command_flags(context, ['memories']);

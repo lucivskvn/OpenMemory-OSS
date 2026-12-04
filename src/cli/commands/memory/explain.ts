@@ -13,13 +13,13 @@
  */
 
 
-import type { cli_command } from '../context/cli_context.js';
-import { command_flags, flag, positional, require_value, with_read_memory } from '../context/cli_context.js';
-import { cli_error, exit_codes } from '../output/errors.js';
-import { emit } from '../output/pretty.js';
-import { panel } from '../output/panel.js';
-import { tree } from '../output/tree.js';
-import { resolve_project_scope } from '../context/project_scope.js';
+import type { cli_command } from '../../context/cli_context.js';
+import { command_flags, flag, positional, require_value, with_read_memory } from '../../context/cli_context.js';
+import { cli_error, exit_codes } from '../../output/errors.js';
+import { emit } from '../../output/pretty.js';
+import { panel } from '../../output/panel.js';
+import { tree } from '../../output/tree.js';
+import { resolve_project_scope } from '../../context/project_scope.js';
 
 export const explain_command: cli_command = async (context) => {
     command_flags(context, ['id']);

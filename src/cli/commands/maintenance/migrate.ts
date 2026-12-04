@@ -13,13 +13,13 @@
  */
 
 
-import type { memory_config as longmemory_config } from '../../core/create_memory.js';
-import { migrate_legacy } from '../../core/migration/legacy_mapper.js';
-import { write_migration_report } from '../../core/migration/migration_report.js';
-import type { cli_command } from '../context/cli_context.js';
-import { command_flags, flag, memory_config, require_value } from '../context/cli_context.js';
-import { emit } from '../output/pretty.js';
-import { panel } from '../output/panel.js';
+import type { memory_config as longmemory_config } from '../../../core/create_memory.js';
+import { migrate_legacy } from '../../../core/migration/legacy_mapper.js';
+import { write_migration_report } from '../../../core/migration/migration_report.js';
+import type { cli_command } from '../../context/cli_context.js';
+import { command_flags, flag, memory_config, require_value } from '../../context/cli_context.js';
+import { emit } from '../../output/pretty.js';
+import { panel } from '../../output/panel.js';
 
 export const migrate_command: cli_command = async (context) => {
     command_flags(context, ['from', 'to', 'report']);
