@@ -25,47 +25,9 @@ import {
 import { cosine_similarity } from './resonance.js';
 import { InMemoryWorldDB } from './worlddb_adapter.js';
 import type { WorldUpdateEvent } from './world_update.js';
+import type { GroundedFact, GroundedFactInput, GroundingSource, GroundingSourceKind } from './types.js';
 
-export type GroundingSourceKind =
-    | 'tool'
-    | 'api'
-    | 'document'
-    | 'database'
-    | 'sensor'
-    | 'worlddb'
-    | 'manual';
-
-export type GroundingSource = {
-    id: string;
-    kind: GroundingSourceKind;
-    
-    reliability: number;
-};
-
-
-export type GroundedFact = {
-    ref: string;
-    statement: string;
-    vector: number[] | null;
-    source: GroundingSource;
-    observed_at: number;
-    valid_from: number;
-    valid_to: number | null;
-    observation_count: number;
-    metadata: Record<string, unknown>;
-};
-
-export type GroundedFactInput = {
-    statement: string;
-    source: GroundingSource;
-    vector?: number[] | null;
-    observed_at?: number;
-    valid_from?: number;
-    valid_to?: number | null;
-    observation_count?: number;
-    metadata?: Record<string, unknown>;
-    ref?: string;
-};
+export type { GroundedFact, GroundedFactInput, GroundingSource, GroundingSourceKind } from './types.js';
 
 
 export function create_exocortex_fact(input: GroundedFactInput): GroundedFact {

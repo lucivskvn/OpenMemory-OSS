@@ -13,7 +13,7 @@
  */
 
 
-import type { GroundedFact } from './exocortex.js';
+import type { GroundedFact } from './types.js';
 
 export type WorldUpdateKind = 'added' | 'updated' | 'expired' | 'removed';
 

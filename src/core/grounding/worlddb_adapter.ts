@@ -13,7 +13,7 @@
  */
 
 
-import type { GroundedFact } from './exocortex.js';
+import type { GroundedFact } from './types.js';
 import type { WorldUpdateEvent, WorldUpdateKind } from './world_update.js';
 
 export interface WorldDBAdapter {
