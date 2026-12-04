@@ -40,7 +40,7 @@ export class nvidia_embedding_provider extends remote_provider {
                 headers: { 'content-type': 'application/json', authorization: `Bearer ${this.config.nvidia_api_key}` },
                 body: JSON.stringify({ model, input, input_type: context.purpose === 'query' ? 'query' : 'passage', encoding_format: 'float', truncate: 'NONE' }),
             });
-            const rows: Array<{ index?: unknown; embedding?: unknown }> = Array.isArray(payload?.data) ? payload.data : [];
+            const rows: Array<{ index?: unknown; embedding?: unknown }> = Array.isArray(payload.data) ? payload.data : [];
             if (rows.length !== input.length) throw new Error(`NVIDIA returned ${rows.length} embeddings for ${input.length} inputs`);
             const ordered = new Array<number[]>(input.length);
             for (const row of rows) {

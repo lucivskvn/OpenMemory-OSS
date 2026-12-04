@@ -13,14 +13,14 @@
  */
 
 
-import { normalize_embedding_vector } from '../utility.js';
+import { json_at, normalize_embedding_vector } from '../utility.js';
 import { remote_provider } from './shared.js';
 
 export class openai_embedding_provider extends remote_provider {
     readonly name = 'openai';
     private use_dimensions = true;
 
-    private async embedding_payload(input: string | string[]): Promise<Record<string, any>> {
+    private async embedding_payload(input: string | string[]): Promise<Record<string, unknown>> {
         if (!this.config.openai_api_key) throw new Error('OpenAI embeddings require OPENAI_API_KEY');
         const url = `${this.config.openai_base_url.replace(/\/$/, '')}/embeddings`;
         const init = (dimensions: boolean): RequestInit => ({
@@ -37,7 +37,7 @@ export class openai_embedding_provider extends remote_provider {
 
     async embed(text: string): Promise<number[]> {
         const payload = await this.embedding_payload(text);
-        return normalize_embedding_vector(payload.data?.[0]?.embedding, this.dimension);
+        return normalize_embedding_vector(json_at(payload, 'data', 0, 'embedding'), this.dimension);
     }
 
     async embed_many(texts: string[]): Promise<number[][]> {

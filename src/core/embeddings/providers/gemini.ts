@@ -14,7 +14,7 @@
 
 
 import type { embedding_context } from '../types.js';
-import { normalize_embedding_vector } from '../utility.js';
+import { json_at, normalize_embedding_vector } from '../utility.js';
 import { remote_provider } from './shared.js';
 
 export class gemini_embedding_provider extends remote_provider {
@@ -67,7 +67,7 @@ export class gemini_embedding_provider extends remote_provider {
             method: 'POST', headers: { 'content-type': 'application/json' },
             body: JSON.stringify(this.request_body(text, model, context)),
         });
-        return normalize_embedding_vector(payload.embedding?.values, this.dimension);
+        return normalize_embedding_vector(json_at(payload, 'embedding', 'values'), this.dimension);
     }
 
     async embed_many(texts: string[], context: embedding_context = {}): Promise<number[][]> {

@@ -29,7 +29,7 @@ export abstract class remote_provider implements configured_embedding_provider {
         this.sleep = dependencies.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
     }
     abstract embed(text: string, context?: embedding_context): Promise<number[]>;
-    protected request(url: string, init: RequestInit): Promise<Record<string, any>> {
+    protected request(url: string, init: RequestInit): Promise<Record<string, unknown>> {
         return request_json(this.fetcher, url, init, this.config);
     }
 }

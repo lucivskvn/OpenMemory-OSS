@@ -13,7 +13,7 @@
  */
 
 
-import { normalize_embedding_vector } from '../utility.js';
+import { json_at, normalize_embedding_vector } from '../utility.js';
 import { remote_provider } from './shared.js';
 
 export class siray_embedding_provider extends remote_provider {
@@ -24,6 +24,6 @@ export class siray_embedding_provider extends remote_provider {
             method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${this.config.siray_api_key}` },
             body: JSON.stringify({ input: text, model: this.config.siray_model }),
         });
-        return normalize_embedding_vector(payload.data?.[0]?.embedding, this.dimension);
+        return normalize_embedding_vector(json_at(payload, 'data', 0, 'embedding'), this.dimension);
     }
 }

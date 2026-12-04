@@ -14,7 +14,7 @@
 
 
 import type { configured_embedding_provider, embedding_provider_config, embedding_provider_dependencies } from '../types.js';
-import { normalize_embedding_vector } from '../utility.js';
+import { json_at, normalize_embedding_vector } from '../utility.js';
 
 export class aws_bedrock_embedding_provider implements configured_embedding_provider {
     readonly name = 'aws';
@@ -34,7 +34,7 @@ export class aws_bedrock_embedding_provider implements configured_embedding_prov
             const { BedrockRuntimeClient, InvokeModelCommand } = await import('@aws-sdk/client-bedrock-runtime');
             response = await new BedrockRuntimeClient({ region: this.config.aws_region }).send(new InvokeModelCommand(input));
         }
-        const payload = JSON.parse(new TextDecoder().decode(response.body));
-        return normalize_embedding_vector(payload.embedding, this.dimension);
+        const payload: unknown = JSON.parse(new TextDecoder().decode(response.body));
+        return normalize_embedding_vector(json_at(payload, 'embedding'), this.dimension);
     }
 }

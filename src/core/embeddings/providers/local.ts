@@ -13,7 +13,7 @@
  */
 
 
-import { normalize_embedding_vector } from '../utility.js';
+import { json_at, normalize_embedding_vector } from '../utility.js';
 import { remote_provider } from './shared.js';
 
 export class local_http_embedding_provider extends remote_provider {
@@ -21,6 +21,6 @@ export class local_http_embedding_provider extends remote_provider {
     async embed(text: string): Promise<number[]> {
         if (!this.config.local_url) throw new Error('local embeddings require LONGMEMORY_LOCAL_EMBEDDING_URL or OM_LOCAL_MODEL_URL');
         const payload = await this.request(this.config.local_url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ input: text, model: this.config.local_model, dimensions: this.dimension }) });
-        return normalize_embedding_vector(payload.data?.[0]?.embedding ?? payload.embedding ?? payload.vector, this.dimension);
+        return normalize_embedding_vector(json_at(payload, 'data', 0, 'embedding') ?? payload.embedding ?? payload.vector, this.dimension);
     }
 }

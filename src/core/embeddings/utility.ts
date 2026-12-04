@@ -22,17 +22,28 @@ export function normalize_embedding_vector(vector: unknown, dimension: number): 
     return norm ? resized.map((value) => value / norm) : resized;
 }
 
+// Safe nested read over a decoded JSON payload: returns undefined when any segment
+// is missing or a non-object, so providers narrow at the boundary instead of casting.
+export function json_at(value: unknown, ...path: ReadonlyArray<string | number>): unknown {
+    let current = value;
+    for (const key of path) {
+        if (current === null || typeof current !== 'object') return undefined;
+        current = (current as Record<string | number, unknown>)[key];
+    }
+    return current;
+}
+
 export async function request_json(
     fetcher: typeof fetch,
     url: string,
     init: RequestInit,
     options: { timeout_ms: number; max_retries: number; retry_base_ms: number },
-): Promise<Record<string, any>> {
+): Promise<Record<string, unknown>> {
     let last: unknown;
     for (let attempt = 0; attempt <= options.max_retries; attempt++) {
         try {
             const response = await fetcher(url, { ...init, signal: AbortSignal.timeout(options.timeout_ms) });
-            if (response.ok) return (await response.json()) as Record<string, any>;
+            if (response.ok) return (await response.json()) as Record<string, unknown>;
             const detail = (await response.text()).slice(0, 500);
             const retryable = response.status === 408 || response.status === 429 || response.status >= 500;
             if (!retryable || attempt === options.max_retries) throw new Error(`${response.status} ${response.statusText}${detail ? `: ${detail}` : ''}`);

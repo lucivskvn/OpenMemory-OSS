@@ -13,7 +13,7 @@
  */
 
 
-import { normalize_embedding_vector } from '../utility.js';
+import { json_at, normalize_embedding_vector } from '../utility.js';
 import { remote_provider } from './shared.js';
 
 export class ollama_embedding_provider extends remote_provider {
@@ -22,9 +22,9 @@ export class ollama_embedding_provider extends remote_provider {
         const base = this.config.ollama_url.replace(/\/$/, '');
         try {
             const payload = await this.request(`${base}/api/embed`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model: this.config.ollama_model, input: text, truncate: true }) });
-            return normalize_embedding_vector(payload.embeddings?.[0], this.dimension);
+            return normalize_embedding_vector(json_at(payload, 'embeddings', 0), this.dimension);
         } catch (error) {
-            let payload: Record<string, any>;
+            let payload: Record<string, unknown>;
             try {
                 payload = await this.request(`${base}/api/embeddings`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model: this.config.ollama_model, prompt: text }) });
             } catch (fallback_error) {
