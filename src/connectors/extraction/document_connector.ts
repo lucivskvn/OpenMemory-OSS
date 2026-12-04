@@ -13,7 +13,7 @@
  */
 
 
-import type { connector_map_context, ConnectorSyncItem, HydrographImportPlan } from '../../core/connectors/source_event.js';
+import type { connector_map_context, ConnectorSyncItem, HydrographImportPlan } from '../../core/connector_contracts/source_event.js';
 import { adapter_connector } from '../adapter_connector.js';
 import { map_docs_to_hydrograph } from '../docs/docs_mapper.js';
 import { map_pdf_to_hydrograph } from '../domain_mapper.js';

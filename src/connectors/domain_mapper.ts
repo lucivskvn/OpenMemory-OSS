@@ -13,8 +13,8 @@
  */
 
 
-import type { SourceDocument } from '../core/connectors/source_document.js';
-import type { connector_map_context, ConnectorSyncItem, HydrographImportPlan } from '../core/connectors/source_event.js';
+import type { SourceDocument } from '../core/connector_contracts/source_document.js';
+import type { connector_map_context, ConnectorSyncItem, HydrographImportPlan } from '../core/connector_contracts/source_event.js';
 import { add_update_actions, deletion_plan, edge, empty_plan, finalize_plan_refs, hash, node, world } from './plan_helpers.js';
 
 type json_record = Record<string, unknown>;

@@ -13,7 +13,7 @@
  */
 
 
-import type { connector_map_context, ConnectorSyncItem, HydrographImportPlan } from '../../core/connectors/source_event.js';
+import type { connector_map_context, ConnectorSyncItem, HydrographImportPlan } from '../../core/connector_contracts/source_event.js';
 import { adapter_connector } from '../adapter_connector.js';
 import { map_docs_to_hydrograph } from '../docs/docs_mapper.js';
 import { google_workspace_transport, notion_transport, onedrive_transport, type cloud_transport_options } from './cloud_transports.js';

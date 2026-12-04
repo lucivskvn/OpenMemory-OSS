@@ -13,8 +13,8 @@
  */
 
 
-import type { connector_sync_report } from '../connectors/connector_ingest.js';
-import type { Connector } from '../connectors/connector.js';
+import type { connector_sync_report } from '../connector_contracts/connector_ingest.js';
+import type { Connector } from '../connector_contracts/connector.js';
 import type { HydroNode } from '../types/hydro_node.js';
 import type { ProjectWorld, project_source_summary, project_world_kind } from './project_world.js';
 

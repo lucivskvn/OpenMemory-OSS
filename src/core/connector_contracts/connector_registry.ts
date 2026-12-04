@@ -8,7 +8,7 @@
  *
  *  cavira oss (c) 2026  -  nullure (c) 2026
  *  ----------------------------------------------------------
- *  file  : src/core/connectors/connector_registry.ts
+ *  file  : src/core/connector_contracts/connector_registry.ts
  *  usage : implements the LongMemory connector registry component
  */
 

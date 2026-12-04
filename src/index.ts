@@ -32,7 +32,7 @@ export type {
     world_list_params,
 } from './core/create_memory.js';
 export type { decay_policy, decay_projection, decay_tier } from './core/memory/decay_engine.js';
-export * from './core/connectors/index.js';
+export * from './core/connector_contracts/index.js';
 export * from './core/project/index.js';
 export * from './core/i18n/index.js';
 export * from './connectors/index.js';

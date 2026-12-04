@@ -8,7 +8,7 @@
  *
  *  cavira oss (c) 2026  -  nullure (c) 2026
  *  ----------------------------------------------------------
- *  file  : src/core/connectors/rate_limit.ts
+ *  file  : src/core/connector_contracts/rate_limit.ts
  *  usage : implements the LongMemory rate limit component
  */
 

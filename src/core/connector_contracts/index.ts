@@ -8,7 +8,7 @@
  *
  *  cavira oss (c) 2026  -  nullure (c) 2026
  *  ----------------------------------------------------------
- *  file  : src/core/connectors/index.ts
+ *  file  : src/core/connector_contracts/index.ts
  *  usage : implements the LongMemory index component
  */
 

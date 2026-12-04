@@ -8,7 +8,7 @@
  *
  *  cavira oss (c) 2026  -  nullure (c) 2026
  *  ----------------------------------------------------------
- *  file  : src/core/connectors/source_document.ts
+ *  file  : src/core/connector_contracts/source_document.ts
  *  usage : implements the LongMemory source document component
  */
 

@@ -14,9 +14,9 @@
 
 
 import { createHash } from 'node:crypto';
-import { permission_contract } from '../core/connectors/permission.js';
-import type { SourceDocument } from '../core/connectors/source_document.js';
-import type { ConnectorSyncItem, HydrographImportPlan, connector_map_context, planned_edge, planned_node, planned_world } from '../core/connectors/source_event.js';
+import { permission_contract } from '../core/connector_contracts/permission.js';
+import type { SourceDocument } from '../core/connector_contracts/source_document.js';
+import type { ConnectorSyncItem, HydrographImportPlan, connector_map_context, planned_edge, planned_node, planned_world } from '../core/connector_contracts/source_event.js';
 import type { EntityMention } from '../core/types/entity.js';
 import type { FacetName } from '../core/types/facets.js';
 

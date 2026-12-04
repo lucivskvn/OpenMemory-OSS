@@ -27,7 +27,7 @@ export * from './recall/index.js';
 export * from './math/index.js';
 export * from './engine/index.js';
 export * from './migration/index.js';
-export * from './connectors/index.js';
+export * from './connector_contracts/index.js';
 export * from './project/index.js';
 export * from './i18n/index.js';
 export * from './embeddings/index.js';

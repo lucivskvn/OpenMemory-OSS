@@ -15,7 +15,7 @@
 
 import { basename, resolve } from 'node:path';
 import { create_memory, type long_memory } from '../core/create_memory.js';
-import type { ConnectorRegistry } from '../core/connectors/connector_registry.js';
+import type { ConnectorRegistry } from '../core/connector_contracts/connector_registry.js';
 import { project_memory } from '../core/project/project_memory.js';
 import { project_root_world, project_worlds } from '../core/project/project_world.js';
 import type { World } from '../core/types/world.js';

@@ -14,9 +14,9 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { SourceDocument } from '../../core/connectors/source_document.js';
-import { public_permission } from '../../core/connectors/permission.js';
-import type { ConnectorSyncItem, connector_map_context } from '../../core/connectors/source_event.js';
+import type { SourceDocument } from '../../core/connector_contracts/source_document.js';
+import { public_permission } from '../../core/connector_contracts/permission.js';
+import type { ConnectorSyncItem, connector_map_context } from '../../core/connector_contracts/source_event.js';
 import { youtube_connector } from './youtube_connector.js';
 import { map_youtube_to_hydrograph } from './youtube_mapper.js';
 

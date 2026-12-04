@@ -8,7 +8,7 @@
  *
  *  cavira oss (c) 2026  -  nullure (c) 2026
  *  ----------------------------------------------------------
- *  file  : src/core/connectors/permission.ts
+ *  file  : src/core/connector_contracts/permission.ts
  *  usage : implements the LongMemory permission component
  */
 

@@ -13,7 +13,7 @@
  */
 
 
-import type { connector_map_context, ConnectorSyncItem, HydrographImportPlan } from '../../core/connectors/source_event.js';
+import type { connector_map_context, ConnectorSyncItem, HydrographImportPlan } from '../../core/connector_contracts/source_event.js';
 import { filesystem_transport, type filesystem_transport_options } from '../transports/filesystem.js';
 import { adapter_connector } from '../adapter_connector.js';
 import { world } from '../plan_helpers.js';

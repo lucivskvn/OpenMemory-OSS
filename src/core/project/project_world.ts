@@ -13,8 +13,8 @@
  */
 
 
-import type { connector_permission } from '../connectors/permission.js';
-import type { planned_world } from '../connectors/source_event.js';
+import type { connector_permission } from '../connector_contracts/permission.js';
+import type { planned_world } from '../connector_contracts/source_event.js';
 import type { Contract } from '../types/contract.js';
 import type { World } from '../types/world.js';
 

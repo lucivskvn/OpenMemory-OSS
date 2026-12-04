@@ -14,9 +14,9 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { SourceDocument, source_ref_kind } from '../core/connectors/source_document.js';
-import type { ConnectorSyncItem, connector_map_context, HydrographImportPlan } from '../core/connectors/source_event.js';
-import { public_permission } from '../core/connectors/permission.js';
+import type { SourceDocument, source_ref_kind } from '../core/connector_contracts/source_document.js';
+import type { ConnectorSyncItem, connector_map_context, HydrographImportPlan } from '../core/connector_contracts/source_event.js';
+import { public_permission } from '../core/connector_contracts/permission.js';
 import { adapter_connector } from './adapter_connector.js';
 import {
     add_update_actions,

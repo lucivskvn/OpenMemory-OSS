@@ -8,7 +8,7 @@
  *
  *  cavira oss (c) 2026  -  nullure (c) 2026
  *  ----------------------------------------------------------
- *  file  : src/core/connectors/sync_cursor.ts
+ *  file  : src/core/connector_contracts/sync_cursor.ts
  *  usage : implements the LongMemory sync cursor component
  */
 

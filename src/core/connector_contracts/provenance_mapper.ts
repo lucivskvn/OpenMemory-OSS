@@ -8,7 +8,7 @@
  *
  *  cavira oss (c) 2026  -  nullure (c) 2026
  *  ----------------------------------------------------------
- *  file  : src/core/connectors/provenance_mapper.ts
+ *  file  : src/core/connector_contracts/provenance_mapper.ts
  *  usage : implements the LongMemory provenance mapper component
  */
 

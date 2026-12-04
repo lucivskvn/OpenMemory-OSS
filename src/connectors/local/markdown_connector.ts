@@ -13,8 +13,8 @@
  */
 
 
-import type { connector_list_params } from '../../core/connectors/connector.js';
-import type { SourceRef } from '../../core/connectors/source_document.js';
+import type { connector_list_params } from '../../core/connector_contracts/connector.js';
+import type { SourceRef } from '../../core/connector_contracts/source_document.js';
 import type { filesystem_transport_options } from '../transports/filesystem.js';
 import { local_file_connector } from './local_file_connector.js';
 

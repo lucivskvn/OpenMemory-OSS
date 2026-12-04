@@ -16,10 +16,10 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { create_memory, type memory_explanation, type long_memory } from '../create_memory.js';
 import type { World } from '../types/world.js';
-import type { Connector, connector_config } from '../connectors/connector.js';
-import { ConnectorRegistry } from '../connectors/connector_registry.js';
-import type { connector_sync_options, connector_sync_report } from '../connectors/connector_ingest.js';
-import type { HydrographImportPlan } from '../connectors/source_event.js';
+import type { Connector, connector_config } from '../connector_contracts/connector.js';
+import { ConnectorRegistry } from '../connector_contracts/connector_registry.js';
+import type { connector_sync_options, connector_sync_report } from '../connector_contracts/connector_ingest.js';
+import type { HydrographImportPlan } from '../connector_contracts/source_event.js';
 import { get_project_context_packet, type project_context_packet } from './project_context.js';
 import { get_project_decisions, type project_decision } from './project_decisions.js';
 import { asset_event_text, skill_event_text } from './project_event_text.js';

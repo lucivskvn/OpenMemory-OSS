@@ -13,9 +13,9 @@
  */
 
 
-import type { connector_list_params } from '../../core/connectors/connector.js';
-import type { SourceRef } from '../../core/connectors/source_document.js';
-import type { connector_map_context, ConnectorSyncItem, HydrographImportPlan } from '../../core/connectors/source_event.js';
+import type { connector_list_params } from '../../core/connector_contracts/connector.js';
+import type { SourceRef } from '../../core/connector_contracts/source_document.js';
+import type { connector_map_context, ConnectorSyncItem, HydrographImportPlan } from '../../core/connector_contracts/source_event.js';
 import { github_transport, type github_repository_snapshot, type github_transport_options } from '../transports/github.js';
 import { adapter_connector } from '../adapter_connector.js';
 import { map_github_to_hydrograph } from './github_mapper.js';

@@ -13,7 +13,7 @@
  */
 
 
-import { ConnectorRegistry } from '../core/connectors/connector_registry.js';
+import { ConnectorRegistry } from '../core/connector_contracts/connector_registry.js';
 import { configurable_connector } from './configurable_connector.js';
 import { docs_connector } from './docs/docs_connector.js';
 import { map_email_to_hydrograph, map_pdf_to_hydrograph } from './domain_mapper.js';

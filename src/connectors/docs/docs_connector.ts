@@ -13,11 +13,11 @@
  */
 
 
-import type { Connector, connector_config, connector_list_params, connector_sync_params } from '../../core/connectors/connector.js';
-import { public_permission, type connector_permission } from '../../core/connectors/permission.js';
-import type { SourceDocument, SourceRef } from '../../core/connectors/source_document.js';
-import type { ConnectorSyncItem, HydrographImportPlan, connector_fetch_result, connector_map_context } from '../../core/connectors/source_event.js';
-import { memory_cursor_store, type SyncCursor } from '../../core/connectors/sync_cursor.js';
+import type { Connector, connector_config, connector_list_params, connector_sync_params } from '../../core/connector_contracts/connector.js';
+import { public_permission, type connector_permission } from '../../core/connector_contracts/permission.js';
+import type { SourceDocument, SourceRef } from '../../core/connector_contracts/source_document.js';
+import type { ConnectorSyncItem, HydrographImportPlan, connector_fetch_result, connector_map_context } from '../../core/connector_contracts/source_event.js';
+import { memory_cursor_store, type SyncCursor } from '../../core/connector_contracts/sync_cursor.js';
 import { map_docs_to_hydrograph } from './docs_mapper.js';
 
 export type docs_connector_config = { documents: SourceDocument[]; permission?: connector_permission };

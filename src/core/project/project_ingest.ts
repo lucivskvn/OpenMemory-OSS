@@ -15,8 +15,8 @@
 
 import { hash_canonical } from '../hash/content_hash.js';
 import type { long_memory } from '../create_memory.js';
-import { sync_connector, type connector_sync_options, type connector_sync_report } from '../connectors/connector_ingest.js';
-import type { HydrographImportPlan, planned_node } from '../connectors/source_event.js';
+import { sync_connector, type connector_sync_options, type connector_sync_report } from '../connector_contracts/connector_ingest.js';
+import type { HydrographImportPlan, planned_node } from '../connector_contracts/source_event.js';
 import type { HydroNode } from '../types/hydro_node.js';
 import { project_contract_to_memory, project_permission, type ProjectWorld, type project_world_kind } from './project_world.js';
 import type { project_event, project_source_link, project_state } from './project_state.js';
