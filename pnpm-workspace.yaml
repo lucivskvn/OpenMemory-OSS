@@ -19,6 +19,11 @@ packages:
 overrides:
   proxy-addr: ">=2.0.8"
   cross-spawn: ">=7.1.0"
+  handlebars: ">=4.7.10"
+  lodash: ">=4.17.24"
+  "@xmldom/xmldom": "^0.8.15"
+  fast-uri: "^3.1.9"
+  ip-address: "^10.3.1"
 
 allowBuilds:
   esbuild: true
