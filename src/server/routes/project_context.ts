@@ -41,7 +41,7 @@ export const project_context_route: route_handler = async ({ body, config, runti
         const manager = await child.find_project(child.resolve_project_id(project_id));
         const tags = { space: space.id, space_label: space.label };
         if (!manager) return empty_project_context(project_id, task, budget, tags);
-        const context = await manager.getProjectContext(project_id, task, budget, agent, framework, { user_id: identity.user_id });
+        const context = await manager.getProjectContext(project_id, task, { token_budget: budget, agent_id: agent, framework, access: { user_id: identity.user_id } });
         return project_context_view(project_id, task, context, tags);
     };
 

@@ -817,7 +817,7 @@ const derived_reads = async (manager: project_memory) => ({
     matches: await manager.matchSkills('release', 'release checklist', 'builder'),
     assets: await manager.listAssets('release', true),
     loadout: await manager.resolveAssetLoadout('release', { query: 'release checklist', agent_id: 'builder', include_unbound: true, now: 1_790_000_000_000 }),
-    context: JSON.parse(JSON.stringify(await manager.getProjectContext('release', 'release checklist', 2048, 'builder'), (key, value: unknown) => key === 'score' ? undefined : value)) as unknown,
+    context: JSON.parse(JSON.stringify(await manager.getProjectContext('release', 'release checklist', { token_budget: 2048, agent_id: 'builder' }), (key, value: unknown) => key === 'score' ? undefined : value)) as unknown,
 });
 
 test('after skill and asset writes, failed embeddings included, every read of the kept state equals a rebuild from the store', async () => {

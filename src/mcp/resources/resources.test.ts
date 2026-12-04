@@ -134,7 +134,7 @@ test('resources use the write-default space, not all', async () => {
 test('an existing project resource still returns its data', async () => {
     const f = fixture();
     const manager = await f.runtime.project('release');
-    const context = await manager.getProjectContext('release', 'current project work', 2048);
+    const context = await manager.getProjectContext('release', 'current project work', { token_budget: 2048 });
 
     const { server, resources } = capture_server();
     register_project_summary_resource(server, f.runtime);

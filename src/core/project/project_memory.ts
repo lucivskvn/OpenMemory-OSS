@@ -292,15 +292,18 @@ export class project_memory {
     async getProjectContext(
         project_id: string,
         task: string,
-        token_budget = this.max_context_tokens,
-        agent_id?: string,
-        framework?: string,
-        access: Partial<Pick<memory_asset_loadout_input, 'user_id' | 'team_ids' | 'roles' | 'task_id'>> = {},
+        options: {
+            token_budget?: number;
+            agent_id?: string;
+            framework?: string;
+            access?: Partial<Pick<memory_asset_loadout_input, 'user_id' | 'team_ids' | 'roles' | 'task_id'>>;
+        } = {},
     ): Promise<project_context_packet> {
         const state = this.state(project_id);
-        const loadout = await this.resolveAssetLoadout(project_id, { ...access, query: task, agent_id, framework, include_unbound: true, token_budget });
+        const token_budget = options.token_budget ?? this.max_context_tokens;
+        const loadout = await this.resolveAssetLoadout(project_id, { ...options.access, query: task, agent_id: options.agent_id, framework: options.framework, include_unbound: true, token_budget });
         const selected_skill_ids = new Set(loadout.selected.filter((item) => item.asset.type === 'skill').map((item) => String(item.asset.payload.skill_id ?? '')));
-        const skills = (await this.matchSkills(project_id, task, agent_id)).filter((match) => selected_skill_ids.has(match.skill.skill_id));
+        const skills = (await this.matchSkills(project_id, task, options.agent_id)).filter((match) => selected_skill_ids.has(match.skill.skill_id));
         return get_project_context_packet(this.memory, state.project, state, task, { token_budget, skill_matches: skills, asset_loadout: loadout });
     }
 
@@ -662,7 +665,7 @@ export const syncProjectSource = (manager: project_memory, project_id: string, c
 /** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
 export const recallProject = (manager: project_memory, project_id: string, query: project_recall_query, mode: project_recall_mode) => manager.recallProject(project_id, query, mode);
 /** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
-export const getProjectContext = (manager: project_memory, project_id: string, task: string, token_budget?: number, agent_id?: string, framework?: string, access?: Partial<Pick<memory_asset_loadout_input, 'user_id' | 'team_ids' | 'roles' | 'task_id'>>) => manager.getProjectContext(project_id, task, token_budget, agent_id, framework, access);
+export const getProjectContext = (manager: project_memory, project_id: string, task: string, options?: Parameters<project_memory['getProjectContext']>[2]) => manager.getProjectContext(project_id, task, options);
 /** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */
 export const getProjectDecisions = (manager: project_memory, project_id: string) => manager.getProjectDecisions(project_id);
 /** @deprecated Use the snake_case module functions or the `project_memory` methods directly. */

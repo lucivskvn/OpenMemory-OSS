@@ -25,8 +25,13 @@ export const project_context_command: cli_command = async (context) => {
     command_flags(context, ['task', 'agent', 'framework', 'task-id', 'teams', 'roles']);
     const task = require_value(positional(context) ?? flag(context, 'task'), 'task');
     const packet = await with_project(context, (project) => project.getProjectContext(
-        context.project_id, task, context.token_budget, flag(context, 'agent'), flag(context, 'framework'),
-        { user_id: context.user_id, team_ids: list_flag(context, 'teams'), roles: list_flag(context, 'roles'), task_id: flag(context, 'task-id') },
+        context.project_id, task,
+        {
+            token_budget: context.token_budget,
+            agent_id: flag(context, 'agent'),
+            framework: flag(context, 'framework'),
+            access: { user_id: context.user_id, team_ids: list_flag(context, 'teams'), roles: list_flag(context, 'roles'), task_id: flag(context, 'task-id') },
+        },
     ));
     const result = {
         ok: true, schema: 'longmemory.project-context.v1', project_id: context.project_id, task,

@@ -35,7 +35,7 @@ export function register_project_context_resource(server: mcp_server_sdk, runtim
         }
         return json_resource(uri, {
             project_id,
-            ...await manager.getProjectContext(project_id, 'current project work', 2048),
+            ...await manager.getProjectContext(project_id, 'current project work', { token_budget: 2048 }),
             space: runtime.space.id,
             space_label: runtime.space.label,
         });

@@ -21,7 +21,7 @@ import { panel } from '../../output/panel.js';
 export const project_handoff_command: cli_command = async (context) => {
     command_flags(context, ['task']);
     const task = positional(context) ?? flag(context, 'task') ?? 'continue current project work';
-    const packet = await with_project(context, (project) => project.getProjectContext(context.project_id, task, context.token_budget));
+    const packet = await with_project(context, (project) => project.getProjectContext(context.project_id, task, { token_budget: context.token_budget }));
     const result = {
         ok: true, schema: 'longmemory.project-handoff.v1', project_id: context.project_id, task,
         working_on: packet.current_goal ?? task,

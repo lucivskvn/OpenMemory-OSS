@@ -21,7 +21,7 @@ import { panel } from '../../output/panel.js';
 export const agent_preflight_command: cli_command = async (context) => {
     command_flags(context, ['task']);
     const task = require_value(positional(context) ?? flag(context, 'task'), 'task');
-    const packet = await with_project(context, (project) => project.getProjectContext(context.project_id, task, context.token_budget));
+    const packet = await with_project(context, (project) => project.getProjectContext(context.project_id, task, { token_budget: context.token_budget }));
     const result = {
         ok: true, schema: 'longmemory.agent-preflight.v1', project_id: context.project_id, task,
         current_goal: packet.current_goal, hard_constraints: packet.hard_constraints, architecture_rules: packet.relevant_architecture,
