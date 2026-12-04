@@ -17,6 +17,7 @@ import { StreamableHTTPServerTransport as streamable_http_server_transport } fro
 import type { RequestListener } from 'node:http';
 import { create_longmemory_mcp, type mcp_server_config } from '../mcp_server.js';
 import { mcp_runtime } from '../runtime.js';
+import { control_error } from '../../control/errors.js';
 
 export type mcp_http_options = mcp_server_config & { endpoint?: string };
 export type mcp_http_handler = { handler: RequestListener; runtime: mcp_runtime; endpoint: string; close(): Promise<void> };
@@ -40,7 +41,8 @@ export function create_mcp_http_handler(options: mcp_http_options = {}): mcp_htt
             await mcp.server.connect(transport);
             await transport.handleRequest(request, response);
         } catch (error) {
-            protocol_error(response, 500, error instanceof Error ? error.message : 'Internal MCP error');
+            const message = error instanceof control_error ? error.message : 'Internal MCP error';
+            protocol_error(response, 500, message);
         } finally {
             await mcp.server.close();
         }

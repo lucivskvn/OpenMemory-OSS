@@ -30,6 +30,7 @@ export function register_explain_tool(server: mcp_server_sdk, runtime: mcp_runti
 
         const scopes = read_scopes(runtime, input.space);
         if (scopes === 'all') {
+            const errors: string[] = [];
             for (const space of runtime.spaces) {
                 const child = runtime.for_space(space.id);
                 try {
@@ -42,13 +43,15 @@ export function register_explain_tool(server: mcp_server_sdk, runtime: mcp_runti
                             space_label: space.label,
                         };
                     }
-                } catch {
-                    continue;
+                } catch (error) {
+                    if (error instanceof Error && /permission denied/i.test(error.message)) continue;
+                    errors.push(`${space.id}: ${error instanceof Error ? error.message : String(error)}`);
                 }
             }
             return {
                 space: 'all',
                 found: false,
+                ...(errors.length ? { errors } : {}),
             };
         }
 
