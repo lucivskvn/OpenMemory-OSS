@@ -13,7 +13,7 @@
  */
 
 
-import type { long_memory, public_recall_query } from '../create_memory.js';
+import type { public_recall_query } from '../types/recall_query.js';
 import type { recall_union } from '../recall/index.js';
 import type { HydroNode } from '../types/hydro_node.js';
 import type { language_code } from './language_detection.js';
@@ -23,6 +23,10 @@ export type translation_result = { text: string; confidence: number; provider?: 
 export type translation_provider = {
     name?: string;
     translate(text: string, from: language_code, to: language_code): translation_result | Promise<translation_result>;
+};
+
+export type crosslingual_recall_memory = {
+    recall(query: public_recall_query): Promise<recall_union>;
 };
 
 export type crosslingual_recall_query = public_recall_query & {
@@ -120,7 +124,7 @@ export async function format_crosslingual_recall(
     };
 }
 
-export async function crosslingual_recall(memory: long_memory, query: crosslingual_recall_query, options: { query_language: language_code; output_language: language_code; translation_provider?: translation_provider; enable_translation?: boolean }): Promise<crosslingual_recall_result> {
+export async function crosslingual_recall(memory: crosslingual_recall_memory, query: crosslingual_recall_query, options: { query_language: language_code; output_language: language_code; translation_provider?: translation_provider; enable_translation?: boolean }): Promise<crosslingual_recall_result> {
     const result = await memory.recall(query);
     return format_crosslingual_recall(result, query, { ...options, enable_translation: options.enable_translation ?? false });
 }

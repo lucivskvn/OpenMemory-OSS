@@ -22,5 +22,6 @@ export * from './hydro_edge.js';
 export * from './entity.js';
 export * from './world.js';
 export * from './recall_mode.js';
+export * from './recall_query.js';
 export * from './contradiction.js';
 export * from './evidence.js';

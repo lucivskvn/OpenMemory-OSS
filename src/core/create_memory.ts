@@ -30,6 +30,7 @@ import type { Entity, EntityMention } from './types/entity.js';
 import type { HydroEdge } from './types/hydro_edge.js';
 import type { HydroNode } from './types/hydro_node.js';
 import type { GateContext, RecallMode } from './types/recall_mode.js';
+import type { public_recall_query } from './types/recall_query.js';
 import type { World } from './types/world.js';
 import { manual_provenance } from './types/provenance.js';
 import type { HydrographImportPlan, hydrograph_import_result, planned_edge } from './connectors/source_event.js';
@@ -105,24 +106,7 @@ export type reinforcement_params = {
     amount?: number;
 };
 
-export type public_recall_query = {
-    text: string;
-    mode?: recall_mode;
-    now?: number;
-    at?: number;
-    valid_time?: number;
-    recorded_time?: number;
-    world_id?: string;
-    entity_names?: string[];
-    vector?: number[] | null;
-    k?: number;
-    token_budget?: number;
-    min_confidence?: number;
-    min_freshness?: number;
-    min_source_reliability?: number;
-    grounding_threshold?: number;
-    permission_context?: GateContext['permission_context'];
-};
+export type { public_recall_query } from './types/recall_query.js';
 
 export type memory_explanation = {
     id: string;
