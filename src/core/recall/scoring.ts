@@ -32,7 +32,7 @@ export type StrictScoringWeights = {
     staleness: number;
 };
 
-export const default_strict_scoring_weights: StrictScoringWeights = {
+export const default_strict_scoring_weights: Readonly<StrictScoringWeights> = Object.freeze({
     vector: 0.25,
     lexical: 0.15,
     entity: 0.15,
@@ -43,7 +43,7 @@ export const default_strict_scoring_weights: StrictScoringWeights = {
     utility: 0.05,
     contradiction: 0.3,
     staleness: 0.2,
-};
+});
 
 export type ScoringContext = {
     at: number;
@@ -124,7 +124,7 @@ function provenance_quality_of(node: HydroNode): number {
 export function score_candidate(
     node: HydroNode,
     ctx: ScoringContext,
-    weights: StrictScoringWeights = default_strict_scoring_weights,
+    weights: Readonly<StrictScoringWeights> = default_strict_scoring_weights,
 ): StrictScoreBreakdown {
     const node_terms = strict_recall_document(node).terms;
     const age_days = Math.max(0, (ctx.at - node.temporal.observed_at) / day_ms);

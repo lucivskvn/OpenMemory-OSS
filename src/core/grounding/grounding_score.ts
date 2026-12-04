@@ -25,13 +25,13 @@ export type GroundingScoreWeights = {
     conflict: number;
 };
 
-export const default_grounding_weights: GroundingScoreWeights = {
+export const default_grounding_weights: Readonly<GroundingScoreWeights> = Object.freeze({
     source: 0.3,
     freshness: 0.25,
     observation: 0.15,
     agreement: 0.3,
     conflict: 0.5,
-};
+});
 
 export type GroundingSignals = {
     
@@ -50,7 +50,7 @@ export type GroundingTrace = {
     memory_id: string;
     fact_ref: string | null;
     signals: GroundingSignals;
-    weights: GroundingScoreWeights;
+    weights: Readonly<GroundingScoreWeights>;
     
     linear: number;
     
@@ -84,7 +84,7 @@ export function compute_grounding_score(
     memory_id: string,
     fact_ref: string | null,
     signals: GroundingSignals,
-    weights: GroundingScoreWeights = default_grounding_weights,
+    weights: Readonly<GroundingScoreWeights> = default_grounding_weights,
     at: number = Date.now(),
 ): GroundingTrace {
     const obs = normalize_observation_count(signals.observation_count);

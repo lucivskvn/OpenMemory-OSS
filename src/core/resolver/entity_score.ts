@@ -25,23 +25,23 @@ export type ScoreWeights = {
     conflict: number;
 };
 
-export const default_score_weights: ScoreWeights = {
+export const default_score_weights: Readonly<ScoreWeights> = Object.freeze({
     name: 0.4,
     vector: 0.3,
     context: 0.2,
     temporal: 0.1,
     conflict: 0.5,
-};
+});
 
 export type ResolverThresholds = {
     merge: number;
     candidate: number;
 };
 
-export const default_thresholds: ResolverThresholds = {
+export const default_thresholds: Readonly<ResolverThresholds> = Object.freeze({
     merge: 0.82,
     candidate: 0.55,
-};
+});
 
 export type ScoreBreakdown = {
     score: number;
@@ -161,7 +161,7 @@ export function conflict_penalty(mention: EntityMention, entity: Entity): number
 export function score_entity_match(
     mention: EntityMention,
     entity: Entity,
-    weights: ScoreWeights = default_score_weights,
+    weights: Readonly<ScoreWeights> = default_score_weights,
 ): ScoreBreakdown {
     const name = name_similarity(mention.name, entity.canonical_name);
     const vector = vector_similarity(mention.vector ?? null, entity.vector);

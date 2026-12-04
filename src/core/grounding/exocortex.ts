@@ -90,7 +90,7 @@ function clamp01(x: number): number {
 export class GroundingLayer {
     readonly now: number;
     readonly worlddb: InMemoryWorldDB;
-    private readonly weights: GroundingScoreWeights;
+    private readonly weights: Readonly<GroundingScoreWeights>;
     private readonly grounding_threshold: number;
 
     private memories = new Map<string, GroundableMemory>();

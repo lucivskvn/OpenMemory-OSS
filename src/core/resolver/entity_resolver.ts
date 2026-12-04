@@ -84,8 +84,8 @@ export class EntityResolver {
 
     constructor(options: EntityResolverOptions = {}) {
         this.now = options.now ?? Date.now();
-        this.weights = options.weights ?? default_score_weights;
-        this.thresholds = options.thresholds ?? default_thresholds;
+        this.weights = { ...default_score_weights, ...options.weights };
+        this.thresholds = { ...default_thresholds, ...options.thresholds };
     }
 
 
@@ -374,15 +374,4 @@ export class EntityResolver {
     }
 }
 
-// ---- free-function wrappers matching the phase spec ---------------------
 
-export function resolve_entity(input: EntityMention, context: EntityResolver): ResolveResult {
-    return context.resolve(input);
-}
-
-export function create_entity_candidate_in(
-    input: EntityMention,
-    context: EntityResolver,
-): Entity {
-    return context.add_entity(input);
-}
