@@ -25,8 +25,22 @@ export const epoch = (value: unknown): number | undefined => {
     const parsed = Date.parse(value);
     return Number.isFinite(parsed) ? parsed : undefined;
 };
+export type jsonl_skip = { line: number; reason: string };
+export type jsonl_scan_result = { records: Array<{ line: number; value: json }>; skipped: jsonl_skip[] };
+
+export const jsonl_scan = (text: string): jsonl_scan_result => {
+    const records: jsonl_scan_result['records'] = [];
+    const skipped: jsonl_skip[] = [];
+    text.split(/\r?\n/).forEach((line, index) => {
+        if (!line.trim()) return;
+        try { records.push({ line: index + 1, value: JSON.parse(line) as json }); }
+        catch (error) { skipped.push({ line: index + 1, reason: error instanceof Error ? error.message : String(error) }); }
+    });
+    return { records, skipped };
+};
+
 export const jsonl_records = (text: string): json[] =>
-    text.split(/\r?\n/).filter(Boolean).flatMap((line) => { try { return [object(JSON.parse(line))]; } catch { return []; } });
+    jsonl_scan(text).records.map(({ value }) => object(value));
 
 export const text_content = (value: unknown): string => {
     if (typeof value === 'string') return value.trim();

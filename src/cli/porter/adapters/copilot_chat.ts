@@ -18,7 +18,7 @@ import { basename, dirname, join } from 'node:path';
 import { derive_session_preview } from '../preview.js';
 import { is_directory, is_readable, walk_files } from '../filesystem.js';
 import type { harness_capability, import_adapter, portable_session, portable_turn, session_ref } from '../types.js';
-import { editor_storage_roots, jsonl_records, object, text_content, type json } from './shared.js';
+import { editor_storage_roots, jsonl_scan, object, text_content, type json, type jsonl_skip } from './shared.js';
 
 const roots = (env: NodeJS.ProcessEnv): string[] => {
     if (env.LONGMEMORY_COPILOT_CHAT_SESSIONS) return [env.LONGMEMORY_COPILOT_CHAT_SESSIONS];
@@ -30,7 +30,9 @@ const response_text = (value: unknown): string => {
     return value.flatMap((part) => typeof part === 'string' ? [part] : [object(part).value?.value, object(part).value, object(part).content].filter((item): item is string => typeof item === 'string')).join('\n').trim();
 };
 const parse_file = (path: string): portable_session => {
-    const lines = jsonl_records(readFileSync(path, 'utf8'));
+    const scan = jsonl_scan(readFileSync(path, 'utf8'));
+    const lines = scan.records.map(({ value }) => object(value));
+    const skipped_lines: jsonl_skip[] = scan.skipped;
     const payloads: json[] = [];
     for (const line of lines) {
         if (line.kind === 0 && Array.isArray(line.value?.requests)) payloads.push(...line.value.requests.map(object));
@@ -51,7 +53,7 @@ const parse_file = (path: string): portable_session => {
         schema_version: '1.0.0', source_harness: 'copilot-chat', source_session_id, source_path: path, cwd: dirname(dirname(path)),
         title: String(initial.customTitle ?? derive_session_preview(turns.filter((turn) => turn.role === 'user').map((turn) => turn.text)) ?? source_session_id),
         created_at: typeof initial.creationDate === 'number' ? initial.creationDate : turns[0]?.timestamp,
-        updated_at: turns.at(-1)?.timestamp ?? statSync(path).mtimeMs, turns, dropped_turns, source_metadata: { format: 'vscode_chat_jsonl' },
+        updated_at: turns.at(-1)?.timestamp ?? statSync(path).mtimeMs, turns, dropped_turns, source_metadata: { format: 'vscode_chat_jsonl', skipped_lines },
     };
 };
 

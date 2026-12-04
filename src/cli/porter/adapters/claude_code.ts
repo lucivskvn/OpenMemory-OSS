@@ -19,8 +19,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { derive_session_preview } from '../preview.js';
 import { is_directory, is_readable, walk_files } from '../filesystem.js';
 import type { harness_capability, import_adapter, portable_session, portable_turn, session_ref } from '../types.js';
-
-type json = Record<string, any>;
+import { jsonl_scan, type json } from './shared.js';
 
 const projects_root = (env: NodeJS.ProcessEnv): string => env.LONGMEMORY_CLAUDE_PROJECTS
     ?? join(env.CLAUDE_CONFIG_DIR ?? env.HOME ?? homedir(), env.CLAUDE_CONFIG_DIR ? 'projects' : '.claude/projects');
@@ -48,34 +47,31 @@ const content_text = (content: unknown): { text: string; dropped: number } => {
 
 const parse_file = (path: string): portable_session => {
     const turns: portable_turn[] = [];
-    const skipped_lines: Array<{ line: number; reason: string }> = [];
+    const text = readFileSync(path, 'utf8');
+    const { records, skipped: skipped_lines } = jsonl_scan(text);
     let dropped_turns = 0;
     let source_session_id = path.split(/[\\/]/).pop()?.replace(/\.jsonl$/i, '') ?? path;
     let cwd = '';
     let model: string | undefined;
-    const lines = readFileSync(path, 'utf8').split(/\r?\n/);
-    lines.forEach((line, index) => {
-        if (!line.trim()) return;
-        let value: json;
-        try { value = JSON.parse(line) as json; }
-        catch (error) { skipped_lines.push({ line: index + 1, reason: error instanceof Error ? error.message : String(error) }); return; }
+    const line_count = text.split(/\r?\n/).length;
+    for (const { value } of records) {
         if (typeof value.sessionId === 'string') source_session_id = value.sessionId;
         if (typeof value.cwd === 'string') cwd = value.cwd;
         const message = value.message && typeof value.message === 'object' ? value.message as json : value;
         const role = message.role ?? value.type;
-        if (role !== 'user' && role !== 'assistant') return;
+        if (role !== 'user' && role !== 'assistant') continue;
         const content = content_text(message.content);
         dropped_turns += content.dropped;
-        if (!content.text) { dropped_turns++; return; }
+        if (!content.text) { dropped_turns++; continue; }
         if (role === 'assistant' && typeof message.model === 'string') model = message.model;
         turns.push({ role, text: content.text, timestamp: timestamp(value.timestamp ?? message.timestamp), ...(role === 'assistant' && model ? { model } : {}) });
-    });
+    }
     const title = derive_session_preview(turns.filter((turn) => turn.role === 'user').map((turn) => turn.text)) || source_session_id;
     return {
         schema_version: '1.0.0', source_harness: 'claude-code', source_session_id, source_path: path, cwd, title,
         created_at: turns.find((turn) => turn.timestamp !== undefined)?.timestamp,
         updated_at: [...turns].reverse().find((turn) => turn.timestamp !== undefined)?.timestamp,
-        turns, dropped_turns, source_metadata: { line_count: lines.length, skipped_lines },
+        turns, dropped_turns, source_metadata: { line_count, skipped_lines },
     };
 };
 

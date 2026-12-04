@@ -19,8 +19,8 @@ import { join } from 'node:path';
 import { derive_session_preview } from '../preview.js';
 import { is_directory, is_readable, walk_files } from '../filesystem.js';
 import type { harness_capability, import_adapter, portable_session, portable_turn, session_ref } from '../types.js';
+import { jsonl_scan, type json } from './shared.js';
 
-type json = Record<string, any>;
 const sessions_root = (env: NodeJS.ProcessEnv): string => {
     if (env.LONGMEMORY_CODEX_SESSIONS) return env.LONGMEMORY_CODEX_SESSIONS;
     return join(env.CODEX_HOME ?? join(env.HOME ?? homedir(), '.codex'), 'sessions');
@@ -32,16 +32,11 @@ const text_parts = (content: unknown, type: string): string => Array.isArray(con
 const parse_file = (path: string): portable_session => {
     const turns: portable_turn[] = [];
     const fallback: portable_turn[] = [];
-    const skipped_lines: Array<{ line: number; reason: string }> = [];
+    const { records, skipped: skipped_lines } = jsonl_scan(readFileSync(path, 'utf8'));
     let meta: json = {};
     let cwd = '';
     let dropped_turns = 0;
-    const lines = readFileSync(path, 'utf8').split(/\r?\n/);
-    lines.forEach((line, index) => {
-        if (!line.trim()) return;
-        let record: json;
-        try { record = JSON.parse(line) as json; }
-        catch (error) { skipped_lines.push({ line: index + 1, reason: error instanceof Error ? error.message : String(error) }); return; }
+    for (const { value: record } of records) {
         const payload = object(record.payload);
         if (record.type === 'session_meta' && !Object.keys(meta).length) meta = payload;
         if (record.type === 'turn_context' && typeof payload.cwd === 'string') cwd ||= payload.cwd;
@@ -55,7 +50,7 @@ const parse_file = (path: string): portable_session => {
             if (payload.type === 'user_message') fallback.push({ role: 'user', text: payload.message.trim(), timestamp: epoch(record.timestamp) });
             if (payload.type === 'agent_message') fallback.push({ role: 'assistant', text: payload.message.trim(), timestamp: epoch(record.timestamp) });
         }
-    });
+    }
     const selected = turns.length ? turns : fallback;
     const source_session_id = typeof meta.session_id === 'string' ? meta.session_id : path.split(/[\\/]/).pop()?.replace(/\.jsonl$/i, '') ?? path;
     cwd ||= typeof meta.cwd === 'string' ? meta.cwd : '';
