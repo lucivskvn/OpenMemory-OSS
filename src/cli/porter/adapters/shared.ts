@@ -25,6 +25,9 @@ export const epoch = (value: unknown): number | undefined => {
     const parsed = Date.parse(value);
     return Number.isFinite(parsed) ? parsed : undefined;
 };
+export const jsonl_records = (text: string): json[] =>
+    text.split(/\r?\n/).filter(Boolean).flatMap((line) => { try { return [object(JSON.parse(line))]; } catch { return []; } });
+
 export const text_content = (value: unknown): string => {
     if (typeof value === 'string') return value.trim();
     if (!Array.isArray(value)) return '';

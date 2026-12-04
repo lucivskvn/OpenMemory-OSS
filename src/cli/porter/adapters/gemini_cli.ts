@@ -19,12 +19,12 @@ import { join } from 'node:path';
 import { derive_session_preview } from '../preview.js';
 import { is_directory, is_readable, walk_files } from '../filesystem.js';
 import type { harness_capability, import_adapter, portable_session, portable_turn, session_ref } from '../types.js';
-import { epoch, object, text_content, type json } from './shared.js';
+import { epoch, jsonl_records, object, text_content, type json } from './shared.js';
 
 const root = (env: NodeJS.ProcessEnv) => env.LONGMEMORY_GEMINI_SESSIONS ?? join(env.GEMINI_CLI_HOME ?? env.HOME ?? homedir(), env.GEMINI_CLI_HOME ? 'tmp' : '.gemini/tmp');
 const records = (path: string): json[] => {
     const text = readFileSync(path, 'utf8');
-    if (path.toLocaleLowerCase().endsWith('.jsonl')) return text.split(/\r?\n/).filter(Boolean).flatMap((line) => { try { return [object(JSON.parse(line))]; } catch { return []; } });
+    if (path.toLocaleLowerCase().endsWith('.jsonl')) return jsonl_records(text);
     try {
         const value = object(JSON.parse(text));
         return [value, ...(Array.isArray(value.messages) ? value.messages.map(object) : [])];
