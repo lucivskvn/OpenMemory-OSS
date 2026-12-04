@@ -46,7 +46,16 @@ const texts = async (memory: long_memory, ids: Iterable<string>): Promise<string
     return values.flatMap((item) => item.node && item.node.state.status === 'active' ? [item.node.content.raw] : []);
 };
 
-export async function get_project_context_packet(memory: long_memory, project: ProjectWorld, state: project_state, task: string, token_budget = 2048, skill_matches: project_skill_match[] = [], asset_loadout: memory_asset_loadout | null = null): Promise<project_context_packet> {
+export type project_context_options = {
+    token_budget?: number;
+    skill_matches?: project_skill_match[];
+    asset_loadout?: memory_asset_loadout | null;
+};
+
+export async function get_project_context_packet(memory: long_memory, project: ProjectWorld, state: project_state, task: string, options: project_context_options = {}): Promise<project_context_packet> {
+    const token_budget = options.token_budget ?? 2048;
+    const skill_matches = options.skill_matches ?? [];
+    const asset_loadout = options.asset_loadout ?? null;
     const recalled = await recall_project_memory(memory, project, state, { text: task, token_budget, k: 50 }, 'project_planning');
     const code = await recall_project_memory(memory, project, state, { text: task, token_budget, k: 50 }, 'project_code');
     const decisions = (await get_project_decisions(memory, state)).filter((item) => item.current);

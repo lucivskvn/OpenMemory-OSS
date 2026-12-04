@@ -300,7 +300,7 @@ export class project_memory {
         const loadout = await this.resolveAssetLoadout(project_id, { ...access, query: task, agent_id, framework, include_unbound: true, token_budget });
         const selected_skill_ids = new Set(loadout.selected.filter((item) => item.asset.type === 'skill').map((item) => String(item.asset.payload.skill_id ?? '')));
         const skills = (await this.matchSkills(project_id, task, agent_id)).filter((match) => selected_skill_ids.has(match.skill.skill_id));
-        return get_project_context_packet(this.memory, state.project, state, task, token_budget, skills, loadout);
+        return get_project_context_packet(this.memory, state.project, state, task, { token_budget, skill_matches: skills, asset_loadout: loadout });
     }
 
     getProjectDecisions(project_id: string): Promise<project_decision[]> {
