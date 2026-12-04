@@ -91,10 +91,18 @@ export function create_embedding_environment(env: NodeJS.ProcessEnv = process.en
 
 export type embedding_environment = NonNullable<ReturnType<typeof create_embedding_environment>>;
 
-export function embedding_memory_fields(embeddings: embedding_environment) {
+export function embedding_memory_fields(embeddings: embedding_environment | null) {
+    if (!embeddings) return {};
     return {
         embedding_provider: embeddings.embedding_provider,
         multilingual_embedding_provider: embeddings.multilingual_embedding_provider,
         embedding_dimension: embeddings.embedding_dimension,
     };
+}
+
+// Env-to-memory_config translation shared by every entry point that builds a
+// long_memory from process env: creates the embedding stack when configured and
+// returns the memory_config fields to spread, or {} when embeddings are unset.
+export function embedding_memory_fields_from_env(env: NodeJS.ProcessEnv = process.env, dependencies: embedding_provider_dependencies = {}) {
+    return embedding_memory_fields(create_embedding_environment(env, dependencies));
 }

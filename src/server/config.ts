@@ -112,7 +112,7 @@ export function load_server_config(env: NodeJS.ProcessEnv = process.env): server
             preserve_original_text: bool_alias(env, ['LONGMEMORY_PRESERVE_ORIGINAL_TEXT'], true),
             enable_translation: bool_alias(env, ['LONGMEMORY_ENABLE_TRANSLATION'], false),
             enable_transliteration: bool_alias(env, ['LONGMEMORY_ENABLE_TRANSLITERATION'], true),
-            ...(embeddings ? embedding_memory_fields(embeddings) : {}),
+            ...embedding_memory_fields(embeddings),
         },
     };
     if (config.control_db_path && config.api_key) {

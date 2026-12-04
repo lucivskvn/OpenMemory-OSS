@@ -16,7 +16,7 @@
 import type { long_memory, recall_mode } from '../../core/create_memory.js';
 import type { project_memory } from '../../core/project/project_memory.js';
 import type { control_db } from '../../control/control_db.js';
-import { create_embedding_environment, embedding_memory_fields } from '../../core/embeddings/environment.js';
+import { embedding_memory_fields_from_env } from '../../core/embeddings/environment.js';
 import { existsSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { create_colors } from '../theme/colors.js';
@@ -89,10 +89,9 @@ export const command_flags = (context: cli_context, local: readonly string[]) =>
 };
 
 export const memory_config = (context: cli_context) => {
-    const embeddings = create_embedding_environment(context.env, { logger: (message) => context.io.stderr(`[longmemory] ${message}\n`) });
     return {
         store: 'sqlite' as const, db_path: context.db_path, tenant_id: 'default', user_id: 'default',
-        ...(embeddings ? embedding_memory_fields(embeddings) : {}),
+        ...embedding_memory_fields_from_env(context.env, { logger: (message) => context.io.stderr(`[longmemory] ${message}\n`) }),
     };
 };
 export async function with_control<T>(context: cli_context, operation: (db: control_db) => Promise<T> | T): Promise<T> {

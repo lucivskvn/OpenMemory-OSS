@@ -22,7 +22,7 @@ import type { World } from '../core/types/world.js';
 import type { catalog_identity, space_catalog, space_descriptor } from '../control/space_catalog.js';
 import { control_error } from '../control/errors.js';
 import { mcp_audit_log } from './security/audit.js';
-import { create_embedding_environment, embedding_memory_fields } from '../core/embeddings/environment.js';
+import { embedding_memory_fields_from_env } from '../core/embeddings/environment.js';
 import { create_tool_allowlist, type mcp_tool_name } from './security/tool_allowlist.js';
 import type { mcp_access } from './security/permissions.js';
 
@@ -171,14 +171,13 @@ export class mcp_runtime {
                 writable: config.read_only !== true,
             };
             spaces = [space];
-            const embeddings = create_embedding_environment(config.env ?? process.env);
             legacy_memory = config.memory ?? create_memory({
                 store: config.db_path ? 'sqlite' : 'memory',
                 db_path: config.db_path,
                 tenant_id: this.tenant_id,
                 user_id,
                 readonly: config.read_only ?? false,
-                ...(embeddings ? embedding_memory_fields(embeddings) : {}),
+                ...embedding_memory_fields_from_env(config.env ?? process.env),
             });
             owns_memory = !config.memory;
             access = {
