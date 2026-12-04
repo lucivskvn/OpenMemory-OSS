@@ -39,10 +39,13 @@ import {
     memory_similarity,
     promote_current_items,
     score_associative_item,
+    type associative_channel_scores,
+    type associative_item_score_context,
 } from './associative_channels.js';
 import {
     prepare_rerank_query, rerank_features, rerank_score, type RerankWeights,
     prepare_evidence_query, evidence_support, evidence_adjustment, type EvidenceWeights,
+    type evidence_query, type calendar_window,
     order_evidence, query_calendar_window, calendar_relevance,
 } from './rerank.js';
 import {
@@ -55,6 +58,132 @@ import {
     type AssociativeRecallResult,
     type AssociativeTrace,
 } from './associative_types.js';
+
+type associative_ranking_input = {
+    admitted: readonly HydroNode[];
+    limit: number | null;
+    candidate_limit: number | null;
+    channels: associative_channel_scores;
+    score_context: Omit<associative_item_score_context, 'calendar_adjustment'>;
+    calendar: calendar_window | null;
+    calendar_weight: number;
+};
+
+// Steps 1-7: combine every signal per admitted node into a bounded top-K ranking.
+function rank_associative_candidates(input: associative_ranking_input): AssociativeItem[] {
+    const { admitted, limit, candidate_limit, channels, score_context, calendar, calendar_weight } = input;
+    const ranked_entries: Array<{ item: AssociativeItem; order: number }> = [];
+    for (let node_index = 0; node_index < admitted.length; node_index++) {
+        const node = admitted[node_index];
+        if (limit === 0) continue;
+        const scored = score_associative_item(node, node_index, channels, {
+            ...score_context,
+            calendar_adjustment: calendar_weight * calendar_relevance(calendar, node),
+        });
+        const score = scored.score;
+        const last = ranked_entries.at(-1);
+        if (candidate_limit !== null && ranked_entries.length >= candidate_limit && last && score <= last.item.score) continue;
+        const item: AssociativeItem = {
+            node,
+            score,
+            label: scored.label,
+            breakdown: { ...scored.breakdown, score },
+        };
+        if (candidate_limit === null) {
+            ranked_entries.push({ item, order: node_index });
+            continue;
+        }
+        let low = 0;
+        let high = ranked_entries.length;
+        while (low < high) {
+            const middle = (low + high) >>> 1;
+            const current = ranked_entries[middle];
+            if (score > current.item.score || (score === current.item.score && node_index < current.order)) high = middle;
+            else low = middle + 1;
+        }
+        ranked_entries.splice(low, 0, { item, order: node_index });
+        if (ranked_entries.length > candidate_limit) ranked_entries.pop();
+    }
+
+    if (limit === null) ranked_entries.sort((left, right) => right.item.score - left.item.score || left.order - right.order);
+    return ranked_entries.map((entry) => entry.item);
+}
+
+type associative_rerank_input = {
+    ranked: AssociativeItem[];
+    rerank_query: ReturnType<typeof prepare_rerank_query>;
+    rerank_depth: number;
+    evidence_query: evidence_query | null;
+    evidence_weights: EvidenceWeights;
+    rerank_weights: RerankWeights;
+    derivation_rerank: boolean;
+};
+
+// Rerank head + evidence adjustment; mutates scores and reorders the head in place.
+function apply_associative_rerank(input: associative_rerank_input): void {
+    const { ranked, rerank_query, rerank_depth, evidence_query, evidence_weights, rerank_weights, derivation_rerank } = input;
+    if (rerank_query.terms.length === 0 || ranked.length <= 1) return;
+    const head = ranked.slice(0, Math.min(rerank_depth, ranked.length));
+    let strongest: AssociativeItem | undefined;
+    let strongest_score = -Infinity;
+    for (const item of head) {
+        const features = rerank_features(rerank_query.terms, rerank_query.pairs, recall_document(item.node));
+        item.score = rerank_score(item.score, features, rerank_weights);
+        if (item.score > strongest_score) { strongest = item; strongest_score = item.score; }
+        if (evidence_query) {
+            const adjustment = evidence_adjustment(evidence_support(evidence_query, item.node, derivation_rerank), evidence_weights);
+            item.score += adjustment;
+            item.breakdown.evidence_adjustment = adjustment;
+        }
+        item.breakdown.score = item.score;
+    }
+    const counterevidence = evidence_query?.subject && evidence_query.subject !== 'user' && strongest
+        && evidence_support(evidence_query, strongest.node).attribution < 0 ? strongest : undefined;
+    const ordered = evidence_query ? order_evidence(head, evidence_query, counterevidence) : head.sort((left, right) => right.score - left.score);
+    for (let index = 0; index < ordered.length; index++) ranked[index] = ordered[index];
+}
+
+type associative_diverse_input = {
+    ranked: AssociativeItem[];
+    limit: number | null;
+    rerank_depth: number;
+    policy: associative_policy;
+    exception_query: boolean;
+    aggregate_query: boolean;
+    evidence_query: evidence_query | null;
+    calendar: calendar_window | null;
+    query_text: string;
+    token_budget: number | undefined;
+    intent_terms: readonly string[];
+};
+
+// Diversity/evidence-set selection over the reranked head; returns the final ordering.
+function select_associative_diverse(input: associative_diverse_input): AssociativeItem[] {
+    const { ranked, limit, rerank_depth, policy, exception_query, aggregate_query, evidence_query, calendar, query_text, token_budget, intent_terms } = input;
+    if (policy.flags.matrix_retrieval && (exception_query || aggregate_query)) {
+        const depth = Math.min(policy.budgets.evidence_selection_depth, ranked.length);
+        const head = ranked.slice(0, depth);
+        const selected = select_evidence_set(head, {
+            limit: aggregate_query ? Math.min(limit ?? head.length, head.length) : head.length,
+            token_budget: token_budget ?? Number.POSITIVE_INFINITY,
+            query_terms: recall_tokens(query_text),
+            exception_query,
+            terms: (item) => new Set([...recall_document(item.node).frequencies.keys(), ...recall_document(item.node).speaker_terms]),
+            similarity: (left, right) => memory_similarity(left.node, right.node),
+            token_cost: (item) => count_tokens(memory_evidence_text(item.node, { query_terms: intent_terms })),
+            polarity: (item) => item.breakdown.polarity,
+            relevance: (item) => item.score,
+            group: aggregate_query ? (item) => conversation_of(item.node) || null : undefined,
+        });
+        const selected_ids = new Set(selected.map((item) => item.node.id));
+        return [...selected, ...head.filter((item) => !selected_ids.has(item.node.id)), ...ranked.slice(depth)];
+    }
+    if (evidence_query?.aggregate || calendar !== null) return ranked;
+    return select_diverse_head(ranked, rerank_depth, {
+        lambda: policy.diversity_lambda,
+        similarity: (left, right) => memory_similarity(left.node, right.node),
+    });
+}
 
 export function associative_recall(
     query: AssociativeQuery,
@@ -148,7 +277,6 @@ export function associative_recall(
     const calendar = policy.flags.calendar_rerank ? query_calendar_window(query.text) : null;
     const candidate_limit = limit === null || limit === 0 || rerank_query.terms.length === 0
         ? limit : Math.max(limit, rerank_depth);
-    const ranked_entries: Array<{ item: AssociativeItem; order: number }> = [];
     const fusion_weight = weights.fusion ?? 0;
     const recency_weight = plan.intent.temporal ? weights.recency ?? 0 : 0;
     const session_weight = weights.session ?? 0;
@@ -166,67 +294,31 @@ export function associative_recall(
         status_penalty_weight: weights.status_penalty,
         min_confidence,
     };
-    for (let node_index = 0; node_index < admitted.length; node_index++) {
-        const node = admitted[node_index];
-        if (limit === 0) continue;
-        const scored = score_associative_item(node, node_index, channels, {
-            ...item_score_context,
-            calendar_adjustment: policy.evidence.calendar * calendar_relevance(calendar, node),
-        });
-        const score = scored.score;
-        const last = ranked_entries.at(-1);
-        if (candidate_limit !== null && ranked_entries.length >= candidate_limit && last && score <= last.item.score) continue;
-        const item: AssociativeItem = {
-            node,
-            score,
-            label: scored.label,
-            breakdown: { ...scored.breakdown, score },
-        };
-        if (candidate_limit === null) {
-            ranked_entries.push({ item, order: node_index });
-            continue;
-        }
-        let low = 0;
-        let high = ranked_entries.length;
-        while (low < high) {
-            const middle = (low + high) >>> 1;
-            const current = ranked_entries[middle];
-            if (score > current.item.score || (score === current.item.score && node_index < current.order)) high = middle;
-            else low = middle + 1;
-        }
-        ranked_entries.splice(low, 0, { item, order: node_index });
-        if (ranked_entries.length > candidate_limit) ranked_entries.pop();
-    }
+    const ranked = rank_associative_candidates({
+        admitted,
+        limit,
+        candidate_limit,
+        channels,
+        score_context: item_score_context,
+        calendar,
+        calendar_weight: policy.evidence.calendar,
+    });
 
-    if (limit === null) ranked_entries.sort((left, right) => right.item.score - left.item.score || left.order - right.order);
-    const ranked = ranked_entries.map((entry) => entry.item);
-    const rerank_weights: RerankWeights = { coverage: policy.evidence.coverage, phrase: policy.evidence.phrase };
-    const evidence_weights: EvidenceWeights = {
-        attribution: policy.evidence.attribution,
-        assertion: policy.evidence.assertion,
-        excluded_only: policy.evidence.excluded_only,
-        derivation: policy.evidence.derivation,
-    };
-    if (rerank_query.terms.length > 0 && ranked.length > 1) {
-        const head = ranked.slice(0, Math.min(rerank_depth, ranked.length));
-        let strongest: AssociativeItem | undefined;
-        let strongest_score = -Infinity;
-        for (const item of head) {
-            const features = rerank_features(rerank_query.terms, rerank_query.pairs, recall_document(item.node));
-            item.score = rerank_score(item.score, features, rerank_weights);
-            if (item.score > strongest_score) { strongest = item; strongest_score = item.score; }
-            if (evidence_query) {
-                const adjustment = evidence_adjustment(evidence_support(evidence_query, item.node, policy.flags.derivation_rerank), evidence_weights);
-                item.score += adjustment;
-                item.breakdown.evidence_adjustment = adjustment;
-            }
-            item.breakdown.score = item.score;
-        }
-        const counterevidence = evidence_query?.subject && evidence_query.subject !== 'user' && strongest
-            && evidence_support(evidence_query, strongest.node).attribution < 0 ? strongest : undefined;
-        const ordered = evidence_query ? order_evidence(head, evidence_query, counterevidence) : head.sort((left, right) => right.score - left.score);
-        for (let index = 0; index < ordered.length; index++) ranked[index] = ordered[index];
-    }
+    apply_associative_rerank({
+        ranked,
+        rerank_query,
+        rerank_depth,
+        evidence_query,
+        evidence_weights: {
+            attribution: policy.evidence.attribution,
+            assertion: policy.evidence.assertion,
+            excluded_only: policy.evidence.excluded_only,
+            derivation: policy.evidence.derivation,
+        },
+        rerank_weights: { coverage: policy.evidence.coverage, phrase: policy.evidence.phrase },
+        derivation_rerank: policy.flags.derivation_rerank,
+    });
+    const ranked_candidate_count = ranked.length;
     const current_query = /\b(?:now|currently|current|latest)\b/i.test(query.text)
         && !/\b(?:before|previously|formerly|historical|history|then|changed|evolved)\b/i.test(query.text)
         && (query.at === undefined || query.at >= query.now);
@@ -238,26 +330,18 @@ export function associative_recall(
     const aggregate_query = policy.flags.session_coverage && aggregate_query_re.test(query.text);
     if (limit !== null && !aggregate_query) ranked.splice(limit);
 
-    const diverse = policy.flags.matrix_retrieval && (exception_query || aggregate_query) ? (() => {
-        const depth = Math.min(policy.budgets.evidence_selection_depth, ranked.length);
-        const head = ranked.slice(0, depth);
-        const selected = select_evidence_set(head, {
-            limit: aggregate_query ? Math.min(limit ?? head.length, head.length) : head.length,
-            token_budget: query.token_budget ?? Number.POSITIVE_INFINITY,
-            query_terms: recall_tokens(query.text),
-            exception_query,
-            terms: (item) => new Set([...recall_document(item.node).frequencies.keys(), ...recall_document(item.node).speaker_terms]),
-            similarity: (left, right) => memory_similarity(left.node, right.node),
-            token_cost: (item) => count_tokens(memory_evidence_text(item.node, { query_terms: plan.intent.terms })),
-            polarity: (item) => item.breakdown.polarity,
-            relevance: (item) => item.score,
-            group: aggregate_query ? (item) => conversation_of(item.node) || null : undefined,
-        });
-        const selected_ids = new Set(selected.map((item) => item.node.id));
-        return [...selected, ...head.filter((item) => !selected_ids.has(item.node.id)), ...ranked.slice(depth)];
-    })() : evidence_query?.aggregate || calendar !== null ? ranked : select_diverse_head(ranked, rerank_depth, {
-        lambda: policy.diversity_lambda,
-        similarity: (left, right) => memory_similarity(left.node, right.node),
+    const diverse = select_associative_diverse({
+        ranked,
+        limit,
+        rerank_depth,
+        policy,
+        exception_query,
+        aggregate_query,
+        evidence_query,
+        calendar,
+        query_text: query.text,
+        token_budget: query.token_budget,
+        intent_terms: plan.intent.terms,
     });
     if (current_query) promote_current_items(diverse, predecessors, current_terms);
     if (limit !== null) diverse.splice(limit);
@@ -318,7 +402,7 @@ export function associative_recall(
         cold_scans: deps.index.cold_scans,
         evidence_rerank: {
             enabled: evidence_enabled,
-            candidates: rerank_query.terms.length > 0 && ranked_entries.length > 1 ? Math.min(rerank_depth, ranked_entries.length) : 0,
+            candidates: rerank_query.terms.length > 0 && ranked_candidate_count > 1 ? Math.min(rerank_depth, ranked_candidate_count) : 0,
             subject: evidence_query?.subject ?? null,
             aggregate: evidence_query?.aggregate ?? false,
         },
