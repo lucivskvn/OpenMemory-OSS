@@ -45,6 +45,7 @@ import {
     default_project_contract,
     project_contract_to_memory,
     project_hierarchy,
+    project_root_world,
     type ProjectMemoryContract,
     type ProjectWorld,
     type project_config,
@@ -145,7 +146,7 @@ export class project_memory {
             const at = config.created_at ?? Date.now();
             const contract = { ...default_project_contract(), ...(config.contract ?? {}) };
             let worlds = await this.memory.listWorlds();
-            const existing = worlds.some((world) => world.metadata.project_id === config.project_id && world.metadata.hierarchy === 'project');
+            const existing = project_root_world(worlds, config.project_id) !== undefined;
             if (!existing) {
                 if (this.readonly) throw new Error(`project hierarchy does not exist and the memory is read-only: ${config.project_id}`);
                 const plan: HydrographImportPlan = {
@@ -179,7 +180,7 @@ export class project_memory {
             const at = config.created_at ?? Date.now();
             const contract = { ...default_project_contract(), ...(config.contract ?? {}) };
             const worlds = await this.memory.listWorlds();
-            const existing = worlds.some((world) => world.metadata.project_id === config.project_id && world.metadata.hierarchy === 'project');
+            const existing = project_root_world(worlds, config.project_id) !== undefined;
             if (!existing) throw new Error(`project hierarchy does not exist: ${config.project_id}`);
             return this.build_state(config, contract, at, worlds, false);
         });
@@ -514,7 +515,7 @@ export class project_memory {
     }
 
     private async build_state(config: project_config, contract: ProjectMemoryContract, at: number, worlds: World[], upgrade: boolean): Promise<ProjectWorld> {
-        const root = worlds.find((world) => world.metadata.project_id === config.project_id && world.metadata.hierarchy === 'project');
+        const root = project_root_world(worlds, config.project_id);
         if (!root) throw new Error(`project hierarchy was not created: ${config.project_id}`);
         let current = worlds;
         const missing_kinds = project_world_kinds.filter((kind) => !current.some((world) => world.metadata.project_id === config.project_id && world.metadata.hierarchy === kind));

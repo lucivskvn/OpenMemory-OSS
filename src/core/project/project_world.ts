@@ -16,6 +16,7 @@
 import type { connector_permission } from '../connectors/permission.js';
 import type { planned_world } from '../connectors/source_event.js';
 import type { Contract } from '../types/contract.js';
+import type { World } from '../types/world.js';
 
 export type ProjectMemoryContract = {
     visible_to_project_agents: boolean;
@@ -115,6 +116,10 @@ export const project_permission = (project_id: string): connector_permission => 
     scope: 'project', user_ids: [], team_ids: [], project_ids: [project_id], source_id: null, inherited: true,
     raw: { project_id },
 });
+
+export function project_root_world(worlds: readonly World[], project_id: string): World | undefined {
+    return worlds.find((world) => world.metadata.hierarchy === 'project' && world.metadata.project_id === project_id);
+}
 
 export function project_contract_to_memory(contract: ProjectMemoryContract, project_id: string): Partial<Contract> {
     return {

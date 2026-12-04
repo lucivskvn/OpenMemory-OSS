@@ -17,6 +17,7 @@ import { basename, resolve } from 'node:path';
 import { create_memory, type long_memory } from '../core/create_memory.js';
 import type { ConnectorRegistry } from '../core/connectors/connector_registry.js';
 import { project_memory } from '../core/project/project_memory.js';
+import { project_root_world } from '../core/project/project_world.js';
 import type { World } from '../core/types/world.js';
 import type { catalog_identity, space_catalog, space_descriptor } from '../control/space_catalog.js';
 import { control_error } from '../control/errors.js';
@@ -359,7 +360,7 @@ export class mcp_runtime {
     }
 
     private project_root(worlds: World[], project_id: string): World | undefined {
-        return worlds.find((world) => world.metadata.hierarchy === 'project' && world.metadata.project_id === project_id);
+        return project_root_world(worlds, project_id);
     }
 
     private project_key(project_id: string): string {
