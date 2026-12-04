@@ -12,6 +12,7 @@
 
 ## Scanners
 - Semgrep: `pnpm scan:semgrep` (offline project baseline); `pnpm scan:semgrep:registry` (network-backed TypeScript/JavaScript/security rulesets). SARIF output is in ignored `reports/security/`.
+- Secrets: `pnpm scan:secrets` (repo-wide, via SonarQube CLI; all trees clean as of 2026-12-05)
 - Ruff: `pnpm lint:python` checks the zero-dependency Python SDK; `PYI034` is locally ignored because Python 3.9 is supported.
 - Desloppify: `pnpm scan:desloppify` (state in `.desloppify/`, config `config.json`); `desloppify next` work queue; `desloppify show --chronic`; subjective review needs an authenticated runner (`codex`/`opencode`/external).
 - SonarQube: bound to SonarCloud project `lucivskvn_OpenMemory-OSS` (org `esbpcs`, `.sonar-config.json`). Automatic Analysis covers `main` on push; manual scanner runs (`pnpm scan:sonar`) are refused while autoscan is on — toggling analysis mode is a UI-only project setting. Read cloud issues with `sonar list issues` / `sonar quality-gate status` or the sonarqube MCP. `sonar analyze secrets` is a local-only secrets scan. SCA/dependency-risks needs a paid plan — use `pnpm audit` instead. Optional local server: `pnpm sonar:start` / `SONAR_LOCAL=1 pnpm scan:sonar` / `pnpm sonar:stop` (see `docs/quality-scanners.md`).

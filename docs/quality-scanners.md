@@ -101,7 +101,7 @@ sonar quality-gate status    # quality gate for the linked project
 Local-only checks that never upload anything:
 
 ```sh
-sonar analyze secrets src    # hardcoded-secret scan (whole repo verified clean)
+pnpm scan:secrets    # repo-wide hardcoded-secret scan (all trees verified clean)
 ```
 
 `sonar analyze dependency-risks` requires a SonarQube plan with Software
