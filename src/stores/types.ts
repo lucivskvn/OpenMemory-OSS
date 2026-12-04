@@ -16,9 +16,12 @@
 import type { EdgeExecutionResult } from '../core/edges/edge_context.js';
 import type { EdgeRegistry } from '../core/edges/edge_registry.js';
 import type { IngestResult } from '../core/engine/ingest_engine.js';
+import type { GroundedFact } from '../core/grounding/exocortex.js';
 import type { MemorySketches, MemorySketchOperation } from '../core/math/sketches.js';
+import type { Entity } from '../core/types/entity.js';
 import type { HydroEdge } from '../core/types/hydro_edge.js';
 import type { HydroNode } from '../core/types/hydro_node.js';
+import type { World } from '../core/types/world.js';
 import type { IntegrityReport } from './sqlite/integrity.js';
 import type { NodeQueryOptions, StrictQueryOptions } from './sqlite/queries.js';
 
@@ -54,6 +57,17 @@ export interface MemoryStore {
     save_sketch_state(key: string, sketches: MemorySketches, at?: number): void;
     save_sketch_operations(key: string, operations: readonly MemorySketchOperation[], at: number): void;
     load_sketch_state(key: string): MemorySketches | null;
+    load_nodes(): HydroNode[];
+    load_edges(): HydroEdge[];
+    load_worlds(): World[];
+    load_entities(): Entity[];
+    load_grounded_facts(): GroundedFact[];
+    save_world(world: World, sync_references?: boolean): void;
+    add_world_node_ref(world_id: string, node_id: string): void;
+    add_world_edge_ref(world_id: string, edge_id: string): void;
+    save_entity(entity: Entity): void;
+    save_grounded_fact(fact: GroundedFact): void;
+    append_cold_log(payload: unknown, event_id?: string, recorded_at?: number): number;
     check_integrity(): IntegrityReport;
     close(): void;
 }

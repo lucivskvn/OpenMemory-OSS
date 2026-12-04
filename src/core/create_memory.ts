@@ -40,6 +40,7 @@ import { WorldGraph } from './worlds/recursive_world.js';
 import { InMemoryWorldDB } from './grounding/worlddb_adapter.js';
 import { SqliteStore } from '../stores/sqlite/sqlite_store.js';
 import { as_store_error_boundary } from '../stores/errors.js';
+import type { MemoryStore } from '../stores/types.js';
 import { resolve_multilingual_entity } from './i18n/multilingual_entity_resolver.js';
 import { format_crosslingual_recall, type crosslingual_recall_query, type crosslingual_recall_result, type translation_provider } from './i18n/crosslingual_recall.js';
 import { detect_language, type language_code } from './i18n/language_detection.js';
@@ -256,7 +257,7 @@ export function create_memory(config: memory_config = {}): long_memory {
     const recall_policy = associative_policy_from_env(process.env, config.associative_policy);
     const multilingual_embeddings = config.multilingual_embedding_provider ?? new deterministic_multilingual_embeddings(cfg.embedding_dimension);
     const embedding_cache = new bounded_embedding_cache(cfg.embedding_cache_size);
-    let store: SqliteStore | null = null;
+    let store: MemoryStore | null = null;
     if (cfg.store === 'sqlite') {
         store = as_store_error_boundary(new SqliteStore(cfg.db_path, {
             tenant_id: cfg.tenant_id,
