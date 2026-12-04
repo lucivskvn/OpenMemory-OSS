@@ -56,7 +56,7 @@ function status_label(node: HydroNode): RecallLabel {
     return 'active';
 }
 
-export function can_access_node(node: HydroNode, ctx: GateContext): { allowed: boolean; reason: string | null } {
+export function gate_node_access(node: HydroNode, ctx: GateContext): { allowed: boolean; reason: string | null } {
     const permission = node.contract.source_permission;
     if (!permission || permission.scope === 'public') return { allowed: true, reason: null };
     const access = ctx.permission_context;
@@ -83,7 +83,7 @@ export function can_access_node(node: HydroNode, ctx: GateContext): { allowed: b
 }
 
 
-export function can_use_in_strict_recall(node: HydroNode, ctx: GateContext): GateResult {
+export function gate_strict_recall(node: HydroNode, ctx: GateContext): GateResult {
     const t = thresholds(ctx);
     const reasons: string[] = [];
 
@@ -106,14 +106,14 @@ export function can_use_in_strict_recall(node: HydroNode, ctx: GateContext): Gat
     }
 
     if (node.contract.source_required && !has_source(node)) reasons.push('source required but missing');
-    const access = can_access_node(node, ctx);
+    const access = gate_node_access(node, ctx);
     if (!access.allowed) reasons.push(access.reason as string);
 
     return { allowed: reasons.length === 0, mode: 'strict', label: status_label(node), reasons };
 }
 
 /** Historical recall: superseded/old memories that were valid at a past time. */
-export function can_use_in_historical_recall(node: HydroNode, ctx: GateContext): GateResult {
+export function gate_historical_recall(node: HydroNode, ctx: GateContext): GateResult {
     const reasons: string[] = [];
     let allowed = false;
 
@@ -126,7 +126,7 @@ export function can_use_in_historical_recall(node: HydroNode, ctx: GateContext):
     } else {
         reasons.push('historical recall requires `at` or `asOf`');
     }
-    const access = can_access_node(node, ctx);
+    const access = gate_node_access(node, ctx);
     if (!access.allowed) {
         allowed = false;
         reasons.push(access.reason as string);
@@ -137,13 +137,13 @@ export function can_use_in_historical_recall(node: HydroNode, ctx: GateContext):
 }
 
 /** Associative recall: permissive, but always labels what it admits. */
-export function can_use_in_associative_recall(node: HydroNode, ctx: GateContext): GateResult {
+export function gate_associative_recall(node: HydroNode, ctx: GateContext): GateResult {
     const t = thresholds(ctx);
     const reasons: string[] = [];
 
     if (!node.contract.use_for_associative_recall) reasons.push('contract forbids associative recall');
     if (node.contract.privacy_level === 'secret') reasons.push('secret privacy level');
-    const access = can_access_node(node, ctx);
+    const access = gate_node_access(node, ctx);
     if (!access.allowed) reasons.push(access.reason as string);
 
     let label: RecallLabel = 'active';
@@ -159,7 +159,7 @@ export function can_use_in_associative_recall(node: HydroNode, ctx: GateContext)
 }
 
 /** World-grounded recall: requires grounding, freshness, provenance, reliability. */
-export function can_use_in_world_grounded_recall(node: HydroNode, ctx: GateContext): GateResult {
+export function gate_world_grounded_recall(node: HydroNode, ctx: GateContext): GateResult {
     const t = thresholds(ctx);
     const reasons: string[] = [];
 
@@ -170,7 +170,7 @@ export function can_use_in_world_grounded_recall(node: HydroNode, ctx: GateConte
     if ((ctx.freshness ?? 0) < t.min_freshness) reasons.push('grounding not fresh enough');
     if (!has_source(node)) reasons.push('provenance/source missing');
     if ((ctx.source_reliability ?? 0) < t.min_source_reliability) reasons.push('source reliability too low');
-    const access = can_access_node(node, ctx);
+    const access = gate_node_access(node, ctx);
     if (!access.allowed) reasons.push(access.reason as string);
 
     return { allowed: reasons.length === 0, mode: 'world_grounded', label: 'grounded', reasons };

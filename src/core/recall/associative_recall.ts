@@ -29,7 +29,7 @@ import { build_context_packet, count_tokens, type ContextPacket } from './contex
 import { memory_evidence_text } from './evidence.js';
 import { select_evidence_set } from './evidence_selection.js';
 import { hopfield_recall, type HopfieldMemory, type HopfieldResult } from './hopfield_recall.js';
-import { can_use_in_associative_recall } from './mode_gates.js';
+import { gate_associative_recall } from './mode_gates.js';
 import { plan_strict_recall, type RecallDeps, type RecallQuery } from './recall_planner.js';
 import { normalize_recall_token, recall_document, recall_tokens, recall_vector, type RecallDocument, type RecallVector } from './recall_text.js';
 import { rank_indices, reciprocal_rank_fusion, select_diverse_head } from './fusion.js';
@@ -591,7 +591,7 @@ export function associative_recall(
     const candidates: AssociativeCandidateTrace[] = [];
     for (const node of retrieved) {
         const gate_ctx: GateContext = { now: at, thresholds: { min_confidence: min_confidence }, permission_context: query.permission_context };
-        const gate = can_use_in_associative_recall(node, gate_ctx);
+        const gate = gate_associative_recall(node, gate_ctx);
         if (gate.allowed) {
             admitted.push(node);
         } else {

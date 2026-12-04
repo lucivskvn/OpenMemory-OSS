@@ -16,22 +16,22 @@
 import type { HydroNode } from '../types/hydro_node.js';
 import type { GateContext, GateResult, RecallMode } from '../types/recall_mode.js';
 import {
-    can_use_in_associative_recall,
-    can_use_in_historical_recall,
-    can_use_in_strict_recall,
-    can_use_in_world_grounded_recall,
+    gate_associative_recall,
+    gate_historical_recall,
+    gate_strict_recall,
+    gate_world_grounded_recall,
 } from './mode_gates.js';
 
 export function apply_contract_gate(node: HydroNode, mode: RecallMode, ctx: GateContext): GateResult {
     switch (mode) {
         case 'strict':
-            return can_use_in_strict_recall(node, ctx);
+            return gate_strict_recall(node, ctx);
         case 'historical':
-            return can_use_in_historical_recall(node, ctx);
+            return gate_historical_recall(node, ctx);
         case 'associative':
-            return can_use_in_associative_recall(node, ctx);
+            return gate_associative_recall(node, ctx);
         case 'world_grounded':
-            return can_use_in_world_grounded_recall(node, ctx);
+            return gate_world_grounded_recall(node, ctx);
         default:
             return { allowed: false, mode, label: 'active', reasons: [`unknown recall mode: ${mode}`] };
     }

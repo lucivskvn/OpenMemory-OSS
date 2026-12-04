@@ -16,7 +16,7 @@
 import type { HydroNode } from '../types/hydro_node.js';
 import type { GateContext } from '../types/recall_mode.js';
 import { build_context_packet, type ContextPacket } from './context_builder.js';
-import { can_use_in_strict_recall } from './mode_gates.js';
+import { gate_strict_recall } from './mode_gates.js';
 import { plan_strict_recall, type RecallDeps, type RecallQuery } from './recall_planner.js';
 import {
     default_strict_scoring_weights,
@@ -67,7 +67,7 @@ export function strict_recall(
             thresholds: query.min_confidence != null ? { min_confidence: query.min_confidence } : undefined,
             permission_context: query.permission_context,
         };
-        const gate = can_use_in_strict_recall(node, gate_ctx);
+        const gate = gate_strict_recall(node, gate_ctx);
         if (gate.allowed) {
             accepted.push(node);
         } else {

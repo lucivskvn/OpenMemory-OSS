@@ -24,7 +24,7 @@ import type { HydroEdge } from '../types/hydro_edge.js';
 import type { HydroNode } from '../types/hydro_node.js';
 import type { GateContext } from '../types/recall_mode.js';
 import { build_context_packet, type ContextPacket } from './context_builder.js';
-import { can_use_in_world_grounded_recall } from './mode_gates.js';
+import { gate_world_grounded_recall } from './mode_gates.js';
 import { plan_strict_recall, type RecallDeps } from './recall_planner.js';
 import type {
     GroundedCandidateTrace,
@@ -175,7 +175,7 @@ export function grounded_recall(query: GroundedQuery, deps: GroundedDeps): Groun
             },
             permission_context: query.permission_context,
         };
-        const gate = can_use_in_world_grounded_recall(node, gate_ctx);
+        const gate = gate_world_grounded_recall(node, gate_ctx);
 
         candidates.push({
             memory_id: node.id,

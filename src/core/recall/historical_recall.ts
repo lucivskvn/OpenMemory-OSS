@@ -15,7 +15,7 @@
 
 import type { HydroEdge } from '../types/hydro_edge.js';
 import type { GateContext } from '../types/recall_mode.js';
-import { can_access_node } from './mode_gates.js';
+import { gate_node_access } from './mode_gates.js';
 import { plan_strict_recall, type RecallDeps } from './recall_planner.js';
 import {
     build_timeline,
@@ -79,7 +79,7 @@ export function historical_recall(query: HistoricalQuery, deps: HistoricalDeps):
 
     // Keep only candidates relevant to the query subject.
     const relevant = retrieved.filter((node) =>
-        can_access_node(node, { now: query.now, permission_context: query.permission_context }).allowed &&
+        gate_node_access(node, { now: query.now, permission_context: query.permission_context }).allowed &&
         is_subject_relevant(node, relevance));
 
     // Steps 5-7: build the timeline and the three temporal views.
