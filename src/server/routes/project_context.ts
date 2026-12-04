@@ -14,7 +14,7 @@
 
 import { empty_project_context, project_context_view } from '../../core/project/project_context_result.js';
 import type { space_descriptor } from '../../control/space_catalog.js';
-import type { route_handler } from '../app.js';
+import type { route_handler } from '../types.js';
 import { api_error, expect_record, optional_number, optional_string, required_string } from '../middleware/errors.js';
 
 export const project_context_route: route_handler = async ({ body, config, runtime, identity, header_space }) => {

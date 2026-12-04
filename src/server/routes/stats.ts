@@ -14,7 +14,7 @@
 
 
 import type { memory_stats } from '../../core/create_memory.js';
-import type { route_handler } from '../app.js';
+import type { route_handler } from '../types.js';
 
 const counted = ['nodes', 'edges', 'worlds', 'entities', 'grounded_facts', 'working_memory'] as const;
 

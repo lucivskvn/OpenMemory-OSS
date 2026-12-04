@@ -38,6 +38,8 @@ Node.js 20 or newer and pnpm 11.5.2 are supported. Docker is optional.
 
 Use existing TypeScript conventions, explicit types at public boundaries, structured parsers for structured data, and small comments only where behavior is not self-evident. Every comment-capable active file must carry the rendered `header.txt` header. Run `pnpm branding:apply` after adding files.
 
+Naming: functions, variables, files, and most exported types use `snake_case`; domain-facing types in `src/core/recall`, `src/core/math`, `src/core/worlds`, and `src/stores` use `PascalCase`. Match the casing of the module you are editing rather than converting across the boundary.
+
 ## Security
 
 Do not open public issues for vulnerabilities. Follow [`SECURITY.md`](SECURITY.md).

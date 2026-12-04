@@ -13,7 +13,7 @@
  */
 
 
-import type { route_handler } from '../app.js';
+import type { route_handler } from '../types.js';
 
 // Unauthenticated liveness probe: no counts or flags, those live behind /v1/stats.
 export const health_route: route_handler = async ({ memory }) => {

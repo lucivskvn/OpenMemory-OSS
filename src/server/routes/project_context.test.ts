@@ -20,7 +20,7 @@ import test from 'node:test';
 import { createMemory } from '../../core/create_memory.js';
 import { project_memory } from '../../core/project/project_memory.js';
 import { mcp_runtime } from '../../mcp/runtime.js';
-import type { route_context } from '../app.js';
+import type { route_context } from '../types.js';
 import { api_error } from '../middleware/errors.js';
 import { project_context_route } from './project_context.js';
 

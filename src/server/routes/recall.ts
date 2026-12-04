@@ -18,7 +18,7 @@ import type { catalog_identity, space_descriptor } from '../../control/space_cat
 import { control_error } from '../../control/errors.js';
 import { merge_scoped_recall, per_space_budget } from '../../mcp/tools/read_scope.js';
 import type { permission_context_input } from '../middleware/errors.js';
-import type { route_handler } from '../app.js';
+import type { route_handler } from '../types.js';
 import { default_permission } from './default_permission.js';
 import { api_error, expect_record, optional_array, optional_number, optional_permission_context, optional_string, required_string } from '../middleware/errors.js';
 

@@ -13,7 +13,7 @@
  */
 
 
-import type { route_handler } from '../app.js';
+import type { route_handler } from '../types.js';
 import { assert_world_readable } from '../../mcp/security/permissions.js';
 import { api_error } from '../middleware/errors.js';
 

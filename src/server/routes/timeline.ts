@@ -17,7 +17,7 @@ import type { timeline_params } from '../../core/create_memory.js';
 import type { Timeline, TimelineEntry } from '../../core/recall/timeline_builder.js';
 import type { permission_context_input } from '../middleware/errors.js';
 import { default_permission } from './default_permission.js';
-import type { route_handler } from '../app.js';
+import type { route_handler } from '../types.js';
 import { api_error } from '../middleware/errors.js';
 
 const time = (query: URLSearchParams, key: string) => {

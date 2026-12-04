@@ -14,6 +14,6 @@
 
 
 import { who_am_i_view } from '../../mcp/tools/identity.js';
-import type { route_handler } from '../app.js';
+import type { route_handler } from '../types.js';
 
 export const whoami_route: route_handler = async ({ runtime }) => ({ data: who_am_i_view(runtime) });

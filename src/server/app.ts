@@ -39,23 +39,8 @@ import { local_runtime_metrics } from './middleware/telemetry.js';
 import { concurrency_limiter } from './middleware/concurrency.js';
 import { project_context_route } from './routes/project_context.js';
 
-export type route_context = {
-    memory: long_memory;
-    config: server_config;
-    request: IncomingMessage;
-    params: Record<string, string>;
-    query: URLSearchParams;
-    body: unknown;
-    metrics: local_runtime_metrics;
-    identity: catalog_identity;
-    catalog: space_catalog;
-    runtime: mcp_runtime;
-    space_explicit: boolean;
-    header_space: string | null;
-};
-
-export type route_result = { status?: number; data: unknown };
-export type route_handler = (context: route_context) => Promise<route_result>;
+export type { route_context, route_result, route_handler } from './types.js';
+import type { route_handler } from './types.js';
 type route = { method: string; key: string; match(path: string): Record<string, string> | null; handler: route_handler };
 export type server_options = { config?: server_config; memory?: long_memory };
 export type long_memory_app = {
