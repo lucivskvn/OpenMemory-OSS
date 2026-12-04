@@ -14,7 +14,7 @@
 
 
 import type { connector_map_context, ConnectorSyncItem, HydrographImportPlan } from '../../core/connector_contracts/source_event.js';
-import { add_update_actions, deletion_plan, edge, empty_plan, finalize_plan_refs, node, world } from '../plan_helpers.js';
+import { add_update_actions, deletion_plan, edge, empty_plan, finalize_plan, node, world } from '../plan_helpers.js';
 import { parse_markdown_sections } from '../local/markdown_parser.js';
 
 export async function map_docs_to_hydrograph(connector_id: string, item: ConnectorSyncItem, context: connector_map_context): Promise<HydrographImportPlan> {
@@ -50,8 +50,7 @@ export async function map_docs_to_hydrograph(connector_id: string, item: Connect
         }));
         plan.edges_to_create.push(edge(`contains:${key}`, 'document', key, 'contains', item.recorded_at, { heading: section.heading }));
     }
-    plan.entities_to_resolve.push(...root.entities);
-    finalize_plan_refs(plan, (planned) => planned.provenance.url ?? planned.external_id);
+    finalize_plan(plan, { ref: (planned) => planned.provenance.url ?? planned.external_id });
     if (item.event === 'updated' || item.event === 'permission_changed' || item.event === 'moved' || item.event === 'renamed') {
         add_update_actions(plan, context, 'document', document.external_id, item.recorded_at);
     }

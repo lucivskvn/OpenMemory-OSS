@@ -15,7 +15,7 @@
 
 import type { SourceDocument } from '../../core/connector_contracts/source_document.js';
 import type { connector_map_context, ConnectorSyncItem, HydrographImportPlan } from '../../core/connector_contracts/source_event.js';
-import { add_update_actions, deletion_plan, edge, empty_plan, finalize_plan_refs, hash, node, world } from '../plan_helpers.js';
+import { add_update_actions, deletion_plan, edge, empty_plan, finalize_plan, hash, node, world } from '../plan_helpers.js';
 
 type json_record = Record<string, unknown>;
 
@@ -118,8 +118,7 @@ export async function map_github_to_hydrograph(connector_id: string, item: Conne
         plan.nodes_to_create.push(auxiliary(document, connector_id, repo_key, `Project description for ${repository_name}`, repo_world, { repository: repository_name, project_description: true }));
         plan.edges_to_create.push(edge('readme-grounds-project', repo_key, key, 'grounds', item.recorded_at, { path }));
     }
-    plan.entities_to_resolve.push(...plan.nodes_to_create.flatMap((planned) => planned.entities));
-    finalize_plan_refs(plan);
+    finalize_plan(plan);
     if (item.event === 'updated' || item.event === 'permission_changed' || item.event === 'renamed' || item.event === 'moved') add_update_actions(plan, context, key, document.external_id, item.recorded_at);
     return plan;
 }

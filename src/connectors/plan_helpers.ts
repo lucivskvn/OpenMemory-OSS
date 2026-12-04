@@ -121,3 +121,13 @@ export function finalize_plan_refs(plan: HydrographImportPlan, ref: (planned: pl
     plan.provenance.push(...plan.nodes_to_create.map((planned) => planned.provenance));
     plan.grounding_refs.push(...plan.nodes_to_create.map((planned) => ({ node_key: planned.key, source: planned.grounding_source, ref: ref(planned) })));
 }
+
+// Shared plan-finalization tail for every mapper: collect entity mentions (document-level
+// extras first, then per-node) and emit contracts/provenance/grounding refs in one place.
+export function finalize_plan(
+    plan: HydrographImportPlan,
+    options: { entities?: readonly EntityMention[]; ref?: (planned: planned_node) => string } = {},
+): void {
+    plan.entities_to_resolve.push(...(options.entities ?? []), ...plan.nodes_to_create.flatMap((planned) => planned.entities));
+    finalize_plan_refs(plan, options.ref);
+}

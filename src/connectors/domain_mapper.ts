@@ -15,7 +15,7 @@
 
 import type { SourceDocument } from '../core/connector_contracts/source_document.js';
 import type { connector_map_context, ConnectorSyncItem, HydrographImportPlan } from '../core/connector_contracts/source_event.js';
-import { add_update_actions, deletion_plan, edge, empty_plan, finalize_plan_refs, hash, node, world } from './plan_helpers.js';
+import { add_update_actions, deletion_plan, edge, empty_plan, finalize_plan, hash, node, world } from './plan_helpers.js';
 
 type json_record = Record<string, unknown>;
 
@@ -34,8 +34,7 @@ const at = (value: unknown, ...path: (string | number)[]): unknown => {
 const string = (value: unknown, fallback = '') => value === null || value === undefined ? fallback : String(value);
 
 function finish(plan: HydrographImportPlan, item: ConnectorSyncItem, context: connector_map_context, root_key: string, document: SourceDocument): HydrographImportPlan {
-    plan.entities_to_resolve.push(...plan.nodes_to_create.flatMap((planned) => planned.entities));
-    finalize_plan_refs(plan);
+    finalize_plan(plan);
     if (item.event === 'updated' || item.event === 'permission_changed' || item.event === 'moved' || item.event === 'renamed') {
         add_update_actions(plan, context, root_key, document.external_id, item.recorded_at);
     }
