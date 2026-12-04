@@ -16,7 +16,7 @@
 import { hash_canonical } from '../hash/content_hash.js';
 import type { HydroNode } from '../types/hydro_node.js';
 import { skill_event_text } from './project_event_text.js';
-import type { project_memory } from './project_memory.js';
+import type { project_memory_api } from './project_assets.js';
 
 export type project_skill_visibility = 'private' | 'project' | 'team' | 'restricted';
 
@@ -91,7 +91,7 @@ const from_node = (node: HydroNode): project_skill => ({
     updated_at: node.temporal.recorded_at,
 });
 
-const skill_nodes = async (manager: project_memory, project_id: string): Promise<HydroNode[]> => {
+const skill_nodes = async (manager: project_memory_api, project_id: string): Promise<HydroNode[]> => {
     const project = manager.getProject(project_id);
     const result = await manager.memory.recall({
         text: '', mode: 'historical', now: Date.now(), valid_time: Date.now(), world_id: project.world_ids.skills,
@@ -102,7 +102,7 @@ const skill_nodes = async (manager: project_memory, project_id: string): Promise
         .filter((node) => node.metadata.project_id === project_id && node.metadata.project_event_kind === 'skill');
 };
 
-export const list_project_skills = async (manager: project_memory, project_id: string, include_archived = false): Promise<project_skill[]> => {
+export const list_project_skills = async (manager: project_memory_api, project_id: string, include_archived = false): Promise<project_skill[]> => {
     const latest = new Map<string, project_skill>();
     for (const node of await skill_nodes(manager, project_id)) {
         const skill = from_node(node);
@@ -114,10 +114,10 @@ export const list_project_skills = async (manager: project_memory, project_id: s
         .sort((left, right) => left.name.localeCompare(right.name));
 };
 
-export const get_project_skill = async (manager: project_memory, project_id: string, skill_id: string): Promise<project_skill | null> =>
+export const get_project_skill = async (manager: project_memory_api, project_id: string, skill_id: string): Promise<project_skill | null> =>
     (await list_project_skills(manager, project_id, true)).find((skill) => skill.skill_id === skill_id) ?? null;
 
-export const create_project_skill = async (manager: project_memory, project_id: string, input: project_skill_input): Promise<project_skill> => {
+export const create_project_skill = async (manager: project_memory_api, project_id: string, input: project_skill_input): Promise<project_skill> => {
     const name = input.name.trim();
     const description = input.description.trim();
     if (!name) throw new Error('skill name is required');
@@ -159,13 +159,13 @@ export const create_project_skill = async (manager: project_memory, project_id: 
     return created;
 };
 
-export const bind_project_skill = async (manager: project_memory, project_id: string, skill_id: string, agent_ids: string[], at = Date.now()): Promise<project_skill> => {
+export const bind_project_skill = async (manager: project_memory_api, project_id: string, skill_id: string, agent_ids: string[], at = Date.now()): Promise<project_skill> => {
     const skill = await get_project_skill(manager, project_id, skill_id);
     if (!skill || skill.status !== 'active') throw new Error(`active skill ${skill_id} was not found in project ${project_id}`);
     return create_project_skill(manager, project_id, { ...skill, owner: skill.owner ?? undefined, agent_ids, at });
 };
 
-export const archive_project_skill = async (manager: project_memory, project_id: string, skill_id: string, at = Date.now()): Promise<project_skill> => {
+export const archive_project_skill = async (manager: project_memory_api, project_id: string, skill_id: string, at = Date.now()): Promise<project_skill> => {
     const skill = await get_project_skill(manager, project_id, skill_id);
     if (!skill) throw new Error(`skill ${skill_id} was not found in project ${project_id}`);
     await manager.ingestProjectEvent(project_id, {
@@ -191,7 +191,7 @@ export const archive_project_skill = async (manager: project_memory, project_id:
     return archived;
 };
 
-export const match_project_skills = async (manager: project_memory, project_id: string, query: string, agent_id?: string, limit = 5): Promise<project_skill_match[]> => {
+export const match_project_skills = async (manager: project_memory_api, project_id: string, query: string, agent_id?: string, limit = 5): Promise<project_skill_match[]> => {
     if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new Error('skill match limit must be an integer between 1 and 100');
     const query_tokens = tokens(query);
     return (await list_project_skills(manager, project_id))

@@ -14,8 +14,7 @@
 
 
 import { hash_canonical } from '../hash/content_hash.js';
-import type { project_memory } from './project_memory.js';
-import type { memory_asset_loadout, memory_asset_loadout_input, memory_asset_type } from './project_assets.js';
+import type { project_memory_api, memory_asset_loadout, memory_asset_loadout_input, memory_asset_type } from './project_assets.js';
 
 export type agent_memory_manifest_input = Omit<memory_asset_loadout_input, 'agent_id'> & {
     agent_id: string;
@@ -69,7 +68,7 @@ export type agent_memory_manifest = {
     } | null;
 };
 
-export async function build_agent_memory_manifest(manager: project_memory, project_id: string, input: agent_memory_manifest_input): Promise<agent_memory_manifest> {
+export async function build_agent_memory_manifest(manager: project_memory_api, project_id: string, input: agent_memory_manifest_input): Promise<agent_memory_manifest> {
     const agent_id = input.agent_id.trim();
     if (!agent_id) throw new Error('agent manifest agent_id is required');
     if (input.interface_url) {

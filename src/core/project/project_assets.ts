@@ -15,9 +15,11 @@
 
 import { hash_canonical } from '../hash/content_hash.js';
 import { count_tokens } from '../recall/context_builder.js';
+import type { long_memory } from '../create_memory.js';
 import type { HydroNode } from '../types/hydro_node.js';
+import type { ProjectWorld } from './project_world.js';
+import type { project_event } from './project_state.js';
 import { asset_event_text } from './project_event_text.js';
-import type { project_memory } from './project_memory.js';
 
 export type memory_asset_type = 'chat_memory' | 'skill' | 'llm_wiki' | 'code_graph';
 export type memory_asset_status = 'draft' | 'candidate' | 'approved' | 'deprecated' | 'archived' | 'failed';
@@ -209,7 +211,19 @@ const from_node = (node: HydroNode): memory_asset => ({
     created_at: Number(node.metadata.asset_created_at ?? node.temporal.recorded_at), updated_at: node.temporal.recorded_at,
 });
 
-const asset_nodes = async (manager: project_memory, project_id: string): Promise<HydroNode[]> => {
+export type memory_asset_patch = Partial<Pick<memory_asset_input, 'status' | 'visibility' | 'team_ids' | 'acl' | 'bindings' | 'confidence' | 'expires_at' | 'labels' | 'metadata' | 'description'>> & { at?: number };
+
+export interface project_memory_api {
+    readonly memory: long_memory;
+    getProject(project_id: string): ProjectWorld;
+    ingestProjectEvent(project_id: string, event: project_event): Promise<string>;
+    registerAsset(project_id: string, input: memory_asset_input): Promise<memory_asset>;
+    getAsset(project_id: string, asset_id: string): Promise<memory_asset | null>;
+    governAsset(project_id: string, asset_id: string, patch: memory_asset_patch): Promise<memory_asset>;
+    resolveAssetLoadout(project_id: string, input: memory_asset_loadout_input): Promise<memory_asset_loadout>;
+}
+
+const asset_nodes = async (manager: project_memory_api, project_id: string): Promise<HydroNode[]> => {
     const project = manager.getProject(project_id);
     const result = await manager.memory.recall({
         text: '', mode: 'historical', now: Date.now(), valid_time: Date.now(), world_id: project.world_ids.assets,
@@ -220,7 +234,7 @@ const asset_nodes = async (manager: project_memory, project_id: string): Promise
         .filter((node) => node.metadata.project_id === project_id && node.metadata.project_event_kind === 'asset');
 };
 
-export async function list_memory_assets(manager: project_memory, project_id: string, include_terminal = false): Promise<memory_asset[]> {
+export async function list_memory_assets(manager: project_memory_api, project_id: string, include_terminal = false): Promise<memory_asset[]> {
     const latest = new Map<string, memory_asset>();
     for (const node of await asset_nodes(manager, project_id)) {
         const asset = from_node(node);
@@ -232,10 +246,10 @@ export async function list_memory_assets(manager: project_memory, project_id: st
         .sort((left, right) => left.type.localeCompare(right.type) || left.name.localeCompare(right.name));
 }
 
-export const get_memory_asset = async (manager: project_memory, project_id: string, asset_id: string): Promise<memory_asset | null> =>
+export const get_memory_asset = async (manager: project_memory_api, project_id: string, asset_id: string): Promise<memory_asset | null> =>
     (await list_memory_assets(manager, project_id, true)).find((asset) => asset.asset_id === asset_id) ?? null;
 
-export async function register_memory_asset(manager: project_memory, project_id: string, input: memory_asset_input): Promise<memory_asset> {
+export async function register_memory_asset(manager: project_memory_api, project_id: string, input: memory_asset_input): Promise<memory_asset> {
     const type = required_enum(input.type, asset_types, 'asset type');
     const name = input.name.trim();
     const description = input.description.trim();
@@ -277,10 +291,10 @@ export async function register_memory_asset(manager: project_memory, project_id:
 }
 
 export const govern_memory_asset = async (
-    manager: project_memory,
+    manager: project_memory_api,
     project_id: string,
     asset_id: string,
-    patch: Partial<Pick<memory_asset_input, 'status' | 'visibility' | 'team_ids' | 'acl' | 'bindings' | 'confidence' | 'expires_at' | 'labels' | 'metadata' | 'description'>> & { at?: number },
+    patch: memory_asset_patch,
 ): Promise<memory_asset> => {
     const asset = await get_memory_asset(manager, project_id, asset_id);
     if (!asset) throw new Error(`asset ${asset_id} was not found in project ${project_id}`);
@@ -329,7 +343,7 @@ const context_for = (asset: memory_asset, binding: memory_asset_binding | null):
     return { ...base, mode };
 };
 
-export async function resolve_memory_asset_loadout(manager: project_memory, project_id: string, input: memory_asset_loadout_input): Promise<memory_asset_loadout> {
+export async function resolve_memory_asset_loadout(manager: project_memory_api, project_id: string, input: memory_asset_loadout_input): Promise<memory_asset_loadout> {
     const token_budget = input.token_budget ?? 2_048;
     if (!Number.isInteger(token_budget) || token_budget < 64 || token_budget > 32_768) throw new Error('asset loadout token_budget must be an integer between 64 and 32768');
     const now = input.now ?? Date.now();
