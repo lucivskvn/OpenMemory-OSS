@@ -49,7 +49,6 @@ export const ingest_route: route_handler = async ({ body, config, runtime, heade
     const requested_user = typeof input.user_id === 'string' ? input.user_id : undefined;
     const user_id = config.control_db_path ? resolve_user(child.access, requested_user) : requested_user ?? child.access.user_id;
     const { space: _space, ...event } = input;
-    void _space;
     const result = await child.memory.ingest({ ...event, user_id } as unknown as memory_event);
     return { status: 201, data: { ...result, space: space.id, space_label: space.label } };
 };

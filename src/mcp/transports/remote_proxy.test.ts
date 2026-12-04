@@ -184,14 +184,15 @@ test('forwards tool list changed notifications', async () => {
             });
             // The remote transport opens its standalone SSE stream after initialize;
             // notifications sent before that are dropped, so keep notifying until one lands.
-            for (let attempt = 0; attempt < 100; attempt++) {
+            let landed = false;
+            for (let attempt = 0; attempt < 100 && !landed; attempt++) {
                 await fake.server.sendToolListChanged();
-                const landed = await Promise.race([
+                landed = await Promise.race([
                     changed.then(() => true),
                     new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 25)),
                 ]);
-                if (landed) break;
             }
+            assert.ok(landed, 'tool list changed notification should be forwarded');
             await changed;
             await client.close();
         } finally {

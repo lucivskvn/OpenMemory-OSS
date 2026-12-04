@@ -389,7 +389,7 @@ export function install_kilo_host({ root, config_home, apply, log, dry_run }) {
     const config_dir = join(config_home, 'kilo');
     const jsonc_path = join(config_dir, 'kilo.jsonc');
     const json_path = join(config_dir, 'kilo.json');
-    const path = existsSync(jsonc_path) ? jsonc_path : existsSync(json_path) ? json_path : json_path;
+    const path = existsSync(jsonc_path) ? jsonc_path : json_path;
     const text = existsSync(path) ? readFileSync(path, 'utf8') : '';
     const plugin_entry = pathToFileURL(plugin_source).href;
     const merged = merge_kilo_jsonc(text, plugin_entry);

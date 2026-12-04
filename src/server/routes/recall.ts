@@ -63,8 +63,6 @@ export const recall_route: route_handler = async ({ body, config, runtime, ident
     const requested = (typeof input.space === 'string' ? input.space : header_space) ?? undefined;
     const budget = typeof input.token_budget === 'number' ? input.token_budget : 256;
     const { space: _space, permission_context: _permission, ...query } = input;
-    void _space;
-    void _permission;
     const scopes = runtime.read_scopes(requested);
     const permission_for = (space: space_descriptor): permission_context_input | undefined => {
         if (!permission_context) return default_permission(runtime);
