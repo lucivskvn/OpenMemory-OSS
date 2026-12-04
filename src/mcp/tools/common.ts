@@ -15,7 +15,7 @@
 
 import type { CallToolResult as call_tool_result } from '@modelcontextprotocol/sdk/types.js';
 import type { mcp_runtime } from '../runtime.js';
-import { assert_tool_allowed } from '../security/permissions.js';
+import { assert_tool_allowed, mcp_permission_error } from '../security/permissions.js';
 import type { mcp_tool_name } from '../security/tool_allowlist.js';
 import { strip_vectors_replacer } from '../../core/recall/response.js';
 
@@ -62,7 +62,7 @@ export async function run_audited_tool(
         return json_tool_result(value, includes_vectors(input));
     } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        record(/not allowed|read-only|permission denied/i.test(message) ? 'denied' : 'error', message);
+        record(error instanceof mcp_permission_error || /not allowed|read-only|permission denied|forbidden/i.test(message) ? 'denied' : 'error', message);
         throw error;
     }
 }

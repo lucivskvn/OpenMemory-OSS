@@ -19,6 +19,13 @@ import type { World } from '../../core/types/world.js';
 import { control_error } from '../../control/errors.js';
 import type { mcp_tool_name } from './tool_allowlist.js';
 
+export class mcp_permission_error extends Error {
+    constructor(message: string) {
+        super(message);
+        this.name = 'mcp_permission_error';
+    }
+}
+
 export type mcp_access = {
     user_id: string;
     project_id: string | null;
@@ -31,22 +38,22 @@ export type mcp_access = {
 };
 
 export function resolve_agent(access: mcp_access, requested?: string): string | undefined {
-    if (access.agent_id && requested && requested !== access.agent_id) throw new Error(`permission denied for agent: ${requested}`);
+    if (access.agent_id && requested && requested !== access.agent_id) throw new mcp_permission_error(`permission denied for agent: ${requested}`);
     return requested ?? access.agent_id ?? undefined;
 }
 
 export function resolve_framework(access: mcp_access, requested?: string): string | undefined {
-    if (access.framework && requested && requested.toLocaleLowerCase() !== access.framework.toLocaleLowerCase()) throw new Error(`permission denied for framework: ${requested}`);
+    if (access.framework && requested && requested.toLocaleLowerCase() !== access.framework.toLocaleLowerCase()) throw new mcp_permission_error(`permission denied for framework: ${requested}`);
     return requested ?? access.framework ?? undefined;
 }
 
 export function assert_tool_allowed(access: mcp_access, tool: mcp_tool_name): void {
-    if (!access.allowed_tools.has(tool)) throw new Error(`MCP tool is not allowed: ${tool}`);
+    if (!access.allowed_tools.has(tool)) throw new mcp_permission_error(`MCP tool is not allowed: ${tool}`);
 }
 
 export function assert_write_allowed(access: mcp_access, tool: mcp_tool_name): void {
     assert_tool_allowed(access, tool);
-    if (access.read_only) throw new Error(`MCP server is read-only; ${tool} is blocked`);
+    if (access.read_only) throw new mcp_permission_error(`MCP server is read-only; ${tool} is blocked`);
 }
 
 export function resolve_user(access: mcp_access, requested?: string): string {
@@ -58,7 +65,7 @@ export function resolve_user(access: mcp_access, requested?: string): string {
 
 export function resolve_project(access: mcp_access, requested?: string): string | null {
     const project_id = requested ?? access.project_id;
-    if (access.project_id && project_id !== access.project_id) throw new Error(`permission denied for project: ${project_id ?? 'none'}`);
+    if (access.project_id && project_id !== access.project_id) throw new mcp_permission_error(`permission denied for project: ${project_id ?? 'none'}`);
     return project_id;
 }
 
@@ -73,15 +80,15 @@ export function recall_permission(access: mcp_access, user_id?: string, project_
 
 export function assert_node_readable(access: mcp_access, node: HydroNode): void {
     const project_id = typeof node.metadata.project_id === 'string' ? node.metadata.project_id : null;
-    if (access.project_id && project_id !== access.project_id) throw new Error(`permission denied for memory: ${node.id}`);
+    if (access.project_id && project_id !== access.project_id) throw new mcp_permission_error(`permission denied for memory: ${node.id}`);
     const permission = node.contract.source_permission;
     if (!permission || permission.scope === 'public') return;
     if (permission.user_ids.includes(access.user_id)) return;
     if (project_id && permission.project_ids.includes(project_id) && (!access.project_id || access.project_id === project_id)) return;
-    throw new Error(`permission denied for memory: ${node.id}`);
+    throw new mcp_permission_error(`permission denied for memory: ${node.id}`);
 }
 
 export function assert_world_readable(access: mcp_access, world: World): void {
     const project_id = typeof world.metadata.project_id === 'string' ? world.metadata.project_id : null;
-    if (access.project_id && project_id !== access.project_id) throw new Error(`permission denied for world: ${world.id}`);
+    if (access.project_id && project_id !== access.project_id) throw new mcp_permission_error(`permission denied for world: ${world.id}`);
 }

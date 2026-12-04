@@ -342,12 +342,13 @@ function is_emotional(node: HydroNode): boolean {
 
 const exception_query_re = /\b(?:all|always|any|ever|every|never|none|only|smoothly|without (?:a )?(?:problem|issue))\b/i;
 const exception_evidence_terms = ['except', 'fail', 'failed', 'failure', 'problem', 'issue', 'tough', 'challenge', 'difficult', 'disappointed', 'disappointing', 'wrong', 'weird', 'broke', 'broken', 'unable'] as const;
-const exception_evidence_tokens = new Set(exception_evidence_terms.flatMap(recall_tokens));
+let exception_evidence_tokens: Set<string> | null = null;
+const exception_tokens = (): Set<string> => (exception_evidence_tokens ??= new Set(exception_evidence_terms.flatMap(recall_tokens)));
 
 function polarity_relevance(node: HydroNode, enabled: boolean, query_terms: readonly string[]): number {
     if (!enabled) return 0;
     const evidence_terms = new Set(recall_tokens(`${node.content.raw} ${node.content.summary}`));
-    const failure_strength = [...exception_evidence_tokens].reduce((sum, term) => sum + Number(evidence_terms.has(term)), 0);
+    const failure_strength = [...exception_tokens()].reduce((sum, term) => sum + Number(evidence_terms.has(term)), 0);
     if (failure_strength === 0) return 0;
     const ignored = new Set(['all', 'always', 'any', 'ever', 'every', 'never', 'none', 'only', 'smooth', 'without']);
     const document = recall_document(node);
