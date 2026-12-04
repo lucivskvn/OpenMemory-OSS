@@ -19,7 +19,6 @@ import type { benchmark_case, benchmark_event, dataset_load } from "../types";
 
 export type beam_bucket = "1M" | "10M";
 
-const day_ms = 86_400_000;
 const base_time = Date.UTC(2024, 0, 1);
 
 const categories: Record<string, string> = {

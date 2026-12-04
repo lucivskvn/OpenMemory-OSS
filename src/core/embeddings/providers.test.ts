@@ -71,7 +71,7 @@ test('normalize_embedding_vector validates, resizes, and normalizes', () => {
 });
 
 test('request_json returns parsed json and retries retryable statuses', async () => {
-    const { fetcher, calls } = fetch_stub((call) => {
+    const { fetcher, calls } = fetch_stub(() => {
         if (calls.length === 1) return json_response({ error: 'boom' }, 500);
         return json_response({ ok: true });
     });

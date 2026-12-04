@@ -35,7 +35,6 @@ export function build_report(run_id: string, manifest: run_manifest, checkpoint:
         const cases = Object.values(checkpoint.providers[outcome.name] ?? {});
         const terminal_phase = manifest.ai.enabled ? "judge" : "evaluate";
         const completed = cases.filter((item) => item.phases[terminal_phase].status === "completed" && item.metrics);
-        const failed = cases.filter((item) => item.phases[terminal_phase].status !== "completed");
         const failed_questions = manifest.case_ids.length - completed.length;
         const metrics = aggregate_metrics(completed, manifest.cutoffs);
         const answer_accuracy_for = (values: typeof completed): Record<string, number> => Object.fromEntries(manifest.cutoffs.flatMap((cutoff) => {

@@ -514,7 +514,6 @@ class QueryAnalyzer {
      * Analyze query and extract comprehensive context
      */
     static analyze(query: string): QueryContext {
-        const tokens = TextProcessor.tokenize(query)
         const keywords = TextProcessor.extractKeywords(query, 8)
         const entities = TextProcessor.extractEntities(query)
 
@@ -1133,7 +1132,6 @@ class AnswerSynthesizer {
             .sort((a, b) => b.relevance - a.relevance)
 
         const contextWindow = ContextWindowManager.buildContextWindow(rankedMemories, context)
-        const attentionScores = ContextWindowManager.applyAttentionMechanism(contextWindow, query)
 
         const clusters = MemoryClusterer.cluster(contextWindow.memories, 4)
         const mergedClusters = MemoryClusterer.mergeSimilarClusters(clusters, 0.5)
@@ -1152,17 +1150,13 @@ class AnswerSynthesizer {
                 mergedClusters,
                 rankedMemories,
                 relevanceMap,
-                attentionScores,
                 segments,
                 citations,
                 usedMemories
             )
         } else {
             this.synthesizeDeclarativeAnswer(
-                mergedClusters,
                 rankedMemories,
-                relevanceMap,
-                attentionScores,
                 segments,
                 citations,
                 usedMemories
@@ -1170,7 +1164,7 @@ class AnswerSynthesizer {
         }
 
         if (context.complexity === 'complex') {
-            this.addSynthesisSegment(mergedClusters, segments, citations, usedMemories)
+            this.addSynthesisSegment(mergedClusters, segments)
         }
 
         const sectorBreakdown: Record<string, number> = {}
@@ -1238,7 +1232,6 @@ class AnswerSynthesizer {
         clusters: MemoryCluster[],
         rankedMemories: any[],
         relevanceMap: Map<string, number>,
-        attentionScores: Map<string, number>,
         segments: AnswerSegment[],
         citations: Array<{ id: string; snippet: string; sector: string }>,
         usedMemories: Set<string>
@@ -1321,10 +1314,7 @@ class AnswerSynthesizer {
      * Synthesize answer for declarative queries
      */
     private static synthesizeDeclarativeAnswer(
-        clusters: MemoryCluster[],
         rankedMemories: any[],
-        relevanceMap: Map<string, number>,
-        attentionScores: Map<string, number>,
         segments: AnswerSegment[],
         citations: Array<{ id: string; snippet: string; sector: string }>,
         usedMemories: Set<string>
@@ -1358,9 +1348,7 @@ class AnswerSynthesizer {
      */
     private static addSynthesisSegment(
         clusters: MemoryCluster[],
-        segments: AnswerSegment[],
-        citations: Array<{ id: string; snippet: string; sector: string }>,
-        usedMemories: Set<string>
+        segments: AnswerSegment[]
     ): void {
         if (clusters.length < 2) return
 
@@ -1445,7 +1433,6 @@ class AnswerSynthesizer {
 
         if (contextSegments.length > 0) {
             for (const seg of contextSegments) {
-                const sources = seg.sources.map(id => `[${id.slice(0, 8)}]`).join(' ')
                 parts.push(`\n**Additional Context:** ${seg.content}`)
             }
         }
@@ -1901,7 +1888,7 @@ export class MemoryAIEngine {
         const idealPercentage = 1 / sectors.length
 
         let balance = 0
-        for (const [sector, count] of sectors) {
+        for (const [, count] of sectors) {
             const percentage = count / total
             const deviation = Math.abs(percentage - idealPercentage)
             balance += (1 - deviation)
@@ -1934,8 +1921,7 @@ export class MemoryAIEngine {
      * Generate confidence explanation for an answer
      */
     static explainConfidence(
-        answer: GeneratedAnswer,
-        query: string
+        answer: GeneratedAnswer
     ): string {
         const explanations: string[] = []
 
@@ -2339,7 +2325,6 @@ export class MemoryUtils {
         const connectivity = node ? node.linkedMemories.length / Math.max(1, allMemories.length) : 0
 
         const tokens = TextProcessor.tokenize(memory.content)
-        const allTokens = new Set(allMemories.flatMap(m => TextProcessor.tokenize(m.content)))
         const uniqueTokens = tokens.filter(t => {
             const count = allMemories.filter(m =>
                 TextProcessor.tokenize(m.content).includes(t)
