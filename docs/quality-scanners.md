@@ -75,17 +75,21 @@ generated code plus benchmark data/runs.
 
 Cloud analysis flows two ways:
 
-- **Automatic Analysis** — the project currently uses SonarCloud Automatic
-  Analysis, which scans `main` on every push to GitHub. Manual scanner runs
-  are refused while it is enabled (`EXECUTION FAILURE` exit 3 with
-  "running manual analysis while Automatic Analysis is enabled").
+- **Automatic Analysis** — the project uses SonarCloud Automatic Analysis,
+  which scans `main` on every push to GitHub. Manual scanner runs are refused
+  while it is enabled (`EXECUTION FAILURE` exit 3 with "running manual
+  analysis while Automatic Analysis is enabled"). **Decision (2026-12-05):
+  Automatic Analysis is kept** — cloud coverage comes from pushes to `main`,
+  and local Semgrep/Desloppify/Ruff are the pre-push gates. Cloud issues are
+  reconciled from the existing analysis data (991 open issues as of
+  2026-12-02) via `sonar list issues` or the sonarqube MCP.
 - **Scanner-based analysis** — `pnpm scan:sonar` uploads a full scan of the
   current branch (`sonar.branch.name` is set automatically for non-`main`
   branches) using the official scanner image and the keychain token. This
   requires disabling Automatic Analysis first in the SonarCloud UI:
   project → Administration → Analysis Method. The switch is reversible there;
-  scanner-based analysis is the recommended end state because it covers
-  long-lived branches such as `next` and supports CI quality gates.
+  it becomes relevant if branch-level cloud analysis or CI quality gates are
+  wanted later.
 
 Useful read-only cloud commands that work regardless of analysis mode:
 
