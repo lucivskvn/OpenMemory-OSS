@@ -15,7 +15,7 @@
 import type { mcp_runtime } from '../runtime.js';
 import type { project_memory } from '../../core/project/project_memory.js';
 import type { space_descriptor } from '../../control/space_catalog.js';
-import type { Reconciliation } from '../../core/recall/grounding_trace.js';
+import type { Reconciliation } from '../../core/recall/output/grounding_trace.js';
 
 export function read_scopes(runtime: mcp_runtime, requested?: string): space_descriptor[] | 'all' {
     return runtime.read_scopes(requested);

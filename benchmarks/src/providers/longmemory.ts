@@ -14,8 +14,8 @@
 
 
 import { createMemory, type long_memory } from "../../../src/core/create_memory.js";
-import { memory_evidence_text } from "../../../src/core/recall/evidence.js";
-import { strict_recall_tokens } from "../../../src/core/recall/recall_text.js";
+import { memory_evidence_text } from "../../../src/core/recall/scoring/evidence.js";
+import { strict_recall_tokens } from "../../../src/core/recall/output/recall_text.js";
 import { load_embedding_environment } from "../../../src/core/embeddings/environment.js";
 import { create_named_embedding_provider } from "../../../src/core/embeddings/providers.js";
 import type { configured_embedding_provider, embedding_provider_config } from "../../../src/core/embeddings/types.js";

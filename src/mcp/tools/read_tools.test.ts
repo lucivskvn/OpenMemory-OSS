@@ -20,7 +20,7 @@ import test from 'node:test';
 import { create_space_catalog, type catalog_identity } from '../../control/space_catalog.js';
 import { control_db } from '../../control/control_db.js';
 import { createMemory } from '../../core/create_memory.js';
-import { default_associative_policy } from '../../core/recall/associative_recall.js';
+import { default_associative_policy } from '../../core/recall/modes/associative_recall.js';
 import { project_permission } from '../../core/project/project_world.js';
 import { mcp_runtime } from '../runtime.js';
 import { register_ingest_tool } from './ingest.js';

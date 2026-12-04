@@ -21,7 +21,7 @@ import { emit, section } from '../../output/pretty.js';
 import { panel } from '../../output/panel.js';
 import { table } from '../../output/table.js';
 import { resolve_project_scope } from '../../context/project_scope.js';
-import { compact_recall, recall_hits, strip_vectors_replacer } from '../../../core/recall/response.js';
+import { compact_recall, recall_hits, strip_vectors_replacer } from '../../../core/recall/output/response.js';
 import { cli_error, exit_codes } from '../../output/errors.js';
 
 const mode_badges: Record<Exclude<recall_mode, 'world_grounded'>, badge_name> = { strict: 'STRICT', historical: 'HISTORICAL', associative: 'ASSOCIATIVE' };

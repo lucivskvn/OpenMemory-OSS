@@ -23,7 +23,7 @@ import { MemorySketches, type MemorySketchOperation } from '../math/sketches.js'
 import { consolidate_memories } from '../memory/consolidation.js';
 import { create_hydro_edge, create_hydro_node, DurableGraph } from '../memory/durable_graph.js';
 import { WorkingMemory } from '../memory/working_memory.js';
-import { InMemoryRecallIndex } from '../recall/candidate_selection.js';
+import { InMemoryRecallIndex } from '../recall/scoring/candidate_selection.js';
 import { EntityResolver, type ResolveResult } from '../resolver/entity_resolver.js';
 import { default_contract, type Contract } from '../types/contract.js';
 import type { HydroEdge } from '../types/hydro_edge.js';

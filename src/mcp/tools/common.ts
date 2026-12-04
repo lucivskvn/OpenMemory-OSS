@@ -17,7 +17,7 @@ import type { CallToolResult as call_tool_result } from '@modelcontextprotocol/s
 import type { mcp_runtime } from '../runtime.js';
 import { assert_tool_allowed, mcp_permission_error } from '../security/permissions.js';
 import type { mcp_tool_name } from '../security/tool_allowlist.js';
-import { strip_vectors_replacer } from '../../core/recall/response.js';
+import { strip_vectors_replacer } from '../../core/recall/output/response.js';
 import { store_error } from '../../stores/errors.js';
 
 const include_vectors_by_default = (env: NodeJS.ProcessEnv = process.env) => {

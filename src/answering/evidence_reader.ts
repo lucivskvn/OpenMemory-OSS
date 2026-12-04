@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { count_tokens } from '../core/recall/context_builder.js';
+import { count_tokens } from '../core/recall/output/context_builder.js';
 
 const nonempty = z.string().trim().min(1);
 const citation_schema = z.object({

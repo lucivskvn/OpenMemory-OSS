@@ -13,7 +13,7 @@
  */
 
 
-import { count_tokens } from '../recall/context_builder.js';
+import { count_tokens } from '../recall/output/context_builder.js';
 import type { long_memory } from '../create_memory.js';
 import { get_project_decisions, type project_decision } from './project_decisions.js';
 import { get_project_tasks, type project_task } from './project_tasks.js';

@@ -17,7 +17,7 @@ import { InMemoryWorldDB } from '../grounding/worlddb_adapter.js';
 import { MemorySketches } from '../math/sketches.js';
 import { DurableGraph } from '../memory/durable_graph.js';
 import { WorkingMemory } from '../memory/working_memory.js';
-import { InMemoryRecallIndex } from '../recall/candidate_selection.js';
+import { InMemoryRecallIndex } from '../recall/scoring/candidate_selection.js';
 import { EntityResolver } from '../resolver/entity_resolver.js';
 import { WorldGraph } from '../worlds/recursive_world.js';
 

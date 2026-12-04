@@ -20,7 +20,7 @@ import {
     type GroundingTrace,
 } from '../grounding/grounding_score.js';
 import type { WorldDBAdapter } from '../grounding/worlddb_adapter.js';
-import type { Reconciliation } from '../recall/grounding_trace.js';
+import type { Reconciliation } from '../recall/output/grounding_trace.js';
 import type { Contradiction } from '../types/contradiction.js';
 import type { Facet } from '../types/facets.js';
 import type { HydroEdge } from '../types/hydro_edge.js';

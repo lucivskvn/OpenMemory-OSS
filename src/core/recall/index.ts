@@ -13,25 +13,25 @@
  */
 
 
-export * from './mode_gates.js';
-export * from './contract_gate.js';
-export * from './candidate_selection.js';
-export * from './scoring.js';
-export * from './evidence.js';
-export * from './context_builder.js';
-export * from './recall_planner.js';
-export * from './explain_trace.js';
-export * from './strict_recall.js';
-export * from './timeline_builder.js';
-export * from './historical_recall.js';
-export * from './grounding_trace.js';
-export * from './grounded_recall.js';
-export * from './associative_recall.js';
+export * from './modes/mode_gates.js';
+export * from './modes/contract_gate.js';
+export * from './scoring/candidate_selection.js';
+export * from './scoring/scoring.js';
+export * from './scoring/evidence.js';
+export * from './output/context_builder.js';
+export * from './modes/recall_planner.js';
+export * from './output/explain_trace.js';
+export * from './modes/strict_recall.js';
+export * from './output/timeline_builder.js';
+export * from './modes/historical_recall.js';
+export * from './output/grounding_trace.js';
+export * from './modes/grounded_recall.js';
+export * from './modes/associative_recall.js';
 
-import type { StrictRecallResult } from './strict_recall.js';
-import type { HistoricalRecallResult } from './historical_recall.js';
-import type { AssociativeRecallResult } from './associative_recall.js';
-import type { GroundedRecallResult } from './grounded_recall.js';
+import type { StrictRecallResult } from './modes/strict_recall.js';
+import type { HistoricalRecallResult } from './modes/historical_recall.js';
+import type { AssociativeRecallResult } from './modes/associative_recall.js';
+import type { GroundedRecallResult } from './modes/grounded_recall.js';
 
 export type recall_union = StrictRecallResult | HistoricalRecallResult | AssociativeRecallResult | GroundedRecallResult;
 

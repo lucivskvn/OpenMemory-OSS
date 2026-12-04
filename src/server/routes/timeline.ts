@@ -14,7 +14,7 @@
 
 
 import type { timeline_params } from '../../core/create_memory.js';
-import type { Timeline, TimelineEntry } from '../../core/recall/timeline_builder.js';
+import type { Timeline, TimelineEntry } from '../../core/recall/output/timeline_builder.js';
 import type { permission_context_input } from '../middleware/errors.js';
 import { default_permission } from './default_permission.js';
 import type { route_handler } from '../types.js';

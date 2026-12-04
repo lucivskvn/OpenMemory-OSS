@@ -14,7 +14,7 @@
 
 
 import { hash_canonical } from '../hash/content_hash.js';
-import { count_tokens } from '../recall/context_builder.js';
+import { count_tokens } from '../recall/output/context_builder.js';
 import type { long_memory } from '../create_memory.js';
 import type { HydroNode } from '../types/hydro_node.js';
 import type { ProjectWorld } from './project_world.js';
