@@ -32,6 +32,7 @@ import { default_node_state } from '../types/node_state.js';
 import { manual_provenance } from '../types/provenance.js';
 import type { World } from '../types/world.js';
 import { WorldGraph } from '../worlds/recursive_world.js';
+import { sha256_hex } from '../hash/content_hash.js';
 import { claims_conflict, extract_claims, summarize_claims, type ExtractedClaim } from './claim_extractor.js';
 import { extract_facets } from './facet_extractor.js';
 import { IngestTransaction } from './ingest_transaction.js';
@@ -182,11 +183,20 @@ export class IngestEngine {
         const fact = parsed.zone === 'exocortex' ? this.create_fact(parsed) : null;
         const grounding = this.find_grounding(parsed, fact);
         const contract = this.contract_for(parsed, world, grounding !== null);
-        const draft = this.create_node(parsed, facets, world, contract, fact, grounding,
+        let draft = this.create_node(parsed, facets, world, contract, fact, grounding,
             resolved.map(({ mention, result }) => ({ id: result.entity.id, name: result.entity.canonical_name, mention: mention.name })));
         trace.push({ step: 7, name: 'node_staged', detail: `${draft.id} created after entity resolution` });
 
-        const existing = this.graph.get_node(draft.id);
+        let existing = this.graph.get_node(draft.id);
+        if (existing) {
+            const owner = existing.metadata.user_id ?? existing.provenance.created_by;
+            if (owner !== parsed.event.user_id) {
+                // A caller-chosen id must not squat another scope's node: namespace
+                // this ingest deterministically per user so both can coexist.
+                draft = { ...draft, id: `${draft.id}~${sha256_hex(`${parsed.event.user_id ?? ''}:${draft.id}`).slice(0, 12)}` };
+                existing = this.graph.get_node(draft.id);
+            }
+        }
         if (existing) {
             if (existing.content_hash !== draft.content_hash || existing.world.world_id !== draft.world.world_id
                 || (existing.metadata.user_id ?? existing.provenance.created_by) !== parsed.event.user_id) {

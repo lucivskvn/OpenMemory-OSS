@@ -1,0 +1,207 @@
+{
+  "batch": "naming_quality",
+  "batch_index": 5,
+  "assessments": {
+    "naming_quality": 80.0
+  },
+  "dimension_notes": {
+    "naming_quality": {
+      "evidence": [
+        "snake_case is the near-universal convention for functions and variables: ~487 snake_case function declarations vs only test-fixture camelCase (alphaRelease/betaRelease in *.test.ts string fixtures); exported types follow the same pattern in cli/mcp/control/connectors (cli_context, mcp_runtime, long_memory, memory_config)",
+        "File names map cleanly to their contents: src/mcp/tools/recall.ts registers 'longmemory_recall', ingest.ts -> 'longmemory_ingest', explain.ts -> 'longmemory_explain'; test files are colocated as *.test.ts",
+        "Domain vocabulary is descriptive and consistent: hydro_node, bitemporal, associative_recall, mode_gates, contract_gate — a new reader can infer subsystem purpose from names",
+        "Abbreviations are conventional and uniform: ctx (167 uses), env (361), db (274), params (148), cfg (66) — no divergent shorthand",
+        "Two type-casing conventions coexist: ~262 snake_case type declarations (cli/mcp/control/connectors) vs ~196 PascalCase type declarations concentrated in src/core/recall (49), src/core/math (18), src/stores (8), src/core/worlds, src/core/temporal — e.g. GateResult/StrictRecallResult next to memory_config/long_memory",
+        "src/core/types.ts exports 4 PascalCase legacy types (MemoryMode, MemoryStatus, MemoryEngine, CreateMemoryOptions) and sits beside the src/core/types/ directory of snake_case domain types — two parallel 'types' surfaces a newcomer must disambiguate",
+        "can_use_in_strict_recall/can_use_in_historical_recall/can_use_in_associative_recall/can_use_in_world_grounded_recall and can_access_node in src/core/recall/mode_gates.ts return GateResult/{allowed, reason} objects, not booleans, despite the can_* prefix implying a boolean predicate",
+        "src/mcp/tools/identity.ts is documented as 'pure view functions for identity and space discovery' and exports both who_am_i_view and list_spaces_view — the file name covers only half its contents",
+        "Deliberate dual export: create_memory is re-exported as createMemory (src/core/create_memory.ts:880) giving a camelCase public API alias over the snake_case internal name"
+      ],
+      "impact_scope": "subsystem",
+      "fix_scope": "multi_file_refactor",
+      "confidence": "high",
+      "issues_preventing_higher_score": "The split type-casing convention (~half of exported types PascalCase in core/* vs snake_case everywhere else) and the ambiguous src/core/types.ts vs src/core/types/ pair force a newcomer to learn two vocabularies; can_* predicates returning result objects mildly violate name/behavior honesty."
+    }
+  },
+  "dimension_judgment": {
+    "naming_quality": {
+      "dimension_character": "Function, variable, and file naming is disciplined and highly consistent: snake_case throughout the infrastructure layers, descriptive domain vocabulary, 1:1 mapping between MCP tool files and their longmemory_* tool names, and uniform abbreviation conventions. The main friction is a genuine dual type-naming convention — PascalCase types dominate the newer core recall/math/worlds subsystems while snake_case types dominate cli/mcp/control/connectors — compounded by a legacy src/core/types.ts sitting next to the src/core/types/ directory.",
+      "score_rationale": "This is well above average: names communicate intent, there are no generic process/handle/do verbs, and abbreviations match codebase norms. It falls short of exemplary because the type-level vocabulary is split roughly evenly between two casing conventions across module boundaries, and a few names (can_* returning GateResult, identity.ts hosting list_spaces_view) mildly mislead. Compared to anchors, this is a 'good with a known seam' codebase rather than a uniformly named one."
+    }
+  },
+  "issues": [
+    {
+      "dimension": "naming_quality",
+      "identifier": "dual_type_casing_convention",
+      "summary": "Exported type names split between PascalCase (core/recall, core/math, core/worlds, stores) and snake_case (cli, mcp, control, connectors, most of core)",
+      "related_files": [
+        "src/core/types/recall_mode.ts",
+        "src/core/create_memory.ts",
+        "src/core/math/utility.ts",
+        "src/mcp/runtime.ts",
+        "src/cli/context/cli_context.ts"
+      ],
+      "evidence": [
+        "~196 PascalCase exported types (GateResult, StrictRecallResult, WorldGraphSnapshot, MemoryStore) vs ~262 snake_case exported types (memory_config, cli_context, mcp_runtime, long_memory)",
+        "PascalCase concentrated in src/core/recall (49), src/core/math (18), src/stores (8), src/core/worlds, src/core/temporal; snake_case dominates src/mcp (17/0), src/cli (35/0), src/control (18/0), src/connectors (33/0)",
+        "A developer crossing from cli_context/memory_config into GateContext/GateResult/StrictRecallOptions must switch casing mental models mid-import"
+      ],
+      "suggestion": "Pick one convention for exported types (snake_case matches the dominant function/variable/file convention) and migrate the PascalCase core types, or document the split as an intentional domain-vs-infrastructure layering rule in a contributing note.",
+      "confidence": "medium",
+      "impact_scope": "codebase",
+      "fix_scope": "multi_file_refactor"
+    },
+    {
+      "dimension": "naming_quality",
+      "identifier": "types_ts_vs_types_dir",
+      "summary": "src/core/types.ts (4 PascalCase legacy types) coexists with src/core/types/ directory of snake_case domain types, creating two ambiguous 'types' surfaces",
+      "related_files": [
+        "src/core/types.ts",
+        "src/core/types/hydro_node.ts",
+        "src/core/types/recall_mode.ts",
+        "src/core/index.ts"
+      ],
+      "evidence": [
+        "src/core/types.ts exports only MemoryMode, MemoryStatus, MemoryEngine, CreateMemoryOptions — PascalCase names unused anywhere outside the file itself (grep finds no importers of those symbols)",
+        "src/core/types/ holds the real domain type system (hydro_node, world, recall_mode, facets, provenance) imported via 'types/hydro_node.js' style paths",
+        "src/core/index.ts re-exports './types.js', so the barrel exposes the legacy surface alongside the directory types"
+      ],
+      "suggestion": "Fold the four legacy types into src/core/types/ (or delete if truly unused) and remove or rename src/core/types.ts so there is a single 'types' location.",
+      "confidence": "medium",
+      "impact_scope": "module",
+      "fix_scope": "single_edit"
+    },
+    {
+      "dimension": "naming_quality",
+      "identifier": "can_prefix_returns_object",
+      "summary": "can_use_in_*_recall and can_access_node use boolean-implying can_* names but return GateResult/{allowed, reason} objects",
+      "related_files": [
+        "src/core/recall/mode_gates.ts",
+        "src/core/types/recall_mode.ts"
+      ],
+      "evidence": [
+        "can_use_in_strict_recall, can_use_in_historical_recall, can_use_in_associative_recall, can_use_in_world_grounded_recall all return GateResult (not boolean)",
+        "can_access_node returns { allowed: boolean; reason: string | null } — callers must check .allowed, so the name reads as a predicate but behaves as an evaluation",
+        "Contrast with genuine boolean predicates in the same file: is_superseded, is_contradicted, is_expired, has_source"
+      ],
+      "suggestion": "Rename to evaluate_*_recall / check_node_access (or gate_*_recall) so the return-shape contract is honest; alternatively return boolean and expose reasons via a sibling function.",
+      "confidence": "medium",
+      "impact_scope": "local",
+      "fix_scope": "single_edit"
+    },
+    {
+      "dimension": "naming_quality",
+      "identifier": "identity_ts_scope_creep",
+      "summary": "src/mcp/tools/identity.ts hosts list_spaces_view, so the file named 'identity' also implements space discovery",
+      "related_files": [
+        "src/mcp/tools/identity.ts",
+        "src/mcp/tools/list_spaces.ts",
+        "src/mcp/tools/who_am_i.ts"
+      ],
+      "evidence": [
+        "identity.ts exports who_am_i_view AND list_spaces_view; its header comment had to be broadened to 'pure view functions for identity and space discovery'",
+        "list_spaces.ts imports list_spaces_view from './identity.js' — a reader looking for list_spaces logic must discover the view lives in a differently-named file"
+      ],
+      "suggestion": "Either rename the file to views.ts (matching its actual role as the shared pure-view module) or move list_spaces_view into list_spaces.ts / a spaces view file.",
+      "confidence": "low",
+      "impact_scope": "local",
+      "fix_scope": "single_edit"
+    },
+    {
+      "dimension": "naming_quality",
+      "identifier": "naming_flat_lower_mcp_tools",
+      "summary": "Mechanical finding: 7 flat_lower files in src/mcp/tools flagged as snake_case outliers",
+      "related_files": [
+        "src/mcp/tools/common.ts",
+        "src/mcp/tools/explain.ts",
+        "src/mcp/tools/identity.ts",
+        "src/mcp/tools/ingest.ts",
+        "src/mcp/tools/recall.ts",
+        "src/mcp/tools/timeline.ts"
+      ],
+      "evidence": [
+        "All flagged 'outliers' are single-word filenames (common, explain, identity, ingest, recall, timeline) — a single word has no underscore to be snake_case with, so flat_lower and snake_case are identical for them",
+        "The detector cannot distinguish single-word names from genuine flat_lower multiword names; every file in the directory that is a domain noun (scoring.ts, fusion.ts in recall) is equally 'flat_lower'"
+      ],
+      "suggestion": "No code change; the detector's flat_lower category should exclude single-token filenames or require a multiword name to trigger.",
+      "confidence": "high",
+      "impact_scope": "local",
+      "fix_scope": "single_edit",
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "naming::src/mcp/tools::flat_lower",
+      "reasoning": "Single-word filenames cannot violate snake_case; the flagged files are consistent with the directory's naming convention."
+    },
+    {
+      "dimension": "naming_quality",
+      "identifier": "naming_flat_lower_core_recall",
+      "summary": "Mechanical finding: 6 flat_lower files in src/core/recall flagged as snake_case outliers",
+      "related_files": [
+        "src/core/recall/evidence.ts",
+        "src/core/recall/fusion.ts",
+        "src/core/recall/rerank.ts",
+        "src/core/recall/response.ts",
+        "src/core/recall/scoring.ts"
+      ],
+      "evidence": [
+        "All flagged outliers are single-word filenames (evidence, fusion, rerank, response, scoring) — identical under snake_case and flat_lower",
+        "Sibling files like matrix_fusion.ts, evidence_selection.ts show the directory does use snake_case for compound names; single-word names are not outliers"
+      ],
+      "suggestion": "No code change; same detector limitation as the mcp/tools finding.",
+      "confidence": "high",
+      "impact_scope": "local",
+      "fix_scope": "single_edit",
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "naming::src/core/recall::flat_lower",
+      "reasoning": "Single-word filenames are not a naming inconsistency; they match the snake_case convention trivially."
+    }
+  ],
+  "retrospective": {
+    "root_causes": [
+      "Two naming regimes appear to come from different authoring layers: infrastructure layers (cli/mcp/control/connectors) use snake_case types while newer core algorithm modules (recall/math/worlds) use idiomatic PascalCase types",
+      "src/core/types.ts looks like an early public-API surface that was never folded into the later src/core/types/ directory"
+    ],
+    "likely_symptoms": [
+      "identity_ts_scope_creep may be a symptom of the flat_lower detector noise rather than a real defect"
+    ],
+    "possible_false_positives": [
+      "naming::src/mcp/tools::flat_lower",
+      "naming::src/core/recall::flat_lower"
+    ]
+  },
+  "context_updates": {
+    "naming_quality": {
+      "add": [
+        {
+          "header": "snake_case is the dominant naming regime",
+          "description": "Functions, variables, and filenames use snake_case almost universally (~487 snake function declarations; the only camelCase functions are alphaRelease/betaRelease inside test fixture strings). File names map 1:1 to the longmemory_* tool names they register.",
+          "settled": true,
+          "positive": true
+        },
+        {
+          "header": "PascalCase types confined to core algorithm modules",
+          "description": "Exported types are PascalCase in src/core/recall, src/core/math, src/core/worlds, src/core/temporal and src/stores, but snake_case in cli/mcp/control/connectors. This reads as a deliberate domain-vs-infrastructure split rather than random drift, but it is undocumented.",
+          "settled": true,
+          "positive": false
+        },
+        {
+          "header": "createMemory is a deliberate public alias",
+          "description": "create_memory is re-exported as createMemory (src/core/create_memory.ts:880) so the JS-facing public API reads idiomatically while internals stay snake_case. The dual name is intentional, not an inconsistency.",
+          "settled": true,
+          "positive": true
+        },
+        {
+          "header": "Uniform abbreviation vocabulary",
+          "description": "ctx, env, db, params, cfg, args are used consistently with codebase-wide frequencies (ctx 167, env 361, db 274) and no divergent shorthand appears — abbreviations match project convention.",
+          "settled": true,
+          "positive": true
+        },
+        {
+          "header": "can_* predicates return result objects",
+          "description": "mode_gates.ts can_use_in_*_recall functions and can_access_node return GateResult/{allowed, reason} rather than booleans, unlike the genuine is_*/has_* predicates in the same file. Callers must check .allowed — a mild name/behavior mismatch localized to the recall gating module.",
+          "settled": true,
+          "positive": false
+        }
+      ]
+    }
+  }
+}

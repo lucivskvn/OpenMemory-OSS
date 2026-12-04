@@ -1,0 +1,111 @@
+{
+  "batch": "dependency_health",
+  "batch_index": 7,
+  "assessments": {"dependency_health": 78.0},
+  "dimension_notes": {
+    "dependency_health": {
+      "evidence": [
+        "Root package.json declares only 8 runtime dependencies (@aws-sdk/client-bedrock-runtime, @modelcontextprotocol/sdk, better-sqlite3, mammoth, pdf-parse, stemmer, turndown, zod); every one is imported by production src/ code (verified by grep across src/**/*.ts)",
+        "@aws-sdk/client-bedrock-runtime (a very heavy SDK) is loaded via dynamic import() inside aws_bedrock_embedding_provider.embed() at src/core/embeddings/providers.ts:248, so non-AWS users never pay its load cost",
+        "Extraction deps mammoth/pdf-parse/turndown are each used for a distinct format in src/connectors/extraction/content_extractor.ts:21-23,80-101 — no duplicate-purpose libraries in src/",
+        "pnpm-lock.yaml is clean for the workspace: single zod@4.4.3 for the root; zod@3.25.x entries exist only as peer requirements of n8n-workflow/@n8n packages (skipped per rubric); pnpm-workspace.yaml overrides pin proxy-addr and cross-spawn for security",
+        "dashboard/package.json (separate npm project with package-lock.json, not in pnpm workspace) declares ~50 runtime dependencies but the entire app (18 source files under app/, components/, lib/) imports only next, react, react-dom, chart.js, react-chartjs-2, clsx, tailwind-merge — roughly 40+ unused deps including the full @radix-ui suite, d3 + @types/d3 (chart.js/react-chartjs-2 is the actual charting stack), embla-carousel-react, vaul, input-otp, react-day-picker, sonner, next-themes, cmdk, react-resizable-panels, react-hook-form, @hookform/resolvers, lucide-react, date-fns, class-variance-authority, autoprefixer, sharp, and even the 'longmemory': 'file:..' package itself (dashboard proxies over HTTP via app/api/longmemory/[...path]/route.ts)",
+        "6 import cycles flagged by the cycles detector; inspection shows they are hub-and-spoke type-only back-edges (e.g. src/server/routes/*.ts import `type route_handler` from src/server/app.ts while app.ts imports the route values; src/stores/sqlite/sqlite_store.ts:28 imports `type MemoryStore` from src/stores/index.ts which re-exports sqlite/index.ts). They are erased at runtime but persist in the import graph",
+        "Minor specifier inconsistency: src/answering/evidence_reader.ts:1 uses `from 'zod'` while all other files use `from 'zod/v4'` (both resolve to zod v4 under zod@^4.4.3, so harmless)"
+      ],
+      "impact_scope": "subsystem",
+      "fix_scope": "single_edit",
+      "confidence": "high"
+    }
+  },
+  "dimension_judgment": {
+    "dependency_health": {
+      "dimension_character": "The core src/ package is a model of dependency discipline: a minimal 8-dep runtime manifest with zero unused or duplicated libraries, a lazy-loaded AWS SDK, and a clean pnpm lockfile with explicit security overrides. The weakness is entirely in the satellite dashboard app, whose package.json is a shadcn/ui template fossil — ~40 unused runtime dependencies including an entire unused charting/icon/form stack and a self-referential 'longmemory' file: dependency — plus a set of import-graph cycles that are real but consist mostly of type-only back-edges rather than runtime hazards.",
+      "score_rationale": "Against the anchors, the production library sits near exemplary (lean manifest, lazy heavy dep, no version conflicts in its own graph), which pushes toward 85+. The dashboard's bloated manifest is a significant, concrete drag — it inflates install surface and audit noise for a 18-file app — and the six import cycles, while mostly benign type-only edges, are untended graph debt. Net: solid but uneven, landing at 78."
+    }
+  },
+  "issues": [
+    {
+      "dimension": "dependency_health",
+      "identifier": "dashboard_unused_dep_fossil",
+      "summary": "dashboard/package.json carries ~40 unused runtime deps left over from a shadcn/ui template, including an unused d3 stack and the longmemory package itself",
+      "related_files": ["dashboard/package.json", "dashboard/app/page.tsx", "dashboard/app/decay/page.tsx", "dashboard/app/api/longmemory/[...path]/route.ts", "dashboard/lib/utils.ts"],
+      "evidence": [
+        "dashboard declares ~50 runtime dependencies; grep of all imports across app/, components/, lib/ shows only next, react, react-dom, chart.js, react-chartjs-2, clsx, and tailwind-merge are actually imported",
+        "d3@^7.9.0 and @types/d3 are declared but no file imports d3 — charting is done via chart.js + react-chartjs-2 (app/page.tsx:18, app/decay/page.tsx:19)",
+        "Entire Radix suite (@radix-ui/react-*: 20+ packages), embla-carousel-react, vaul, input-otp, react-day-picker, sonner, next-themes, cmdk, react-resizable-panels, react-hook-form, @hookform/resolvers, lucide-react, date-fns, class-variance-authority, autoprefixer, sharp, and 'longmemory': 'file:..' have zero import sites; the dashboard talks to the backend over HTTP through the [...path] proxy route",
+        "autoprefixer is in dependencies but postcss.config.mjs only registers @tailwindcss/postcss (Tailwind v4 needs no autoprefixer)"
+      ],
+      "suggestion": "Prune dashboard/package.json dependencies to the actually-imported set (next, react, react-dom, chart.js, react-chartjs-2, clsx, tailwind-merge, plus sharp only if next/image optimization is relied upon) and remove 'longmemory': 'file:..'. Regenerate package-lock.json with `npm install` in dashboard/ and re-run `pnpm dashboard:audit` / `npm --prefix dashboard run build` to confirm.",
+      "confidence": "high",
+      "impact_scope": "subsystem",
+      "fix_scope": "single_edit"
+    },
+    {
+      "dimension": "dependency_health",
+      "identifier": "import_graph_cycles",
+      "summary": "Six import cycles persist in the module graph; inspection shows they are hub modules importing values while leaf modules import shared types back — mostly type-only edges, but still graph debt",
+      "related_files": [
+        "src/server/app.ts",
+        "src/server/routes/entities.ts",
+        "src/core/project/project_memory.ts",
+        "src/core/project/project_agent_manifest.ts",
+        "src/core/grounding/exocortex.ts",
+        "src/stores/index.ts",
+        "src/stores/sqlite/sqlite_store.ts",
+        "src/core/create_memory.ts",
+        "src/core/i18n/crosslingual_recall.ts",
+        "src/cli/context/cli_context.ts",
+        "src/cli/output/errors.ts"
+      ],
+      "evidence": [
+        "cycles detector reports 6 open cycles: a 12-file server cycle (app.ts <-> all routes/*.ts), a 6-file project cycle (project_memory <-> project_context/assets/sessions/agent_manifest), a 3-file grounding cycle, a 3-file stores barrel cycle, and two 2-file cycles (create_memory<->crosslingual_recall, cli_context<->errors)",
+        "Back-edges are predominantly type-only: e.g. src/server/routes/*.ts import `type route_handler` from '../app.js' while app.ts imports route values; src/stores/sqlite/sqlite_store.ts:28 imports `type MemoryStore` from '../index.js' which re-exports sqlite/index.ts -> sqlite_store.ts; src/core/i18n/crosslingual_recall.ts:16 imports only types from '../create_memory.js'",
+        "Type-only edges are erased at runtime so these are not runtime initialization hazards, but they keep the detector's cycle count nonzero and blur the intended dependency direction (types should live in leaf modules, not in the hub that consumes them)"
+      ],
+      "suggestion": "Move the shared contract types into leaf type modules to break the edges: e.g. define `route_handler`/`route_context` in src/server/routes/types.ts (or src/server/types.ts) instead of app.ts, move `MemoryStore`/`memory_maintenance_event` out of the src/stores/index.ts barrel into src/stores/types.ts, and have crosslingual_recall/cli_context errors types reference leaf type files rather than the consumer hubs. No behavior change; each cycle collapses to a DAG.",
+      "confidence": "medium",
+      "impact_scope": "subsystem",
+      "fix_scope": "multi_file_refactor",
+      "root_cause_cluster": "hub_modules_exporting_types_consumed_by_their_own_importers"
+    }
+  ],
+  "retrospective": {
+    "root_causes": [
+      "dashboard was scaffolded from a shadcn/ui template and its dependency list was never pruned after the UI components were removed",
+      "Shared contract types are declared in hub modules (app.ts, stores/index.ts) that are also the value-level consumers, producing type-only back-edges the import graph counts as cycles"
+    ],
+    "likely_symptoms": [],
+    "possible_false_positives": []
+  },
+  "context_updates": {
+    "dependency_health": {
+      "add": [
+        {
+          "header": "Minimal runtime manifest in root package",
+          "description": "Only 8 runtime deps, all verified imported by src/; extraction deps map 1:1 to file formats and the heavy AWS SDK is dynamically imported only for the 'aws' embedding provider, keeping the default install lean.",
+          "settled": true,
+          "positive": true
+        },
+        {
+          "header": "Import cycles are type-only back-edges",
+          "description": "All 6 detector cycles consist of hub modules importing values while leaves import shared types back (route_handler, MemoryStore, long_memory types); erased at runtime, so they are graph hygiene debt rather than initialization hazards.",
+          "settled": true,
+          "positive": false
+        },
+        {
+          "header": "Dashboard manifest is unpruned template cruft",
+          "description": "dashboard/package.json retains ~40 unused shadcn/ui-era runtime deps (full Radix suite, d3, form/carousel libs, the longmemory file: dep itself) while the app imports only a handful of packages; npm/package-lock is used instead of the repo's pnpm workspace.",
+          "settled": true,
+          "positive": false
+        },
+        {
+          "header": "zod v3 in lockfile is peer-driven",
+          "description": "zod@3.25.x entries in pnpm-lock.yaml come solely from n8n-workflow/@n8n peer requirements; the workspace itself standardizes on zod@4.4.3, so this is not a version conflict.",
+          "settled": true,
+          "positive": true
+        }
+      ]
+    }
+  }
+}

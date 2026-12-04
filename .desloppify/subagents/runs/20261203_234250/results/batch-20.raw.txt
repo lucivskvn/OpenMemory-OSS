@@ -1,0 +1,184 @@
+{
+  "batch": "type_safety",
+  "batch_index": 20,
+  "assessments": {
+    "type_safety": 82.0
+  },
+  "dimension_notes": {
+    "type_safety": {
+      "evidence": [
+        "tsconfig.json has strict: true with declaration emit; the codebase uses Literal union types instead of enums almost everywhere (recall_mode, FacetName, badge_name, memory_asset_status, etc.), so enum-bypass is a non-issue.",
+        "src/core/create_memory.ts:48 defines `recall_mode` which is an exact duplicate of `RecallMode` in src/core/types/recall_mode.ts:16; both are exported (index.ts exports recall_mode, core/index.ts re-exports types/index.js).",
+        "src/core/types.ts (a leftover file coexisting with src/core/types/ directory, both re-exported by src/core/index.ts:18-19) defines MemoryMode = 'strict'|'historical'|'associative'|'grounded' — 'grounded' diverges from the canonical 'world_grounded' — and MemoryMode/MemoryStatus/MemoryEngine/CreateMemoryOptions have zero usages in the codebase.",
+        "Two hand-maintained literal arrays duplicate the recall-mode union: src/server/routes/recall.ts:25 and src/cli/context/cli_context.ts:89 each declare `const modes: recall_mode[] = ['strict','historical','associative','world_grounded']`.",
+        "src/cli/commands/recall.ts:53 passes `mode.toUpperCase() as any` to badge(name: badge_name) — an `as any` that defeats the badge_name union type.",
+        "src/stores/sqlite/integrity.ts:69-72 casts parsed JSON `data as never` to satisfy deserialize() signatures that already accept `string | XSerialized`; the raw `state` string could be passed directly.",
+        "src/core/embeddings/utility.ts:30 request_json returns Promise<any> and src/core/embeddings/providers.ts:33,42 propagate `any` through request()/embedding_payload(); several recall adapters take `result: any`/`raw: any` params (project_recall.ts:97, crosslingual_recall.ts:59, rest.ts:54).",
+        "src/server/routes/ingest.ts:21-29 declares a local `facets` Set duplicating FacetName values even though `facet_names` is exported from src/core/types/facets.ts:23; facet_names has no other consumers.",
+        "Boundary validation is consistent: expect_record/required_string/optional_* helpers in src/server/middleware/errors.ts validate untrusted JSON before `as unknown as memory_event`/`public_recall_query` casts — deliberate, documented pattern."
+      ],
+      "impact_scope": "module",
+      "fix_scope": "multi_file_refactor",
+      "confidence": "high"
+    }
+  },
+  "dimension_judgment": {
+    "type_safety": {
+      "dimension_character": "Type discipline is strong overall: strict mode is on, Literal unions replace enums consistently, and HTTP/CLI boundaries validate untrusted input before casting. The weaknesses cluster around type-definition drift — a duplicated recall-mode union, a dead parallel types.ts file with a divergent 'grounded' literal, and hand-copied validation arrays — plus a small number of `as any`/`as never`/`Promise<any>` escapes that punch holes in otherwise precise types.",
+      "score_rationale": "A developer can mostly trust annotations as accurate documentation (anchors ~90), but the parallel recall_mode/RecallMode definitions, the unused divergent MemoryMode, and unchecked `as any` casts at badge()/deserialize() call sites are exactly the 'annotations that don't match reality / duplicate definitions' friction the 80 anchor describes. These are localized and fixable, so the score sits at solid-but-uneven rather than lower."
+    }
+  },
+  "issues": [
+    {
+      "dimension": "type_safety",
+      "identifier": "duplicate_recall_mode_union",
+      "summary": "recall_mode in create_memory.ts exactly duplicates RecallMode in types/recall_mode.ts; both exported publicly",
+      "related_files": [
+        "src/core/create_memory.ts",
+        "src/core/types/recall_mode.ts",
+        "src/index.ts",
+        "src/server/routes/recall.ts",
+        "src/cli/context/cli_context.ts"
+      ],
+      "evidence": [
+        "src/core/create_memory.ts:48 `export type recall_mode = 'strict' | 'historical' | 'associative' | 'world_grounded';` is value-identical to `export type RecallMode` at src/core/types/recall_mode.ts:16.",
+        "src/index.ts:29 exports `recall_mode` from create_memory.js while src/core/index.ts:19 re-exports types/index.js which exports RecallMode — two public names for the same union.",
+        "Two separate hand-maintained arrays re-list the same literals for runtime validation: src/server/routes/recall.ts:25 and src/cli/context/cli_context.ts:89."
+      ],
+      "suggestion": "Delete the local `recall_mode` alias and import `RecallMode` from './types/recall_mode.js' (keeping a deprecated re-export only if external consumers require it). Replace both `modes` arrays with a single exported `readonly RecallMode[]` (or derive it from a const tuple) defined next to the type.",
+      "confidence": "high",
+      "impact_scope": "module",
+      "fix_scope": "multi_file_refactor",
+      "root_cause_cluster": "parallel_type_definitions"
+    },
+    {
+      "dimension": "type_safety",
+      "identifier": "dead_divergent_core_types_file",
+      "summary": "src/core/types.ts coexists with src/core/types/ and exports unused types whose MemoryMode uses 'grounded' instead of 'world_grounded'",
+      "related_files": [
+        "src/core/types.ts",
+        "src/core/index.ts"
+      ],
+      "evidence": [
+        "src/core/types.ts:16 `MemoryMode = 'strict' | 'historical' | 'associative' | 'grounded'` — 'grounded' does not match the canonical 'world_grounded' used by RecallMode/recall_mode.",
+        "MemoryMode, MemoryStatus, MemoryEngine, and CreateMemoryOptions have zero references anywhere in src/ (verified by grep).",
+        "src/core/index.ts:18-19 re-exports both './types.js' and './types/index.js', so the stale file is on the public surface and can silently shadow/confuse consumers."
+      ],
+      "suggestion": "Delete src/core/types.ts (or move its still-relevant types into src/core/types/ with corrected literals). If MemoryMode is meant to be public API, align its values with RecallMode or remove it; do not leave a divergent parallel union exported.",
+      "confidence": "high",
+      "impact_scope": "module",
+      "fix_scope": "single_edit",
+      "root_cause_cluster": "parallel_type_definitions"
+    },
+    {
+      "dimension": "type_safety",
+      "identifier": "badge_name_as_any_bypass",
+      "summary": "mode.toUpperCase() as any bypasses the badge_name union at the recall CLI badge call",
+      "related_files": [
+        "src/cli/commands/recall.ts",
+        "src/cli/theme/badges.ts"
+      ],
+      "evidence": [
+        "src/cli/commands/recall.ts:53 calls `badge(mode === 'world_grounded' ? 'WORLD' : mode.toUpperCase() as any, ...)` where badge expects `name: badge_name` (a fixed union of literals, src/cli/theme/badges.ts:22).",
+        "`mode.toUpperCase()` yields 'STRICT' | 'HISTORICAL' | 'ASSOCIATIVE' — all valid badge_names — but the `as any` means any future mode value would silently render an unstyled `[MODE]` badge instead of failing type-check."
+      ],
+      "suggestion": "Replace the `as any` with a typed lookup: e.g. `const mode_badge: Record<Exclude<recall_mode,'world_grounded'>, badge_name> = { strict: 'STRICT', historical: 'HISTORICAL', associative: 'ASSOCIATIVE' }` (or add the three literals via a `satisfies`/explicit type) so a new recall mode forces a compile error here.",
+      "confidence": "medium",
+      "impact_scope": "local",
+      "fix_scope": "single_edit"
+    },
+    {
+      "dimension": "type_safety",
+      "identifier": "as_never_sketch_deserialize",
+      "summary": "validate_sketch casts parsed JSON `as never` to call deserialize() which already accepts the raw string",
+      "related_files": [
+        "src/stores/sqlite/integrity.ts",
+        "src/core/math/sketches.ts"
+      ],
+      "evidence": [
+        "src/stores/sqlite/integrity.ts:68-72: `const data = JSON.parse(state) as { kind?: string };` then `MemorySketches.deserialize(data as never)` (and CountMinSketch/FrequentDirections/OjaTracker likewise).",
+        "The deserialize signatures (e.g. src/core/math/sketches.ts:251 `deserialize(value: string | MemorySketchSerialized)`) already accept `string`, so the `as never` cast on a `{kind?: string}` object is both unnecessary and type-unsafe — it asserts an impossible type to silence the compiler."
+      ],
+      "suggestion": "Pass the raw `state` string to deserialize (it parses JSON internally) after the kind check, e.g. `MemorySketches.deserialize(state)`; this removes four `as never` casts and restores real type checking on the serialized payload.",
+      "confidence": "medium",
+      "impact_scope": "local",
+      "fix_scope": "single_edit"
+    },
+    {
+      "dimension": "type_safety",
+      "identifier": "any_typed_embedding_json_boundary",
+      "summary": "request_json/embedding providers are typed Promise<any>, leaking untyped JSON through the provider abstraction",
+      "related_files": [
+        "src/core/embeddings/utility.ts",
+        "src/core/embeddings/providers.ts"
+      ],
+      "evidence": [
+        "src/core/embeddings/utility.ts:30 `request_json(...): Promise<any>` returns `response.json()` with no payload typing.",
+        "src/core/embeddings/providers.ts:33 `protected request(...): Promise<any>` and :42 `private async embedding_payload(...): Promise<any>` propagate `any`; callers then rely on `payload.data?.[0]?.embedding` unchecked.",
+        "Similar `result: any`/`raw: any` parameters exist in recall adapters (src/core/project/project_recall.ts:97, src/core/i18n/crosslingual_recall.ts:59) where `unknown` + narrowing would be safer."
+      ],
+      "suggestion": "Change request_json/request/embedding_payload to return `Promise<unknown>` (or a minimal `{ data?: Array<{ embedding?: unknown }> }` shape), and narrow at each provider's embed() — this keeps the heterogeneous-provider design while restoring type safety at the boundary.",
+      "confidence": "medium",
+      "impact_scope": "module",
+      "fix_scope": "multi_file_refactor"
+    },
+    {
+      "dimension": "type_safety",
+      "identifier": "facet_names_constant_unused",
+      "summary": "ingest route hand-copies the FacetName literals into a local Set instead of using exported facet_names",
+      "related_files": [
+        "src/server/routes/ingest.ts",
+        "src/core/types/facets.ts"
+      ],
+      "evidence": [
+        "src/core/types/facets.ts:23 exports `facet_names: readonly FacetName[]` with exactly the five facet literals, but it has no consumers outside its own module.",
+        "src/server/routes/ingest.ts:21 declares `const facets = new Set(['episodic','semantic','procedural','emotional','reflective'])` — a parallel literal list that must be manually kept in sync with FacetName; a new facet added to the union would be silently rejected by the API until this Set is updated."
+      ],
+      "suggestion": "Replace the local Set with `new Set<string>(facet_names)` imported from '../../core/types/facets.js' (and optionally type the check result as FacetName) so the API validation derives from the canonical union.",
+      "confidence": "medium",
+      "impact_scope": "local",
+      "fix_scope": "single_edit",
+      "root_cause_cluster": "parallel_type_definitions"
+    }
+  ],
+  "retrospective": {
+    "root_causes": [
+      "Type definitions were added ad hoc in multiple locations (create_memory.ts vs types/recall_mode.ts vs core/types.ts) without a consolidation pass, leaving parallel unions and a dead divergent file.",
+      "Occasional `as any`/`as never`/`Promise<any>` escapes were used to silence the compiler at JSON boundaries rather than typing the boundary payloads."
+    ],
+    "likely_symptoms": [
+      "duplicate_recall_mode_union and dead_divergent_core_types_file likely share the same root cause: incomplete consolidation of the types/ directory migration."
+    ],
+    "possible_false_positives": []
+  },
+  "context_updates": {
+    "type_safety": {
+      "add": [
+        {
+          "header": "Literal unions used instead of enums",
+          "description": "The codebase consistently models domain enumerations as string Literal union types (FacetName, RecallMode, badge_name, memory_asset_status) with companion const arrays for runtime validation — there are effectively no TS enums to bypass.",
+          "settled": true,
+          "positive": true
+        },
+        {
+          "header": "Validated-then-cast boundary pattern",
+          "description": "HTTP routes validate untrusted JSON via expect_record/required_string/optional_* helpers in server/middleware/errors.ts before `as unknown as` casts to domain types — a deliberate, uniform pattern rather than ad hoc type escapes.",
+          "settled": true,
+          "positive": true
+        },
+        {
+          "header": "Snake-case type names are the convention",
+          "description": "Type aliases throughout use snake_case (recall_mode, memory_event, panel_kind) matching the snake_case function naming convention — consistent, though it diverges from typical TS PascalCase type style.",
+          "settled": true,
+          "positive": false
+        },
+        {
+          "header": "Type definitions drifted across parallel locations",
+          "description": "recall_mode duplicates RecallMode, core/types.ts sits unused beside core/types/, and facet_names is exported but ignored in favor of a local copy — type additions were not consolidated, so developers must check multiple files for the canonical definition.",
+          "settled": true,
+          "positive": false
+        }
+      ]
+    }
+  }
+}

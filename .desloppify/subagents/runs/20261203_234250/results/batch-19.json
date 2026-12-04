@@ -1,0 +1,103 @@
+{
+  "batch": "logic_clarity",
+  "batch_index": 19,
+  "assessments": {
+    "logic_clarity": 89.0
+  },
+  "dimension_notes": {
+    "logic_clarity": {
+      "evidence": [
+        "AST scan of all 375 production .ts files found zero unreachable statements after return/throw, zero identical if/else blocks, zero self-comparisons, and zero if-literal conditions; the only identical-branch constructs are two ternaries.",
+        "src/connectors/extraction/content_extractor.ts:52 `const bytes = (data) => typeof data === 'string' ? Buffer.from(data) : Buffer.from(data)` — both ternary branches are the identical call; the conditional is dead logic (Buffer.from accepts string|Uint8Array with the same result).",
+        "src/connectors/transports/extractors/file_analysis.ts:145 repeats the same `typeof input === 'string' ? Buffer.from(input) : Buffer.from(input)` pattern — likely copy-paste; the sibling helper at content_extractor.ts:99 shows the intended differing-branch idiom (`typeof data === 'string' ? data : Buffer.from(data).toString('utf8')`).",
+        "async-without-await is pervasive (~50 sites) but nearly all are contract-required: connector mapToHydrograph must return Promise<HydrographImportPlan> (src/core/connectors/connector.ts:35), cli_command/route_handler/mcp tool callbacks are Promise-typed by signature. Only marginal cases like src/server/middleware/auth.ts:36 `authenticate` could be sync, a defensible API-stability choice.",
+        "Gate/reason-accumulation style in src/core/recall/mode_gates.ts and strict_recall.ts top-K insertion (binary search with order tie-break, strict_recall.ts:117-128) is direct and provably correct on inspection.",
+        "Mechanical 'orphaned' dead-code findings for 30 CLI command files are false positives — commands are lazy-loaded via dynamic import map in src/cli/cli_app.ts:25-90. 'sort_no_comparator' findings are all string-array sorts (wiki.ts:80, filesystem.ts:45, edge_context.ts:224 merkle hashes) where default lexicographic order is intended.",
+        "src/core/create_memory.ts deliberately omits ensure_open() in getStats/nodeStats and reports a `closed` field — consistent, intentional read-after-close behavior, not a missing guard."
+      ],
+      "impact_scope": "local",
+      "fix_scope": "single_edit",
+      "confidence": "high",
+      "issues_preventing_higher_score": "Two identical-branch ternaries in connector extraction helpers are the only provable dead logic found in a 33k-LOC codebase; everything else traced cleanly, keeping this just below exemplary."
+    }
+  },
+  "dimension_judgment": {
+    "logic_clarity": {
+      "dimension_character": "Control flow across the codebase is direct, guard-heavy, and consistently structured — reason-accumulating recall gates, explicit temporal predicates, and contract-uniform async signatures make intent easy to trace. The only provable defects are two identical-branch ternaries where a typeof check wraps two literally identical Buffer.from calls, plus pervasive-but-contractual async-without-await that does not mislead. Mechanical dead-code and sort findings adjudicated as false positives (dynamic-import command registry, string-array sorts).",
+      "score_rationale": "This sits at the 90 anchor: mostly clear with isolated simplification opportunities. A full AST scan found no unreachable code, no identical if/else, no self-comparisons, and no constant conditions; the two dead ternaries are one-line fixes, and the ~50 async-no-await sites are justified by Promise-returning interface contracts rather than synchronous code masquerading as async."
+    }
+  },
+  "issues": [
+    {
+      "dimension": "logic_clarity",
+      "identifier": "identical_ternary_content_extractor",
+      "summary": "Dead typeof ternary: both branches call Buffer.from(data) identically",
+      "related_files": ["src/connectors/extraction/content_extractor.ts"],
+      "evidence": [
+        "Line 52: `const bytes = (data: extraction_input['data']) => typeof data === 'string' ? Buffer.from(data) : Buffer.from(data);` — the conditional selects between two textually identical expressions, so the typeof check is dead logic.",
+        "Buffer.from accepts both string (utf8 default) and Uint8Array, so `Buffer.from(data)` alone preserves behavior exactly."
+      ],
+      "suggestion": "Replace the arrow body with `Buffer.from(data)` (or drop the `bytes` helper and call Buffer.from directly at its two use sites).",
+      "confidence": "high",
+      "impact_scope": "local",
+      "fix_scope": "single_edit",
+      "root_cause_cluster": "redundant_typeof_ternary"
+    },
+    {
+      "dimension": "logic_clarity",
+      "identifier": "identical_ternary_file_analysis",
+      "summary": "Dead typeof ternary duplicated from content_extractor pattern",
+      "related_files": ["src/connectors/transports/extractors/file_analysis.ts"],
+      "evidence": [
+        "Line 145: `const data = typeof input === 'string' ? Buffer.from(input) : Buffer.from(input);` — identical branches make the conditional meaningless.",
+        "Same copy-paste shape as content_extractor.ts:52; the intended differing-branch idiom exists elsewhere at content_extractor.ts:99 (`typeof data === 'string' ? data : Buffer.from(data).toString('utf8')`)."
+      ],
+      "suggestion": "Replace with `const data = Buffer.from(input);` — behavior is unchanged for both string and Uint8Array inputs.",
+      "confidence": "high",
+      "impact_scope": "local",
+      "fix_scope": "single_edit",
+      "root_cause_cluster": "redundant_typeof_ternary"
+    }
+  ],
+  "retrospective": {
+    "root_causes": [
+      "The identical typeof/Buffer.from ternaries appear to be copy-paste leftovers from a template where the string and binary branches were meant to differ (the correct idiom survives at content_extractor.ts:99)."
+    ],
+    "likely_symptoms": [],
+    "possible_false_positives": [
+      "dead_code 'orphaned' findings on 30 src/cli/commands files — all are lazy-loaded via the dynamic import map in cli_app.ts",
+      "smells 'async_no_await' on connector mappers, cli commands, and route handlers — all satisfy Promise-returning interface contracts",
+      "smells 'sort_no_comparator' — all flagged sorts operate on string arrays where default ordering is intended"
+    ]
+  },
+  "context_updates": {
+    "logic_clarity": {
+      "add": [
+        {
+          "header": "Contract-driven async signatures",
+          "description": "Roughly 50 async functions contain no await, but nearly all satisfy Promise-returning contracts (connector mapToHydrograph, cli_command, route_handler, MCP tool callbacks). The uniformity is deliberate and does not mislead readers about synchronicity.",
+          "settled": true,
+          "positive": true
+        },
+        {
+          "header": "Reason-accumulating gate pattern",
+          "description": "Recall admission (mode_gates.ts, strict_recall.ts, grounded_recall.ts) collects human-readable rejection reasons into arrays and derives allowed from reasons.length === 0, making gate outcomes directly inspectable in traces.",
+          "settled": true,
+          "positive": true
+        },
+        {
+          "header": "Lazy command registry defeats orphan detection",
+          "description": "All CLI commands are dispatched through a dynamic-import Map in cli_app.ts, so static orphan analysis reports them as dead code — a tooling blind spot, not real dead code.",
+          "settled": true,
+          "positive": false
+        },
+        {
+          "header": "Read-after-close stats are intentional",
+          "description": "getStats/nodeStats in create_memory.ts deliberately skip ensure_open() and expose a `closed` field, so post-close reads remain possible by design.",
+          "settled": true,
+          "positive": true
+        }
+      ]
+    }
+  }
+}

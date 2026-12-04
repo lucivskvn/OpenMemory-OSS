@@ -1,0 +1,3683 @@
+{
+  "version": 8,
+  "created": "2026-12-03T14:04:51+00:00",
+  "updated": "2026-12-04T00:12:15+00:00",
+  "queue_order": [
+    "review::.::holistic::abstraction_fitness::unused_memory_store_interface",
+    "review::.::holistic::api_surface_coherence::recall_query_dual_timestamps",
+    "review::.::holistic::api_surface_coherence::recall_union_return_uncorrelated",
+    "review::.::holistic::api_surface_coherence::wide_positional_context_params",
+    "review::.::holistic::authorization_consistency::mcp_resources_bypass_allowlist_and_audit",
+    "review::.::holistic::contract_coherence::recall_union_erased_at_consumers",
+    "review::.::holistic::cross_module_architecture::core_project_connector_registry_inversion",
+    "review::.::holistic::cross_module_architecture::integration_context_resolver_duplication",
+    "review::.::holistic::cross_module_architecture::type_level_import_cycles",
+    "review::.::holistic::dependency_health::import_graph_cycles",
+    "review::.::holistic::design_coherence::associative_recall_monolith",
+    "review::.::holistic::design_coherence::duplicated_plan_finalization_tail",
+    "review::.::holistic::error_consistency::ollama_fallback_loses_cause",
+    "review::.::holistic::error_consistency::opencode_discover_swallows_db_errors",
+    "review::.::holistic::initialization_coupling::runtime_child_private_field_sharing",
+    "review::.::holistic::low_level_elegance::associative_recall_monolith",
+    "review::.::holistic::low_level_elegance::mcp_recall_orchestration_duplication",
+    "review::.::holistic::low_level_elegance::porter_jsonl_parsing_divergence",
+    "review::.::holistic::mid_level_elegance::all_space_fanout_duplicated",
+    "review::.::holistic::mid_level_elegance::connector_catalog_dual_source",
+    "review::.::holistic::mid_level_elegance::memory_config_assembly_duplicated",
+    "review::.::holistic::mid_level_elegance::project_root_predicate_duplicated",
+    "review::.::holistic::naming_quality::can_prefix_returns_object",
+    "review::.::holistic::naming_quality::dual_type_casing_convention",
+    "review::.::holistic::naming_quality::identity_ts_scope_creep",
+    "review::.::holistic::package_organization::answering_single_file_package",
+    "review::.::holistic::package_organization::connectors_name_collision",
+    "review::.::holistic::package_organization::mcp_tools_flat_mix",
+    "review::.::holistic::package_organization::recall_flat_overload",
+    "review::.::holistic::test_strategy::cli_command_layer_untested",
+    "review::.::holistic::test_strategy::cli_output_rendering_untested",
+    "review::.::holistic::test_strategy::connector_transports_untested",
+    "review::.::holistic::test_strategy::recall_algorithms_no_unit_tests",
+    "review::.::holistic::type_safety::any_typed_embedding_json_boundary"
+  ],
+  "deferred": [],
+  "skipped": {
+    "review::.::holistic::abstraction_fitness::dead_project_memory_wrappers": {
+      "issue_id": "review::.::holistic::abstraction_fitness::dead_project_memory_wrappers",
+      "kind": "permanent",
+      "reason": null,
+      "note": "Intentional public/plugin API surface shipped by upstream rewrite; deleting breaks downstream consumers of the published package. Kept as documented API, not dead code.",
+      "attestation": "I have actually reviewed these exports and confirmed they are deliberate public API surface, and I am not gaming the score by hiding real defects.",
+      "created_at": "2026-12-04T00:12:15+00:00",
+      "review_after": null,
+      "skipped_at_scan": 2
+    },
+    "review::.::holistic::api_surface_coherence::dead_functional_wrappers_project_memory": {
+      "issue_id": "review::.::holistic::api_surface_coherence::dead_functional_wrappers_project_memory",
+      "kind": "permanent",
+      "reason": null,
+      "note": "Intentional public/plugin API surface shipped by upstream rewrite; deleting breaks downstream consumers of the published package. Kept as documented API, not dead code.",
+      "attestation": "I have actually reviewed these exports and confirmed they are deliberate public API surface, and I am not gaming the score by hiding real defects.",
+      "created_at": "2026-12-04T00:12:15+00:00",
+      "review_after": null,
+      "skipped_at_scan": 2
+    },
+    "review::.::holistic::design_coherence::dead_project_memory_delegates": {
+      "issue_id": "review::.::holistic::design_coherence::dead_project_memory_delegates",
+      "kind": "permanent",
+      "reason": null,
+      "note": "Intentional public/plugin API surface shipped by upstream rewrite; deleting breaks downstream consumers of the published package. Kept as documented API, not dead code.",
+      "attestation": "I have actually reviewed these exports and confirmed they are deliberate public API surface, and I am not gaming the score by hiding real defects.",
+      "created_at": "2026-12-04T00:12:15+00:00",
+      "review_after": null,
+      "skipped_at_scan": 2
+    },
+    "review::.::holistic::mid_level_elegance::project_memory_pass_through_exports": {
+      "issue_id": "review::.::holistic::mid_level_elegance::project_memory_pass_through_exports",
+      "kind": "permanent",
+      "reason": null,
+      "note": "Intentional public/plugin API surface shipped by upstream rewrite; deleting breaks downstream consumers of the published package. Kept as documented API, not dead code.",
+      "attestation": "I have actually reviewed these exports and confirmed they are deliberate public API surface, and I am not gaming the score by hiding real defects.",
+      "created_at": "2026-12-04T00:12:15+00:00",
+      "review_after": null,
+      "skipped_at_scan": 2
+    },
+    "review::.::holistic::convention_outlier::project_memory_camelcase_island": {
+      "issue_id": "review::.::holistic::convention_outlier::project_memory_camelcase_island",
+      "kind": "permanent",
+      "reason": null,
+      "note": "Intentional public/plugin API surface shipped by upstream rewrite; deleting breaks downstream consumers of the published package. Kept as documented API, not dead code.",
+      "attestation": "I have actually reviewed these exports and confirmed they are deliberate public API surface, and I am not gaming the score by hiding real defects.",
+      "created_at": "2026-12-04T00:12:15+00:00",
+      "review_after": null,
+      "skipped_at_scan": 2
+    },
+    "review::.::holistic::api_surface_coherence::dual_cased_factory_exports": {
+      "issue_id": "review::.::holistic::api_surface_coherence::dual_cased_factory_exports",
+      "kind": "permanent",
+      "reason": null,
+      "note": "Intentional public/plugin API surface shipped by upstream rewrite; deleting breaks downstream consumers of the published package. Kept as documented API, not dead code.",
+      "attestation": "I have actually reviewed these exports and confirmed they are deliberate public API surface, and I am not gaming the score by hiding real defects.",
+      "created_at": "2026-12-04T00:12:15+00:00",
+      "review_after": null,
+      "skipped_at_scan": 2
+    },
+    "review::.::holistic::convention_outlier::connector_camelcase_plugin_api": {
+      "issue_id": "review::.::holistic::convention_outlier::connector_camelcase_plugin_api",
+      "kind": "permanent",
+      "reason": null,
+      "note": "Intentional public/plugin API surface shipped by upstream rewrite; deleting breaks downstream consumers of the published package. Kept as documented API, not dead code.",
+      "attestation": "I have actually reviewed these exports and confirmed they are deliberate public API surface, and I am not gaming the score by hiding real defects.",
+      "created_at": "2026-12-04T00:12:15+00:00",
+      "review_after": null,
+      "skipped_at_scan": 2
+    }
+  },
+  "active_cluster": null,
+  "overrides": {
+    "logs::src/server/app.ts::longmemory": {
+      "issue_id": "logs::src/server/app.ts::longmemory",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/logs",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "logs::src/server/config.ts::longmemory": {
+      "issue_id": "logs::src/server/config.ts::longmemory",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/logs",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "unused::src/cli/client/client_config.test.ts::readFileSync:16": {
+      "issue_id": "unused::src/cli/client/client_config.test.ts::readFileSync:16",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/unused",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "unused::src/cli/commands/auth/login.test.ts::Server:16": {
+      "issue_id": "unused::src/cli/commands/auth/login.test.ts::Server:16",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/unused",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "unused::src/cli/commands/auth/session.test.ts::writeFileSync:17": {
+      "issue_id": "unused::src/cli/commands/auth/session.test.ts::writeFileSync:17",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/unused",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "unused::src/cli/commands/auth/session.test.ts::request:77": {
+      "issue_id": "unused::src/cli/commands/auth/session.test.ts::request:77",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/unused",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "unused::src/cli/commands/mcp.test.ts::request:136": {
+      "issue_id": "unused::src/cli/commands/mcp.test.ts::request:136",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/unused",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "unused::src/cli/output/utility_window.ts::visible_length:17": {
+      "issue_id": "unused::src/cli/output/utility_window.ts::visible_length:17",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/unused",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "unused::src/core/edges/edge_context.ts::clamp01:27": {
+      "issue_id": "unused::src/core/edges/edge_context.ts::clamp01:27",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/unused",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "unused::src/core/memory/consolidation.ts::now:80": {
+      "issue_id": "unused::src/core/memory/consolidation.ts::now:80",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/unused",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "unused::src/core/recall/historical_recall.ts::HydroNode:17": {
+      "issue_id": "unused::src/core/recall/historical_recall.ts::HydroNode:17",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/unused",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "unused::src/mcp/transports/remote_proxy.test.ts::Tool:14": {
+      "issue_id": "unused::src/mcp/transports/remote_proxy.test.ts::Tool:14",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/unused",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "deprecated::src/core/project/project_assets.ts::visibilities": {
+      "issue_id": "deprecated::src/core/project/project_assets.ts::visibilities",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/deprecated",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "deprecated::src/core/project/project_assets.ts::memory_asset_visibility": {
+      "issue_id": "deprecated::src/core/project/project_assets.ts::memory_asset_visibility",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/deprecated",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/connectors/sync_cursor.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/connectors/sync_cursor.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/connectors/docs/docs_mapper.ts::transitive_only": {
+      "issue_id": "test_coverage::src/connectors/docs/docs_mapper.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/i18n/script_detection.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/i18n/script_detection.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/edges/edge_context.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/edges/edge_context.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/recall/strict_recall.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/recall/strict_recall.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/engine/perception_parser.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/engine/perception_parser.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/connectors/service_catalog.ts::transitive_only": {
+      "issue_id": "test_coverage::src/connectors/service_catalog.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/edges/edge_runtime.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/edges/edge_runtime.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/connectors/github/github_connector.ts::transitive_only": {
+      "issue_id": "test_coverage::src/connectors/github/github_connector.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/mcp/security/audit.ts::transitive_only": {
+      "issue_id": "test_coverage::src/mcp/security/audit.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/connectors/transports/web.ts::transitive_only": {
+      "issue_id": "test_coverage::src/connectors/transports/web.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/i18n/locale_context.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/i18n/locale_context.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/recall/recall_planner.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/recall/recall_planner.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/math/activation.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/math/activation.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/worlds/world_contracts.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/worlds/world_contracts.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/hash/content_hash.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/hash/content_hash.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/mcp/tools/list_spaces.ts::transitive_only": {
+      "issue_id": "test_coverage::src/mcp/tools/list_spaces.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/embeddings/providers.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/embeddings/providers.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/i18n/normalization.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/i18n/normalization.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/memory/working_memory.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/memory/working_memory.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/server/routes/timeline.ts::transitive_only": {
+      "issue_id": "test_coverage::src/server/routes/timeline.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/connectors/transports/rest.ts::transitive_only": {
+      "issue_id": "test_coverage::src/connectors/transports/rest.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/types/node_state.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/types/node_state.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/server/middleware/cors.ts::transitive_only": {
+      "issue_id": "test_coverage::src/server/middleware/cors.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/edges/handlers/grounds.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/edges/handlers/grounds.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/mcp/prompts/project_handoff.ts::transitive_only": {
+      "issue_id": "test_coverage::src/mcp/prompts/project_handoff.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/connectors/configurable_connector.ts::transitive_only": {
+      "issue_id": "test_coverage::src/connectors/configurable_connector.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/project/project_recall.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/project/project_recall.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/connectors/cloud/cloud_transports.ts::transitive_only": {
+      "issue_id": "test_coverage::src/connectors/cloud/cloud_transports.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/server/routes/worlds.ts::transitive_only": {
+      "issue_id": "test_coverage::src/server/routes/worlds.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/mcp/resources/entity.ts::transitive_only": {
+      "issue_id": "test_coverage::src/mcp/resources/entity.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/connectors/transports/filesystem.ts::transitive_only": {
+      "issue_id": "test_coverage::src/connectors/transports/filesystem.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/server/routes/explain.ts::transitive_only": {
+      "issue_id": "test_coverage::src/server/routes/explain.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/memory/durable_graph.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/memory/durable_graph.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/types/provenance.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/types/provenance.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/project/project_context.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/project/project_context.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/server/routes/whoami.ts::transitive_only": {
+      "issue_id": "test_coverage::src/server/routes/whoami.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/connectors/transports/github.ts::transitive_only": {
+      "issue_id": "test_coverage::src/connectors/transports/github.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/edges/handlers/semantic_shift.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/edges/handlers/semantic_shift.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/resolver/entity_candidate_index.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/resolver/entity_candidate_index.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/project/project_event_text.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/project/project_event_text.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/mcp/resources/projects.ts::transitive_only": {
+      "issue_id": "test_coverage::src/mcp/resources/projects.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/project/project_sessions.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/project/project_sessions.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/math/count_min.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/math/count_min.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/output/panel.ts::transitive_only": {
+      "issue_id": "test_coverage::src/cli/output/panel.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/math/oja.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/math/oja.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/mcp/resources/world.ts::transitive_only": {
+      "issue_id": "test_coverage::src/mcp/resources/world.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/resolver/entity_resolver.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/resolver/entity_resolver.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/memory/procedure_builder.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/memory/procedure_builder.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/grounding/grounding_score.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/grounding/grounding_score.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/connectors/extraction/document_transport.ts::transitive_only": {
+      "issue_id": "test_coverage::src/connectors/extraction/document_transport.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/recall/evidence.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/recall/evidence.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/connectors/local/local_file_connector.ts::transitive_only": {
+      "issue_id": "test_coverage::src/connectors/local/local_file_connector.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/recall/timeline_builder.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/recall/timeline_builder.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/worlds/world_embedding.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/worlds/world_embedding.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/output/errors.ts::transitive_only": {
+      "issue_id": "test_coverage::src/cli/output/errors.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/connectors/youtube/youtube_connector.ts::transitive_only": {
+      "issue_id": "test_coverage::src/connectors/youtube/youtube_connector.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/client/whoami.ts::transitive_only": {
+      "issue_id": "test_coverage::src/cli/client/whoami.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/mcp/prompts/debug_session.ts::transitive_only": {
+      "issue_id": "test_coverage::src/mcp/prompts/debug_session.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/server/middleware/rate_limit.ts::transitive_only": {
+      "issue_id": "test_coverage::src/server/middleware/rate_limit.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/recall/contract_gate.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/recall/contract_gate.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/math/utility.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/math/utility.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/hash/canonical_json.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/hash/canonical_json.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/connectors/transports/extractors/language.ts::transitive_only": {
+      "issue_id": "test_coverage::src/connectors/transports/extractors/language.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/server/routes/default_permission.ts::transitive_only": {
+      "issue_id": "test_coverage::src/server/routes/default_permission.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/recall/rerank.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/recall/rerank.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/connectors/connector_ingest.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/connectors/connector_ingest.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/connectors/local/markdown_parser.ts::transitive_only": {
+      "issue_id": "test_coverage::src/connectors/local/markdown_parser.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/grounding/resonance.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/grounding/resonance.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/mcp/tools/explain.ts::transitive_only": {
+      "issue_id": "test_coverage::src/mcp/tools/explain.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/recall/evidence_selection.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/recall/evidence_selection.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/engine/claim_extractor.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/engine/claim_extractor.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/engine/ingest_transaction.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/engine/ingest_transaction.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/worlds/world_composer.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/worlds/world_composer.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/connectors/github/github_mapper.ts::transitive_only": {
+      "issue_id": "test_coverage::src/connectors/github/github_mapper.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/connectors/youtube/youtube_mapper.ts::transitive_only": {
+      "issue_id": "test_coverage::src/connectors/youtube/youtube_mapper.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/engine/facet_extractor.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/engine/facet_extractor.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/edges/handlers/supersedes.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/edges/handlers/supersedes.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/project/project_decisions.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/project/project_decisions.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/recall/historical_recall.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/recall/historical_recall.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/output/json.ts::transitive_only": {
+      "issue_id": "test_coverage::src/cli/output/json.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/resolver/semantic_drift.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/resolver/semantic_drift.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/theme/colors.ts::transitive_only": {
+      "issue_id": "test_coverage::src/cli/theme/colors.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/mcp/security/permissions.ts::transitive_only": {
+      "issue_id": "test_coverage::src/mcp/security/permissions.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/memory/decay_engine.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/memory/decay_engine.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/recall/scoring.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/recall/scoring.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/types/recall_mode.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/types/recall_mode.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/mcp/tools/who_am_i.ts::transitive_only": {
+      "issue_id": "test_coverage::src/mcp/tools/who_am_i.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/i18n/crosslingual_recall.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/i18n/crosslingual_recall.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/invariants.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/invariants.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/connectors/adapter_connector.ts::transitive_only": {
+      "issue_id": "test_coverage::src/connectors/adapter_connector.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/mcp/prompts/architecture_context.ts::transitive_only": {
+      "issue_id": "test_coverage::src/mcp/prompts/architecture_context.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/connectors/web/website_connector.ts::transitive_only": {
+      "issue_id": "test_coverage::src/connectors/web/website_connector.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/stores/sqlite/queries.ts::transitive_only": {
+      "issue_id": "test_coverage::src/stores/sqlite/queries.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/edges/handlers/same_as.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/edges/handlers/same_as.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/recall/context_builder.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/recall/context_builder.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/math/frequent_directions.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/math/frequent_directions.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/i18n/multilingual_embeddings.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/i18n/multilingual_embeddings.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/connectors/plan_helpers.ts::transitive_only": {
+      "issue_id": "test_coverage::src/connectors/plan_helpers.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/recall/recall_text.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/recall/recall_text.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/project/project_ingest.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/project/project_ingest.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/connectors/extraction/content_extractor.ts::transitive_only": {
+      "issue_id": "test_coverage::src/connectors/extraction/content_extractor.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/mcp/tools/manage_asset.ts::transitive_only": {
+      "issue_id": "test_coverage::src/mcp/tools/manage_asset.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/project/project_tasks.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/project/project_tasks.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/project/project_agent_manifest.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/project/project_agent_manifest.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/mcp/schemas/resource_schemas.ts::transitive_only": {
+      "issue_id": "test_coverage::src/mcp/schemas/resource_schemas.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/stores/index.ts::transitive_only": {
+      "issue_id": "test_coverage::src/stores/index.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/connectors/mock_connector.ts::transitive_only": {
+      "issue_id": "test_coverage::src/connectors/mock_connector.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/recall/activation_spread.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/recall/activation_spread.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/project/project_code_index.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/project/project_code_index.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/server/middleware/auth.ts::transitive_only": {
+      "issue_id": "test_coverage::src/server/middleware/auth.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/connectors/local/markdown_connector.ts::transitive_only": {
+      "issue_id": "test_coverage::src/connectors/local/markdown_connector.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/recall/response.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/recall/response.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/edges/edge_registry.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/edges/edge_registry.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/stores/sqlite/migrations.ts::transitive_only": {
+      "issue_id": "test_coverage::src/stores/sqlite/migrations.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/edges/handlers/contradicts.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/edges/handlers/contradicts.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/edges/handlers/derived_from.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/edges/handlers/derived_from.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/memory/pattern_detector.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/memory/pattern_detector.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/context/cwd_project.ts::transitive_only": {
+      "issue_id": "test_coverage::src/cli/context/cwd_project.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/mcp/tools/sync_connector.ts::transitive_only": {
+      "issue_id": "test_coverage::src/mcp/tools/sync_connector.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/mcp/schemas/tool_schemas.ts::transitive_only": {
+      "issue_id": "test_coverage::src/mcp/schemas/tool_schemas.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/recall/subject_relevance.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/recall/subject_relevance.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/connectors/transports/base.ts::transitive_only": {
+      "issue_id": "test_coverage::src/connectors/transports/base.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/mcp/transports/stdio.ts::transitive_only": {
+      "issue_id": "test_coverage::src/mcp/transports/stdio.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/connectors/docs/docs_connector.ts::transitive_only": {
+      "issue_id": "test_coverage::src/connectors/docs/docs_connector.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/memory/consolidation.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/memory/consolidation.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/server/routes/stats.ts::transitive_only": {
+      "issue_id": "test_coverage::src/server/routes/stats.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/engine/ingest_engine.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/engine/ingest_engine.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/edges/handlers/contains.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/edges/handlers/contains.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/theme/layout.ts::transitive_only": {
+      "issue_id": "test_coverage::src/cli/theme/layout.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/server/middleware/telemetry.ts::transitive_only": {
+      "issue_id": "test_coverage::src/server/middleware/telemetry.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/resolver/alias_index.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/resolver/alias_index.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/connectors/extraction/document_connector.ts::transitive_only": {
+      "issue_id": "test_coverage::src/connectors/extraction/document_connector.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/grounding/worlddb_adapter.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/grounding/worlddb_adapter.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/edges/handlers/supports.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/edges/handlers/supports.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/memory/reconsolidation.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/memory/reconsolidation.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/output/pretty.ts::transitive_only": {
+      "issue_id": "test_coverage::src/cli/output/pretty.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/memory/reflection_builder.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/memory/reflection_builder.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/server/routes/ingest.ts::transitive_only": {
+      "issue_id": "test_coverage::src/server/routes/ingest.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/stores/sqlite/integrity.ts::transitive_only": {
+      "issue_id": "test_coverage::src/stores/sqlite/integrity.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/i18n/transliteration.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/i18n/transliteration.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/mcp/resources/common.ts::transitive_only": {
+      "issue_id": "test_coverage::src/mcp/resources/common.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/embeddings/utility.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/embeddings/utility.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/project/project_context_result.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/project/project_context_result.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/mcp/tools/common.ts::transitive_only": {
+      "issue_id": "test_coverage::src/mcp/tools/common.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/mcp/resources/memory.ts::transitive_only": {
+      "issue_id": "test_coverage::src/mcp/resources/memory.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/server/routes/recall.ts::transitive_only": {
+      "issue_id": "test_coverage::src/server/routes/recall.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/i18n/language_detection.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/i18n/language_detection.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/mcp/prompts/after_coding.ts::transitive_only": {
+      "issue_id": "test_coverage::src/mcp/prompts/after_coding.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/mcp/prompts/common.ts::transitive_only": {
+      "issue_id": "test_coverage::src/mcp/prompts/common.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/recall/hopfield_recall.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/recall/hopfield_recall.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/recall/grounded_recall.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/recall/grounded_recall.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/server/routes/runtime.ts::transitive_only": {
+      "issue_id": "test_coverage::src/server/routes/runtime.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/server/routes/health.ts::transitive_only": {
+      "issue_id": "test_coverage::src/server/routes/health.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/hash/merkle.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/hash/merkle.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/i18n/multilingual_entity_resolver.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/i18n/multilingual_entity_resolver.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/temporal/bitemporal.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/temporal/bitemporal.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/mcp/mcp_server.ts::transitive_only": {
+      "issue_id": "test_coverage::src/mcp/mcp_server.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/connectors/cloud/cloud_connectors.ts::transitive_only": {
+      "issue_id": "test_coverage::src/connectors/cloud/cloud_connectors.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/connectors/domain_mapper.ts::transitive_only": {
+      "issue_id": "test_coverage::src/connectors/domain_mapper.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/connectors/transports/extractors/file_analysis.ts::transitive_only": {
+      "issue_id": "test_coverage::src/connectors/transports/extractors/file_analysis.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/server/middleware/timing.ts::transitive_only": {
+      "issue_id": "test_coverage::src/server/middleware/timing.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/resolver/entity_score.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/resolver/entity_score.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/recall/candidate_selection.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/recall/candidate_selection.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/i18n/multilingual_tokenizer.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/i18n/multilingual_tokenizer.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/resolver/candidate_merge.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/resolver/candidate_merge.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/recall/matrix_fusion.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/recall/matrix_fusion.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/server/middleware/concurrency.ts::transitive_only": {
+      "issue_id": "test_coverage::src/server/middleware/concurrency.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/recall/mode_gates.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/recall/mode_gates.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/math/decay.ts::transitive_only": {
+      "issue_id": "test_coverage::src/core/math/decay.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/server/routes/entities.ts::transitive_only": {
+      "issue_id": "test_coverage::src/server/routes/entities.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/mcp/prompts/before_coding.ts::transitive_only": {
+      "issue_id": "test_coverage::src/mcp/prompts/before_coding.ts::transitive_only",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-transitive_only",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/code/callees.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/code/callees.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/agent/manifest.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/agent/manifest.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/math/surprise.ts::untested_module": {
+      "issue_id": "test_coverage::src/core/math/surprise.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/auth/common.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/auth/common.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/project/project_conventions.ts::untested_module": {
+      "issue_id": "test_coverage::src/core/project/project_conventions.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/porter/filesystem.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/porter/filesystem.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/porter/port.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/porter/port.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/maintenance/reinforce.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/maintenance/reinforce.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/temporal/mvcc.ts::untested_module": {
+      "issue_id": "test_coverage::src/core/temporal/mvcc.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/porter/verify.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/porter/verify.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/users/list.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/users/list.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/session/wiki.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/session/wiki.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/auth/init.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/auth/init.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/session/import.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/session/import.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/index.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/index.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/ingest.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/ingest.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/porter/adapters/opencode.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/porter/adapters/opencode.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/context/project_scope.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/context/project_scope.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/project/tasks.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/project/tasks.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/porter/detect.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/porter/detect.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/porter/preview.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/porter/preview.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/migration/migration_report.ts::untested_module": {
+      "issue_id": "test_coverage::src/core/migration/migration_report.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/session/discover.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/session/discover.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/maintenance/decay.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/maintenance/decay.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/skill/create.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/skill/create.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/asset/govern.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/asset/govern.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/spaces/list.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/spaces/list.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/output/progress.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/output/progress.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/status.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/status.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/agent/remember_failure.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/agent/remember_failure.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/doctor.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/doctor.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/tokens/create.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/tokens/create.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/porter/detect.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/porter/detect.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/teams/list.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/teams/list.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/porter/wiki.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/porter/wiki.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/code/impact.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/code/impact.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/teams/disable.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/teams/disable.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/timeline.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/timeline.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/math/contradiction.ts::untested_module": {
+      "issue_id": "test_coverage::src/core/math/contradiction.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/migrate.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/migrate.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/migration/legacy_cleaner.ts::untested_module": {
+      "issue_id": "test_coverage::src/core/migration/legacy_cleaner.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/agent/after_run.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/agent/after_run.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/porter/tui.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/porter/tui.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/project/conflicts.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/project/conflicts.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/teams/remove.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/teams/remove.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/auth/status.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/auth/status.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/connectors/status.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/connectors/status.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/code/search.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/code/search.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/porter/orchestrator.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/porter/orchestrator.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/project/handoff.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/project/handoff.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/porter/adapters/deepseek_harness.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/porter/adapters/deepseek_harness.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/init.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/init.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/output/utility_window.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/output/utility_window.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/agent/context.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/agent/context.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/memory/list.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/memory/list.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/asset/list.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/asset/list.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/users/create.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/users/create.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/server/index.ts::untested_module": {
+      "issue_id": "test_coverage::src/server/index.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/temporal/interval_algebra.ts::untested_module": {
+      "issue_id": "test_coverage::src/core/temporal/interval_algebra.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/skill/archive.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/skill/archive.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/tokens/revoke.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/tokens/revoke.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/skill/match.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/skill/match.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/asset/common.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/asset/common.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/connectors/provenance_mapper.ts::untested_module": {
+      "issue_id": "test_coverage::src/core/connectors/provenance_mapper.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/code/callers.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/code/callers.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/project/decisions.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/project/decisions.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/explain.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/explain.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/skill/bind.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/skill/bind.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/project/context.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/project/context.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/porter/adapters/copilot_chat.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/porter/adapters/copilot_chat.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/output/empty_state.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/output/empty_state.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/migration/legacy_reader.ts::untested_module": {
+      "issue_id": "test_coverage::src/core/migration/legacy_reader.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/mcp/transports/http.ts::untested_module": {
+      "issue_id": "test_coverage::src/mcp/transports/http.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/migration/legacy_mapper.ts::untested_module": {
+      "issue_id": "test_coverage::src/core/migration/legacy_mapper.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/skill/list.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/skill/list.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/users/disable.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/users/disable.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/porter/adapters/codex.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/porter/adapters/codex.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/porter/adapters/gemini_cli.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/porter/adapters/gemini_cli.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/recall.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/recall.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/answering/evidence_reader.ts::untested_module": {
+      "issue_id": "test_coverage::src/answering/evidence_reader.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/porter/common.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/porter/common.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/bench.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/bench.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/output/tree.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/output/tree.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/main.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/main.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/porter/adapters/shared.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/porter/adapters/shared.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/connectors/sync.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/connectors/sync.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/connectors/rate_limit.ts::untested_module": {
+      "issue_id": "test_coverage::src/core/connectors/rate_limit.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/teams/add.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/teams/add.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/output/spinner.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/output/spinner.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/asset/loadout.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/asset/loadout.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/project/init.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/project/init.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/porter/adapters/claude_code.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/porter/adapters/claude_code.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/core/math/evidence.ts::untested_module": {
+      "issue_id": "test_coverage::src/core/math/evidence.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/connectors/list.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/connectors/list.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/tokens/list.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/tokens/list.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/connectors/add.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/connectors/add.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/agent/preflight.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/agent/preflight.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/asset/register.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/asset/register.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/memory/summary.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/memory/summary.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/teams/create.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/teams/create.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/serve.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/serve.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/theme/icons.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/theme/icons.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/session/list.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/session/list.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/commands/auth/logout.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/commands/auth/logout.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/porter/adapters/cline.ts::untested_module": {
+      "issue_id": "test_coverage::src/cli/porter/adapters/cline.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/mcp/tools/timeline.ts::untested_module": {
+      "issue_id": "test_coverage::src/mcp/tools/timeline.ts::untested_module",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/theme/badges.ts::untested_critical": {
+      "issue_id": "test_coverage::src/cli/theme/badges.ts::untested_critical",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_critical",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "test_coverage::src/cli/output/table.ts::untested_critical": {
+      "issue_id": "test_coverage::src/cli/output/table.ts::untested_critical",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/test_coverage-untested_critical",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "security::src/cli/commands/connectors/add.ts::security::json_parse_unguarded::src/cli/commands/connectors/add.ts::32": {
+      "issue_id": "security::src/cli/commands/connectors/add.ts::security::json_parse_unguarded::src/cli/commands/connectors/add.ts::32",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/security-json_parse_unguarded",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "security::src/cli/commands/session/import.ts::security::json_parse_unguarded::src/cli/commands/session/import.ts::26": {
+      "issue_id": "security::src/cli/commands/session/import.ts::security::json_parse_unguarded::src/cli/commands/session/import.ts::26",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/security-json_parse_unguarded",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "security::src/cli/context/config_loader.ts::security::json_parse_unguarded::src/cli/context/config_loader.ts::64": {
+      "issue_id": "security::src/cli/context/config_loader.ts::security::json_parse_unguarded::src/cli/context/config_loader.ts::64",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/security-json_parse_unguarded",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "security::src/cli/porter/adapters/claude_code.ts::security::json_parse_unguarded::src/cli/porter/adapters/claude_code.ts::60": {
+      "issue_id": "security::src/cli/porter/adapters/claude_code.ts::security::json_parse_unguarded::src/cli/porter/adapters/claude_code.ts::60",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/security-json_parse_unguarded",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "security::src/cli/porter/adapters/cline.ts::security::json_parse_unguarded::src/cli/porter/adapters/cline.ts::29": {
+      "issue_id": "security::src/cli/porter/adapters/cline.ts::security::json_parse_unguarded::src/cli/porter/adapters/cline.ts::29",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/security-json_parse_unguarded",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "security::src/cli/porter/adapters/codex.ts::security::json_parse_unguarded::src/cli/porter/adapters/codex.ts::43": {
+      "issue_id": "security::src/cli/porter/adapters/codex.ts::security::json_parse_unguarded::src/cli/porter/adapters/codex.ts::43",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/security-json_parse_unguarded",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "security::src/cli/porter/adapters/copilot_chat.ts::security::json_parse_unguarded::src/cli/porter/adapters/copilot_chat.ts::33": {
+      "issue_id": "security::src/cli/porter/adapters/copilot_chat.ts::security::json_parse_unguarded::src/cli/porter/adapters/copilot_chat.ts::33",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/security-json_parse_unguarded",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "security::src/cli/porter/adapters/deepseek_harness.ts::security::json_parse_unguarded::src/cli/porter/adapters/deepseek_harness.ts::27": {
+      "issue_id": "security::src/cli/porter/adapters/deepseek_harness.ts::security::json_parse_unguarded::src/cli/porter/adapters/deepseek_harness.ts::27",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/security-json_parse_unguarded",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "security::src/cli/porter/adapters/gemini_cli.ts::security::json_parse_unguarded::src/cli/porter/adapters/gemini_cli.ts::27": {
+      "issue_id": "security::src/cli/porter/adapters/gemini_cli.ts::security::json_parse_unguarded::src/cli/porter/adapters/gemini_cli.ts::27",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/security-json_parse_unguarded",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "security::src/cli/porter/adapters/opencode.ts::security::json_parse_unguarded::src/cli/porter/adapters/opencode.ts::31": {
+      "issue_id": "security::src/cli/porter/adapters/opencode.ts::security::json_parse_unguarded::src/cli/porter/adapters/opencode.ts::31",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/security-json_parse_unguarded",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "security::src/core/math/count_min.ts::security::json_parse_unguarded::src/core/math/count_min.ts::156": {
+      "issue_id": "security::src/core/math/count_min.ts::security::json_parse_unguarded::src/core/math/count_min.ts::156",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/security-json_parse_unguarded",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "security::src/core/math/frequent_directions.ts::security::json_parse_unguarded::src/core/math/frequent_directions.ts::207": {
+      "issue_id": "security::src/core/math/frequent_directions.ts::security::json_parse_unguarded::src/core/math/frequent_directions.ts::207",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/security-json_parse_unguarded",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "security::src/core/math/oja.ts::security::json_parse_unguarded::src/core/math/oja.ts::121": {
+      "issue_id": "security::src/core/math/oja.ts::security::json_parse_unguarded::src/core/math/oja.ts::121",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/security-json_parse_unguarded",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "security::src/core/math/sketches.ts::security::json_parse_unguarded::src/core/math/sketches.ts::252": {
+      "issue_id": "security::src/core/math/sketches.ts::security::json_parse_unguarded::src/core/math/sketches.ts::252",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/security-json_parse_unguarded",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "security::src/core/migration/legacy_cleaner.ts::security::json_parse_unguarded::src/core/migration/legacy_cleaner.ts::61": {
+      "issue_id": "security::src/core/migration/legacy_cleaner.ts::security::json_parse_unguarded::src/core/migration/legacy_cleaner.ts::61",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/security-json_parse_unguarded",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "security::src/core/migration/legacy_cleaner.ts::security::json_parse_unguarded::src/core/migration/legacy_cleaner.ts::67": {
+      "issue_id": "security::src/core/migration/legacy_cleaner.ts::security::json_parse_unguarded::src/core/migration/legacy_cleaner.ts::67",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/security-json_parse_unguarded",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "security::src/stores/sqlite/integrity.ts::security::json_parse_unguarded::src/stores/sqlite/integrity.ts::68": {
+      "issue_id": "security::src/stores/sqlite/integrity.ts::security::json_parse_unguarded::src/stores/sqlite/integrity.ts::68",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/security-json_parse_unguarded",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    },
+    "security::src/stores/sqlite/sqlite_store.ts::security::json_parse_unguarded::src/stores/sqlite/sqlite_store.ts::49": {
+      "issue_id": "security::src/stores/sqlite/sqlite_store.ts::security::json_parse_unguarded::src/stores/sqlite/sqlite_store.ts::49",
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "cluster": "auto/security-json_parse_unguarded",
+      "updated_at": "2026-12-03T14:04:51+00:00"
+    }
+  },
+  "clusters": {
+    "auto/logs": {
+      "name": "auto/logs",
+      "description": "Remove 2 logs issues",
+      "issue_ids": [
+        "logs::src/server/app.ts::longmemory",
+        "logs::src/server/config.ts::longmemory"
+      ],
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "updated_at": "2026-12-03T14:04:51+00:00",
+      "auto": true,
+      "cluster_key": "auto::logs",
+      "action": "desloppify autofix debug-logs --dry-run",
+      "execution_status": "active",
+      "user_modified": false,
+      "action_type": "auto_fix",
+      "execution_policy": "ephemeral_autopromote"
+    },
+    "auto/unused": {
+      "name": "auto/unused",
+      "description": "Remove 10 unused issues",
+      "issue_ids": [
+        "unused::src/cli/client/client_config.test.ts::readFileSync:16",
+        "unused::src/cli/commands/auth/login.test.ts::Server:16",
+        "unused::src/cli/commands/auth/session.test.ts::writeFileSync:17",
+        "unused::src/cli/commands/auth/session.test.ts::request:77",
+        "unused::src/cli/commands/mcp.test.ts::request:136",
+        "unused::src/cli/output/utility_window.ts::visible_length:17",
+        "unused::src/core/edges/edge_context.ts::clamp01:27",
+        "unused::src/core/memory/consolidation.ts::now:80",
+        "unused::src/core/recall/historical_recall.ts::HydroNode:17",
+        "unused::src/mcp/transports/remote_proxy.test.ts::Tool:14"
+      ],
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "updated_at": "2026-12-03T14:04:51+00:00",
+      "auto": true,
+      "cluster_key": "auto::unused",
+      "action": "desloppify autofix unused-imports --dry-run",
+      "execution_status": "active",
+      "user_modified": false,
+      "action_type": "auto_fix",
+      "execution_policy": "ephemeral_autopromote"
+    },
+    "auto/deprecated": {
+      "name": "auto/deprecated",
+      "description": "Fix 2 deprecated issues",
+      "issue_ids": [
+        "deprecated::src/core/project/project_assets.ts::visibilities",
+        "deprecated::src/core/project/project_assets.ts::memory_asset_visibility"
+      ],
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "updated_at": "2026-12-03T14:04:51+00:00",
+      "auto": true,
+      "cluster_key": "detector::deprecated",
+      "action": "remove deprecated symbols or migrate callers",
+      "execution_status": "review",
+      "user_modified": false,
+      "action_type": "manual_fix",
+      "execution_policy": "planned_only"
+    },
+    "auto/test_coverage-transitive_only": {
+      "name": "auto/test_coverage-transitive_only",
+      "description": "Fix 172 test coverage issues",
+      "issue_ids": [
+        "test_coverage::src/core/connectors/sync_cursor.ts::transitive_only",
+        "test_coverage::src/connectors/docs/docs_mapper.ts::transitive_only",
+        "test_coverage::src/core/i18n/script_detection.ts::transitive_only",
+        "test_coverage::src/core/edges/edge_context.ts::transitive_only",
+        "test_coverage::src/core/recall/strict_recall.ts::transitive_only",
+        "test_coverage::src/core/engine/perception_parser.ts::transitive_only",
+        "test_coverage::src/connectors/service_catalog.ts::transitive_only",
+        "test_coverage::src/core/edges/edge_runtime.ts::transitive_only",
+        "test_coverage::src/connectors/github/github_connector.ts::transitive_only",
+        "test_coverage::src/mcp/security/audit.ts::transitive_only",
+        "test_coverage::src/connectors/transports/web.ts::transitive_only",
+        "test_coverage::src/core/i18n/locale_context.ts::transitive_only",
+        "test_coverage::src/core/recall/recall_planner.ts::transitive_only",
+        "test_coverage::src/core/math/activation.ts::transitive_only",
+        "test_coverage::src/core/worlds/world_contracts.ts::transitive_only",
+        "test_coverage::src/core/hash/content_hash.ts::transitive_only",
+        "test_coverage::src/mcp/tools/list_spaces.ts::transitive_only",
+        "test_coverage::src/core/embeddings/providers.ts::transitive_only",
+        "test_coverage::src/core/i18n/normalization.ts::transitive_only",
+        "test_coverage::src/core/memory/working_memory.ts::transitive_only",
+        "test_coverage::src/server/routes/timeline.ts::transitive_only",
+        "test_coverage::src/connectors/transports/rest.ts::transitive_only",
+        "test_coverage::src/core/types/node_state.ts::transitive_only",
+        "test_coverage::src/server/middleware/cors.ts::transitive_only",
+        "test_coverage::src/core/edges/handlers/grounds.ts::transitive_only",
+        "test_coverage::src/mcp/prompts/project_handoff.ts::transitive_only",
+        "test_coverage::src/connectors/configurable_connector.ts::transitive_only",
+        "test_coverage::src/core/project/project_recall.ts::transitive_only",
+        "test_coverage::src/connectors/cloud/cloud_transports.ts::transitive_only",
+        "test_coverage::src/server/routes/worlds.ts::transitive_only",
+        "test_coverage::src/mcp/resources/entity.ts::transitive_only",
+        "test_coverage::src/connectors/transports/filesystem.ts::transitive_only",
+        "test_coverage::src/server/routes/explain.ts::transitive_only",
+        "test_coverage::src/core/memory/durable_graph.ts::transitive_only",
+        "test_coverage::src/core/types/provenance.ts::transitive_only",
+        "test_coverage::src/core/project/project_context.ts::transitive_only",
+        "test_coverage::src/server/routes/whoami.ts::transitive_only",
+        "test_coverage::src/connectors/transports/github.ts::transitive_only",
+        "test_coverage::src/core/edges/handlers/semantic_shift.ts::transitive_only",
+        "test_coverage::src/core/resolver/entity_candidate_index.ts::transitive_only",
+        "test_coverage::src/core/project/project_event_text.ts::transitive_only",
+        "test_coverage::src/mcp/resources/projects.ts::transitive_only",
+        "test_coverage::src/core/project/project_sessions.ts::transitive_only",
+        "test_coverage::src/core/math/count_min.ts::transitive_only",
+        "test_coverage::src/cli/output/panel.ts::transitive_only",
+        "test_coverage::src/core/math/oja.ts::transitive_only",
+        "test_coverage::src/mcp/resources/world.ts::transitive_only",
+        "test_coverage::src/core/resolver/entity_resolver.ts::transitive_only",
+        "test_coverage::src/core/memory/procedure_builder.ts::transitive_only",
+        "test_coverage::src/core/grounding/grounding_score.ts::transitive_only",
+        "test_coverage::src/connectors/extraction/document_transport.ts::transitive_only",
+        "test_coverage::src/core/recall/evidence.ts::transitive_only",
+        "test_coverage::src/connectors/local/local_file_connector.ts::transitive_only",
+        "test_coverage::src/core/recall/timeline_builder.ts::transitive_only",
+        "test_coverage::src/core/worlds/world_embedding.ts::transitive_only",
+        "test_coverage::src/cli/output/errors.ts::transitive_only",
+        "test_coverage::src/connectors/youtube/youtube_connector.ts::transitive_only",
+        "test_coverage::src/cli/client/whoami.ts::transitive_only",
+        "test_coverage::src/mcp/prompts/debug_session.ts::transitive_only",
+        "test_coverage::src/server/middleware/rate_limit.ts::transitive_only",
+        "test_coverage::src/core/recall/contract_gate.ts::transitive_only",
+        "test_coverage::src/core/math/utility.ts::transitive_only",
+        "test_coverage::src/core/hash/canonical_json.ts::transitive_only",
+        "test_coverage::src/connectors/transports/extractors/language.ts::transitive_only",
+        "test_coverage::src/server/routes/default_permission.ts::transitive_only",
+        "test_coverage::src/core/recall/rerank.ts::transitive_only",
+        "test_coverage::src/core/connectors/connector_ingest.ts::transitive_only",
+        "test_coverage::src/connectors/local/markdown_parser.ts::transitive_only",
+        "test_coverage::src/core/grounding/resonance.ts::transitive_only",
+        "test_coverage::src/mcp/tools/explain.ts::transitive_only",
+        "test_coverage::src/core/recall/evidence_selection.ts::transitive_only",
+        "test_coverage::src/core/engine/claim_extractor.ts::transitive_only",
+        "test_coverage::src/core/engine/ingest_transaction.ts::transitive_only",
+        "test_coverage::src/core/worlds/world_composer.ts::transitive_only",
+        "test_coverage::src/connectors/github/github_mapper.ts::transitive_only",
+        "test_coverage::src/connectors/youtube/youtube_mapper.ts::transitive_only",
+        "test_coverage::src/core/engine/facet_extractor.ts::transitive_only",
+        "test_coverage::src/core/edges/handlers/supersedes.ts::transitive_only",
+        "test_coverage::src/core/project/project_decisions.ts::transitive_only",
+        "test_coverage::src/core/recall/historical_recall.ts::transitive_only",
+        "test_coverage::src/cli/output/json.ts::transitive_only",
+        "test_coverage::src/core/resolver/semantic_drift.ts::transitive_only",
+        "test_coverage::src/cli/theme/colors.ts::transitive_only",
+        "test_coverage::src/mcp/security/permissions.ts::transitive_only",
+        "test_coverage::src/core/memory/decay_engine.ts::transitive_only",
+        "test_coverage::src/core/recall/scoring.ts::transitive_only",
+        "test_coverage::src/core/types/recall_mode.ts::transitive_only",
+        "test_coverage::src/mcp/tools/who_am_i.ts::transitive_only",
+        "test_coverage::src/core/i18n/crosslingual_recall.ts::transitive_only",
+        "test_coverage::src/core/invariants.ts::transitive_only",
+        "test_coverage::src/connectors/adapter_connector.ts::transitive_only",
+        "test_coverage::src/mcp/prompts/architecture_context.ts::transitive_only",
+        "test_coverage::src/connectors/web/website_connector.ts::transitive_only",
+        "test_coverage::src/stores/sqlite/queries.ts::transitive_only",
+        "test_coverage::src/core/edges/handlers/same_as.ts::transitive_only",
+        "test_coverage::src/core/recall/context_builder.ts::transitive_only",
+        "test_coverage::src/core/math/frequent_directions.ts::transitive_only",
+        "test_coverage::src/core/i18n/multilingual_embeddings.ts::transitive_only",
+        "test_coverage::src/connectors/plan_helpers.ts::transitive_only",
+        "test_coverage::src/core/recall/recall_text.ts::transitive_only",
+        "test_coverage::src/core/project/project_ingest.ts::transitive_only",
+        "test_coverage::src/connectors/extraction/content_extractor.ts::transitive_only",
+        "test_coverage::src/mcp/tools/manage_asset.ts::transitive_only",
+        "test_coverage::src/core/project/project_tasks.ts::transitive_only",
+        "test_coverage::src/core/project/project_agent_manifest.ts::transitive_only",
+        "test_coverage::src/mcp/schemas/resource_schemas.ts::transitive_only",
+        "test_coverage::src/stores/index.ts::transitive_only",
+        "test_coverage::src/connectors/mock_connector.ts::transitive_only",
+        "test_coverage::src/core/recall/activation_spread.ts::transitive_only",
+        "test_coverage::src/core/project/project_code_index.ts::transitive_only",
+        "test_coverage::src/server/middleware/auth.ts::transitive_only",
+        "test_coverage::src/connectors/local/markdown_connector.ts::transitive_only",
+        "test_coverage::src/core/recall/response.ts::transitive_only",
+        "test_coverage::src/core/edges/edge_registry.ts::transitive_only",
+        "test_coverage::src/stores/sqlite/migrations.ts::transitive_only",
+        "test_coverage::src/core/edges/handlers/contradicts.ts::transitive_only",
+        "test_coverage::src/core/edges/handlers/derived_from.ts::transitive_only",
+        "test_coverage::src/core/memory/pattern_detector.ts::transitive_only",
+        "test_coverage::src/cli/context/cwd_project.ts::transitive_only",
+        "test_coverage::src/mcp/tools/sync_connector.ts::transitive_only",
+        "test_coverage::src/mcp/schemas/tool_schemas.ts::transitive_only",
+        "test_coverage::src/core/recall/subject_relevance.ts::transitive_only",
+        "test_coverage::src/connectors/transports/base.ts::transitive_only",
+        "test_coverage::src/mcp/transports/stdio.ts::transitive_only",
+        "test_coverage::src/connectors/docs/docs_connector.ts::transitive_only",
+        "test_coverage::src/core/memory/consolidation.ts::transitive_only",
+        "test_coverage::src/server/routes/stats.ts::transitive_only",
+        "test_coverage::src/core/engine/ingest_engine.ts::transitive_only",
+        "test_coverage::src/core/edges/handlers/contains.ts::transitive_only",
+        "test_coverage::src/cli/theme/layout.ts::transitive_only",
+        "test_coverage::src/server/middleware/telemetry.ts::transitive_only",
+        "test_coverage::src/core/resolver/alias_index.ts::transitive_only",
+        "test_coverage::src/connectors/extraction/document_connector.ts::transitive_only",
+        "test_coverage::src/core/grounding/worlddb_adapter.ts::transitive_only",
+        "test_coverage::src/core/edges/handlers/supports.ts::transitive_only",
+        "test_coverage::src/core/memory/reconsolidation.ts::transitive_only",
+        "test_coverage::src/cli/output/pretty.ts::transitive_only",
+        "test_coverage::src/core/memory/reflection_builder.ts::transitive_only",
+        "test_coverage::src/server/routes/ingest.ts::transitive_only",
+        "test_coverage::src/stores/sqlite/integrity.ts::transitive_only",
+        "test_coverage::src/core/i18n/transliteration.ts::transitive_only",
+        "test_coverage::src/mcp/resources/common.ts::transitive_only",
+        "test_coverage::src/core/embeddings/utility.ts::transitive_only",
+        "test_coverage::src/core/project/project_context_result.ts::transitive_only",
+        "test_coverage::src/mcp/tools/common.ts::transitive_only",
+        "test_coverage::src/mcp/resources/memory.ts::transitive_only",
+        "test_coverage::src/server/routes/recall.ts::transitive_only",
+        "test_coverage::src/core/i18n/language_detection.ts::transitive_only",
+        "test_coverage::src/mcp/prompts/after_coding.ts::transitive_only",
+        "test_coverage::src/mcp/prompts/common.ts::transitive_only",
+        "test_coverage::src/core/recall/hopfield_recall.ts::transitive_only",
+        "test_coverage::src/core/recall/grounded_recall.ts::transitive_only",
+        "test_coverage::src/server/routes/runtime.ts::transitive_only",
+        "test_coverage::src/server/routes/health.ts::transitive_only",
+        "test_coverage::src/core/hash/merkle.ts::transitive_only",
+        "test_coverage::src/core/i18n/multilingual_entity_resolver.ts::transitive_only",
+        "test_coverage::src/core/temporal/bitemporal.ts::transitive_only",
+        "test_coverage::src/mcp/mcp_server.ts::transitive_only",
+        "test_coverage::src/connectors/cloud/cloud_connectors.ts::transitive_only",
+        "test_coverage::src/connectors/domain_mapper.ts::transitive_only",
+        "test_coverage::src/connectors/transports/extractors/file_analysis.ts::transitive_only",
+        "test_coverage::src/server/middleware/timing.ts::transitive_only",
+        "test_coverage::src/core/resolver/entity_score.ts::transitive_only",
+        "test_coverage::src/core/recall/candidate_selection.ts::transitive_only",
+        "test_coverage::src/core/i18n/multilingual_tokenizer.ts::transitive_only",
+        "test_coverage::src/core/resolver/candidate_merge.ts::transitive_only",
+        "test_coverage::src/core/recall/matrix_fusion.ts::transitive_only",
+        "test_coverage::src/server/middleware/concurrency.ts::transitive_only",
+        "test_coverage::src/core/recall/mode_gates.ts::transitive_only",
+        "test_coverage::src/core/math/decay.ts::transitive_only",
+        "test_coverage::src/server/routes/entities.ts::transitive_only",
+        "test_coverage::src/mcp/prompts/before_coding.ts::transitive_only"
+      ],
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "updated_at": "2026-12-03T14:04:51+00:00",
+      "auto": true,
+      "cluster_key": "detector::test_coverage::transitive_only",
+      "action": "review test coverage gaps",
+      "execution_status": "review",
+      "user_modified": false,
+      "action_type": "refactor",
+      "execution_policy": "planned_only"
+    },
+    "auto/test_coverage-untested_module": {
+      "name": "auto/test_coverage-untested_module",
+      "description": "Fix 106 test coverage issues",
+      "issue_ids": [
+        "test_coverage::src/cli/commands/code/callees.ts::untested_module",
+        "test_coverage::src/cli/commands/agent/manifest.ts::untested_module",
+        "test_coverage::src/core/math/surprise.ts::untested_module",
+        "test_coverage::src/cli/commands/auth/common.ts::untested_module",
+        "test_coverage::src/core/project/project_conventions.ts::untested_module",
+        "test_coverage::src/cli/porter/filesystem.ts::untested_module",
+        "test_coverage::src/cli/commands/porter/port.ts::untested_module",
+        "test_coverage::src/cli/commands/maintenance/reinforce.ts::untested_module",
+        "test_coverage::src/core/temporal/mvcc.ts::untested_module",
+        "test_coverage::src/cli/commands/porter/verify.ts::untested_module",
+        "test_coverage::src/cli/commands/users/list.ts::untested_module",
+        "test_coverage::src/cli/commands/session/wiki.ts::untested_module",
+        "test_coverage::src/cli/commands/auth/init.ts::untested_module",
+        "test_coverage::src/cli/commands/session/import.ts::untested_module",
+        "test_coverage::src/cli/index.ts::untested_module",
+        "test_coverage::src/cli/commands/ingest.ts::untested_module",
+        "test_coverage::src/cli/porter/adapters/opencode.ts::untested_module",
+        "test_coverage::src/cli/context/project_scope.ts::untested_module",
+        "test_coverage::src/cli/commands/project/tasks.ts::untested_module",
+        "test_coverage::src/cli/commands/porter/detect.ts::untested_module",
+        "test_coverage::src/cli/porter/preview.ts::untested_module",
+        "test_coverage::src/core/migration/migration_report.ts::untested_module",
+        "test_coverage::src/cli/commands/session/discover.ts::untested_module",
+        "test_coverage::src/cli/commands/maintenance/decay.ts::untested_module",
+        "test_coverage::src/cli/commands/skill/create.ts::untested_module",
+        "test_coverage::src/cli/commands/asset/govern.ts::untested_module",
+        "test_coverage::src/cli/commands/spaces/list.ts::untested_module",
+        "test_coverage::src/cli/output/progress.ts::untested_module",
+        "test_coverage::src/cli/commands/status.ts::untested_module",
+        "test_coverage::src/cli/commands/agent/remember_failure.ts::untested_module",
+        "test_coverage::src/cli/commands/doctor.ts::untested_module",
+        "test_coverage::src/cli/commands/tokens/create.ts::untested_module",
+        "test_coverage::src/cli/porter/detect.ts::untested_module",
+        "test_coverage::src/cli/commands/teams/list.ts::untested_module",
+        "test_coverage::src/cli/porter/wiki.ts::untested_module",
+        "test_coverage::src/cli/commands/code/impact.ts::untested_module",
+        "test_coverage::src/cli/commands/teams/disable.ts::untested_module",
+        "test_coverage::src/cli/commands/timeline.ts::untested_module",
+        "test_coverage::src/core/math/contradiction.ts::untested_module",
+        "test_coverage::src/cli/commands/migrate.ts::untested_module",
+        "test_coverage::src/core/migration/legacy_cleaner.ts::untested_module",
+        "test_coverage::src/cli/commands/agent/after_run.ts::untested_module",
+        "test_coverage::src/cli/commands/porter/tui.ts::untested_module",
+        "test_coverage::src/cli/commands/project/conflicts.ts::untested_module",
+        "test_coverage::src/cli/commands/teams/remove.ts::untested_module",
+        "test_coverage::src/cli/commands/auth/status.ts::untested_module",
+        "test_coverage::src/cli/commands/connectors/status.ts::untested_module",
+        "test_coverage::src/cli/commands/code/search.ts::untested_module",
+        "test_coverage::src/cli/porter/orchestrator.ts::untested_module",
+        "test_coverage::src/cli/commands/project/handoff.ts::untested_module",
+        "test_coverage::src/cli/porter/adapters/deepseek_harness.ts::untested_module",
+        "test_coverage::src/cli/commands/init.ts::untested_module",
+        "test_coverage::src/cli/output/utility_window.ts::untested_module",
+        "test_coverage::src/cli/commands/agent/context.ts::untested_module",
+        "test_coverage::src/cli/commands/memory/list.ts::untested_module",
+        "test_coverage::src/cli/commands/asset/list.ts::untested_module",
+        "test_coverage::src/cli/commands/users/create.ts::untested_module",
+        "test_coverage::src/server/index.ts::untested_module",
+        "test_coverage::src/core/temporal/interval_algebra.ts::untested_module",
+        "test_coverage::src/cli/commands/skill/archive.ts::untested_module",
+        "test_coverage::src/cli/commands/tokens/revoke.ts::untested_module",
+        "test_coverage::src/cli/commands/skill/match.ts::untested_module",
+        "test_coverage::src/cli/commands/asset/common.ts::untested_module",
+        "test_coverage::src/core/connectors/provenance_mapper.ts::untested_module",
+        "test_coverage::src/cli/commands/code/callers.ts::untested_module",
+        "test_coverage::src/cli/commands/project/decisions.ts::untested_module",
+        "test_coverage::src/cli/commands/explain.ts::untested_module",
+        "test_coverage::src/cli/commands/skill/bind.ts::untested_module",
+        "test_coverage::src/cli/commands/project/context.ts::untested_module",
+        "test_coverage::src/cli/porter/adapters/copilot_chat.ts::untested_module",
+        "test_coverage::src/cli/output/empty_state.ts::untested_module",
+        "test_coverage::src/core/migration/legacy_reader.ts::untested_module",
+        "test_coverage::src/mcp/transports/http.ts::untested_module",
+        "test_coverage::src/core/migration/legacy_mapper.ts::untested_module",
+        "test_coverage::src/cli/commands/skill/list.ts::untested_module",
+        "test_coverage::src/cli/commands/users/disable.ts::untested_module",
+        "test_coverage::src/cli/porter/adapters/codex.ts::untested_module",
+        "test_coverage::src/cli/porter/adapters/gemini_cli.ts::untested_module",
+        "test_coverage::src/cli/commands/recall.ts::untested_module",
+        "test_coverage::src/answering/evidence_reader.ts::untested_module",
+        "test_coverage::src/cli/commands/porter/common.ts::untested_module",
+        "test_coverage::src/cli/commands/bench.ts::untested_module",
+        "test_coverage::src/cli/output/tree.ts::untested_module",
+        "test_coverage::src/cli/main.ts::untested_module",
+        "test_coverage::src/cli/porter/adapters/shared.ts::untested_module",
+        "test_coverage::src/cli/commands/connectors/sync.ts::untested_module",
+        "test_coverage::src/core/connectors/rate_limit.ts::untested_module",
+        "test_coverage::src/cli/commands/teams/add.ts::untested_module",
+        "test_coverage::src/cli/output/spinner.ts::untested_module",
+        "test_coverage::src/cli/commands/asset/loadout.ts::untested_module",
+        "test_coverage::src/cli/commands/project/init.ts::untested_module",
+        "test_coverage::src/cli/porter/adapters/claude_code.ts::untested_module",
+        "test_coverage::src/core/math/evidence.ts::untested_module",
+        "test_coverage::src/cli/commands/connectors/list.ts::untested_module",
+        "test_coverage::src/cli/commands/tokens/list.ts::untested_module",
+        "test_coverage::src/cli/commands/connectors/add.ts::untested_module",
+        "test_coverage::src/cli/commands/agent/preflight.ts::untested_module",
+        "test_coverage::src/cli/commands/asset/register.ts::untested_module",
+        "test_coverage::src/cli/commands/memory/summary.ts::untested_module",
+        "test_coverage::src/cli/commands/teams/create.ts::untested_module",
+        "test_coverage::src/cli/commands/serve.ts::untested_module",
+        "test_coverage::src/cli/theme/icons.ts::untested_module",
+        "test_coverage::src/cli/commands/session/list.ts::untested_module",
+        "test_coverage::src/cli/commands/auth/logout.ts::untested_module",
+        "test_coverage::src/cli/porter/adapters/cline.ts::untested_module",
+        "test_coverage::src/mcp/tools/timeline.ts::untested_module"
+      ],
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "updated_at": "2026-12-03T14:04:51+00:00",
+      "auto": true,
+      "cluster_key": "detector::test_coverage::untested_module",
+      "action": "review test coverage gaps",
+      "execution_status": "review",
+      "user_modified": false,
+      "action_type": "refactor",
+      "execution_policy": "planned_only"
+    },
+    "auto/test_coverage-untested_critical": {
+      "name": "auto/test_coverage-untested_critical",
+      "description": "Fix 2 test coverage issues",
+      "issue_ids": [
+        "test_coverage::src/cli/theme/badges.ts::untested_critical",
+        "test_coverage::src/cli/output/table.ts::untested_critical"
+      ],
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "updated_at": "2026-12-03T14:04:51+00:00",
+      "auto": true,
+      "cluster_key": "detector::test_coverage::untested_critical",
+      "action": "review test coverage gaps",
+      "execution_status": "review",
+      "user_modified": false,
+      "action_type": "refactor",
+      "execution_policy": "planned_only"
+    },
+    "auto/security-json_parse_unguarded": {
+      "name": "auto/security-json_parse_unguarded",
+      "description": "Fix 18 security issues",
+      "issue_ids": [
+        "security::src/cli/commands/connectors/add.ts::security::json_parse_unguarded::src/cli/commands/connectors/add.ts::32",
+        "security::src/cli/commands/session/import.ts::security::json_parse_unguarded::src/cli/commands/session/import.ts::26",
+        "security::src/cli/context/config_loader.ts::security::json_parse_unguarded::src/cli/context/config_loader.ts::64",
+        "security::src/cli/porter/adapters/claude_code.ts::security::json_parse_unguarded::src/cli/porter/adapters/claude_code.ts::60",
+        "security::src/cli/porter/adapters/cline.ts::security::json_parse_unguarded::src/cli/porter/adapters/cline.ts::29",
+        "security::src/cli/porter/adapters/codex.ts::security::json_parse_unguarded::src/cli/porter/adapters/codex.ts::43",
+        "security::src/cli/porter/adapters/copilot_chat.ts::security::json_parse_unguarded::src/cli/porter/adapters/copilot_chat.ts::33",
+        "security::src/cli/porter/adapters/deepseek_harness.ts::security::json_parse_unguarded::src/cli/porter/adapters/deepseek_harness.ts::27",
+        "security::src/cli/porter/adapters/gemini_cli.ts::security::json_parse_unguarded::src/cli/porter/adapters/gemini_cli.ts::27",
+        "security::src/cli/porter/adapters/opencode.ts::security::json_parse_unguarded::src/cli/porter/adapters/opencode.ts::31",
+        "security::src/core/math/count_min.ts::security::json_parse_unguarded::src/core/math/count_min.ts::156",
+        "security::src/core/math/frequent_directions.ts::security::json_parse_unguarded::src/core/math/frequent_directions.ts::207",
+        "security::src/core/math/oja.ts::security::json_parse_unguarded::src/core/math/oja.ts::121",
+        "security::src/core/math/sketches.ts::security::json_parse_unguarded::src/core/math/sketches.ts::252",
+        "security::src/core/migration/legacy_cleaner.ts::security::json_parse_unguarded::src/core/migration/legacy_cleaner.ts::61",
+        "security::src/core/migration/legacy_cleaner.ts::security::json_parse_unguarded::src/core/migration/legacy_cleaner.ts::67",
+        "security::src/stores/sqlite/integrity.ts::security::json_parse_unguarded::src/stores/sqlite/integrity.ts::68",
+        "security::src/stores/sqlite/sqlite_store.ts::security::json_parse_unguarded::src/stores/sqlite/sqlite_store.ts::49"
+      ],
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "updated_at": "2026-12-03T14:04:51+00:00",
+      "auto": true,
+      "cluster_key": "detector::security::json_parse_unguarded",
+      "action": "review and fix security issues",
+      "execution_status": "review",
+      "user_modified": false,
+      "action_type": "manual_fix",
+      "execution_policy": "planned_only"
+    },
+    "auto/initial-review": {
+      "name": "auto/initial-review",
+      "description": "Initial review of 20 unscored subjective dimensions",
+      "issue_ids": [],
+      "created_at": "2026-12-03T14:04:51+00:00",
+      "updated_at": "2026-12-03T14:04:51+00:00",
+      "auto": true,
+      "cluster_key": "subjective::unscored",
+      "action": "desloppify review --prepare --dimensions abstraction_fitness,ai_generated_debt,api_surface_coherence,authorization_consistency,contract_coherence,convention_outlier,cross_module_architecture,dependency_health,design_coherence,error_consistency,high_level_elegance,incomplete_migration,initialization_coupling,logic_clarity,low_level_elegance,mid_level_elegance,naming_quality,package_organization,test_strategy,type_safety",
+      "execution_status": "review",
+      "user_modified": false,
+      "action_type": "manual_fix",
+      "execution_policy": "planned_only"
+    }
+  },
+  "superseded": {},
+  "promoted_ids": [],
+  "plan_start_scores": {
+    "strict": 21.4,
+    "overall": 21.4,
+    "objective": 85.4,
+    "verified": 85.4
+  },
+  "refresh_state": {
+    "_subjective_migration_pruned": true,
+    "lifecycle_phase": "plan",
+    "subjective_review_completed_at_scan_count": 2
+  },
+  "execution_log": [
+    {
+      "timestamp": "2026-12-03T14:04:51+00:00",
+      "action": "sync_subjective",
+      "issue_ids": [],
+      "cluster_name": null,
+      "actor": "system",
+      "note": null,
+      "detail": {
+        "changes": true
+      }
+    },
+    {
+      "timestamp": "2026-12-03T14:04:51+00:00",
+      "action": "auto_cluster",
+      "issue_ids": [],
+      "cluster_name": null,
+      "actor": "system",
+      "note": null,
+      "detail": {
+        "changes": true
+      }
+    },
+    {
+      "timestamp": "2026-12-03T14:04:51+00:00",
+      "action": "sync_lifecycle_phase",
+      "issue_ids": [],
+      "cluster_name": null,
+      "actor": "system",
+      "note": null,
+      "detail": {
+        "phase": "review_initial"
+      }
+    },
+    {
+      "timestamp": "2026-12-03T14:04:51+00:00",
+      "action": "seed_start_scores",
+      "issue_ids": [],
+      "cluster_name": null,
+      "actor": "system",
+      "note": null,
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:08:10+00:00",
+      "action": "review_import_sync",
+      "issue_ids": [],
+      "cluster_name": null,
+      "actor": "system",
+      "note": null,
+      "detail": {
+        "trigger": "review_import",
+        "new_ids": [
+          "review::.::holistic::abstraction_fitness::dead_project_memory_wrappers",
+          "review::.::holistic::abstraction_fitness::unused_memory_store_interface",
+          "review::.::holistic::api_surface_coherence::dead_functional_wrappers_project_memory",
+          "review::.::holistic::api_surface_coherence::dual_cased_factory_exports",
+          "review::.::holistic::api_surface_coherence::recall_query_dual_timestamps",
+          "review::.::holistic::api_surface_coherence::recall_union_return_uncorrelated",
+          "review::.::holistic::api_surface_coherence::wide_positional_context_params",
+          "review::.::holistic::api_surface_coherence::with_helpers_inconsistent_operation_contract",
+          "review::.::holistic::authorization_consistency::mcp_resources_bypass_allowlist_and_audit",
+          "review::.::holistic::authorization_consistency::rest_read_routes_ignore_space_scope",
+          "review::.::holistic::authorization_consistency::rest_reads_skip_node_permission_checks",
+          "review::.::holistic::contract_coherence::recall_union_erased_at_consumers",
+          "review::.::holistic::convention_outlier::connector_camelcase_plugin_api",
+          "review::.::holistic::convention_outlier::core_types_file_dir_collision",
+          "review::.::holistic::convention_outlier::project_memory_camelcase_island",
+          "review::.::holistic::cross_module_architecture::core_project_connector_registry_inversion",
+          "review::.::holistic::cross_module_architecture::integration_context_resolver_duplication",
+          "review::.::holistic::cross_module_architecture::type_level_import_cycles",
+          "review::.::holistic::dependency_health::dashboard_unused_dep_fossil",
+          "review::.::holistic::dependency_health::import_graph_cycles",
+          "review::.::holistic::design_coherence::associative_recall_monolith",
+          "review::.::holistic::design_coherence::dead_project_memory_delegates",
+          "review::.::holistic::design_coherence::duplicated_plan_finalization_tail",
+          "review::.::holistic::error_consistency::audit_outcome_message_regex",
+          "review::.::holistic::error_consistency::mcp_explain_swallows_space_errors",
+          "review::.::holistic::error_consistency::mcp_http_error_leak",
+          "review::.::holistic::error_consistency::ollama_fallback_loses_cause",
+          "review::.::holistic::error_consistency::opencode_discover_swallows_db_errors",
+          "review::.::holistic::error_consistency::sqlite_silent_decode_drops",
+          "review::.::holistic::high_level_elegance::core_types_ts_dead_module",
+          "review::.::holistic::high_level_elegance::mcp_tool_count_doc_drift",
+          "review::.::holistic::high_level_elegance::models_yml_orphaned_config",
+          "review::.::holistic::high_level_elegance::stores_ready_dead_stub",
+          "review::.::holistic::incomplete_migration::duplicate_recall_mode_union",
+          "review::.::holistic::incomplete_migration::stale_core_types_file",
+          "review::.::holistic::initialization_coupling::import_time_token_computation",
+          "review::.::holistic::initialization_coupling::runtime_child_private_field_sharing",
+          "review::.::holistic::logic_clarity::identical_ternary_content_extractor",
+          "review::.::holistic::logic_clarity::identical_ternary_file_analysis",
+          "review::.::holistic::low_level_elegance::associative_recall_monolith",
+          "review::.::holistic::low_level_elegance::mcp_recall_orchestration_duplication",
+          "review::.::holistic::low_level_elegance::porter_jsonl_parsing_divergence",
+          "review::.::holistic::low_level_elegance::sqlite_decode_inconsistency",
+          "review::.::holistic::mid_level_elegance::all_space_fanout_duplicated",
+          "review::.::holistic::mid_level_elegance::audit_outcome_by_message_regex",
+          "review::.::holistic::mid_level_elegance::connector_catalog_dual_source",
+          "review::.::holistic::mid_level_elegance::memory_config_assembly_duplicated",
+          "review::.::holistic::mid_level_elegance::project_memory_pass_through_exports",
+          "review::.::holistic::mid_level_elegance::project_root_predicate_duplicated",
+          "review::.::holistic::naming_quality::can_prefix_returns_object",
+          "review::.::holistic::naming_quality::dual_type_casing_convention",
+          "review::.::holistic::naming_quality::identity_ts_scope_creep",
+          "review::.::holistic::naming_quality::types_ts_vs_types_dir",
+          "review::.::holistic::package_organization::answering_single_file_package",
+          "review::.::holistic::package_organization::connectors_name_collision",
+          "review::.::holistic::package_organization::mcp_tools_flat_mix",
+          "review::.::holistic::package_organization::recall_flat_overload",
+          "review::.::holistic::test_strategy::cli_command_layer_untested",
+          "review::.::holistic::test_strategy::cli_output_rendering_untested",
+          "review::.::holistic::test_strategy::connector_transports_untested",
+          "review::.::holistic::test_strategy::recall_algorithms_no_unit_tests",
+          "review::.::holistic::test_strategy::test_suite_not_in_ci",
+          "review::.::holistic::type_safety::any_typed_embedding_json_boundary",
+          "review::.::holistic::type_safety::as_never_sketch_deserialize",
+          "review::.::holistic::type_safety::badge_name_as_any_bypass",
+          "review::.::holistic::type_safety::dead_divergent_core_types_file",
+          "review::.::holistic::type_safety::duplicate_recall_mode_union",
+          "review::.::holistic::type_safety::facet_names_constant_unused"
+        ],
+        "added_to_queue": [
+          "review::.::holistic::abstraction_fitness::dead_project_memory_wrappers",
+          "review::.::holistic::abstraction_fitness::unused_memory_store_interface",
+          "review::.::holistic::api_surface_coherence::dead_functional_wrappers_project_memory",
+          "review::.::holistic::api_surface_coherence::dual_cased_factory_exports",
+          "review::.::holistic::api_surface_coherence::recall_query_dual_timestamps",
+          "review::.::holistic::api_surface_coherence::recall_union_return_uncorrelated",
+          "review::.::holistic::api_surface_coherence::wide_positional_context_params",
+          "review::.::holistic::api_surface_coherence::with_helpers_inconsistent_operation_contract",
+          "review::.::holistic::authorization_consistency::mcp_resources_bypass_allowlist_and_audit",
+          "review::.::holistic::authorization_consistency::rest_read_routes_ignore_space_scope",
+          "review::.::holistic::authorization_consistency::rest_reads_skip_node_permission_checks",
+          "review::.::holistic::contract_coherence::recall_union_erased_at_consumers",
+          "review::.::holistic::convention_outlier::connector_camelcase_plugin_api",
+          "review::.::holistic::convention_outlier::core_types_file_dir_collision",
+          "review::.::holistic::convention_outlier::project_memory_camelcase_island",
+          "review::.::holistic::cross_module_architecture::core_project_connector_registry_inversion",
+          "review::.::holistic::cross_module_architecture::integration_context_resolver_duplication",
+          "review::.::holistic::cross_module_architecture::type_level_import_cycles",
+          "review::.::holistic::dependency_health::dashboard_unused_dep_fossil",
+          "review::.::holistic::dependency_health::import_graph_cycles",
+          "review::.::holistic::design_coherence::associative_recall_monolith",
+          "review::.::holistic::design_coherence::dead_project_memory_delegates",
+          "review::.::holistic::design_coherence::duplicated_plan_finalization_tail",
+          "review::.::holistic::error_consistency::audit_outcome_message_regex",
+          "review::.::holistic::error_consistency::mcp_explain_swallows_space_errors",
+          "review::.::holistic::error_consistency::mcp_http_error_leak",
+          "review::.::holistic::error_consistency::ollama_fallback_loses_cause",
+          "review::.::holistic::error_consistency::opencode_discover_swallows_db_errors",
+          "review::.::holistic::error_consistency::sqlite_silent_decode_drops",
+          "review::.::holistic::high_level_elegance::core_types_ts_dead_module",
+          "review::.::holistic::high_level_elegance::mcp_tool_count_doc_drift",
+          "review::.::holistic::high_level_elegance::models_yml_orphaned_config",
+          "review::.::holistic::high_level_elegance::stores_ready_dead_stub",
+          "review::.::holistic::incomplete_migration::duplicate_recall_mode_union",
+          "review::.::holistic::incomplete_migration::stale_core_types_file",
+          "review::.::holistic::initialization_coupling::import_time_token_computation",
+          "review::.::holistic::initialization_coupling::runtime_child_private_field_sharing",
+          "review::.::holistic::logic_clarity::identical_ternary_content_extractor",
+          "review::.::holistic::logic_clarity::identical_ternary_file_analysis",
+          "review::.::holistic::low_level_elegance::associative_recall_monolith",
+          "review::.::holistic::low_level_elegance::mcp_recall_orchestration_duplication",
+          "review::.::holistic::low_level_elegance::porter_jsonl_parsing_divergence",
+          "review::.::holistic::low_level_elegance::sqlite_decode_inconsistency",
+          "review::.::holistic::mid_level_elegance::all_space_fanout_duplicated",
+          "review::.::holistic::mid_level_elegance::audit_outcome_by_message_regex",
+          "review::.::holistic::mid_level_elegance::connector_catalog_dual_source",
+          "review::.::holistic::mid_level_elegance::memory_config_assembly_duplicated",
+          "review::.::holistic::mid_level_elegance::project_memory_pass_through_exports",
+          "review::.::holistic::mid_level_elegance::project_root_predicate_duplicated",
+          "review::.::holistic::naming_quality::can_prefix_returns_object",
+          "review::.::holistic::naming_quality::dual_type_casing_convention",
+          "review::.::holistic::naming_quality::identity_ts_scope_creep",
+          "review::.::holistic::naming_quality::types_ts_vs_types_dir",
+          "review::.::holistic::package_organization::answering_single_file_package",
+          "review::.::holistic::package_organization::connectors_name_collision",
+          "review::.::holistic::package_organization::mcp_tools_flat_mix",
+          "review::.::holistic::package_organization::recall_flat_overload",
+          "review::.::holistic::test_strategy::cli_command_layer_untested",
+          "review::.::holistic::test_strategy::cli_output_rendering_untested",
+          "review::.::holistic::test_strategy::connector_transports_untested",
+          "review::.::holistic::test_strategy::recall_algorithms_no_unit_tests",
+          "review::.::holistic::test_strategy::test_suite_not_in_ci",
+          "review::.::holistic::type_safety::any_typed_embedding_json_boundary",
+          "review::.::holistic::type_safety::as_never_sketch_deserialize",
+          "review::.::holistic::type_safety::badge_name_as_any_bypass",
+          "review::.::holistic::type_safety::dead_divergent_core_types_file",
+          "review::.::holistic::type_safety::duplicate_recall_mode_union",
+          "review::.::holistic::type_safety::facet_names_constant_unused"
+        ],
+        "workflow_injected_ids": [],
+        "triage_injected": false,
+        "triage_injected_ids": [],
+        "triage_deferred": false,
+        "diff_new": 68,
+        "diff_reopened": 0,
+        "diff_auto_resolved": 20,
+        "stale_pruned_from_queue": [
+          "logs::src/server/app.ts::longmemory",
+          "logs::src/server/config.ts::longmemory",
+          "unused::src/cli/client/client_config.test.ts::readFileSync:16",
+          "unused::src/cli/commands/auth/login.test.ts::Server:16",
+          "unused::src/cli/commands/auth/session.test.ts::request:77",
+          "unused::src/cli/commands/auth/session.test.ts::writeFileSync:17",
+          "unused::src/cli/commands/mcp.test.ts::request:136",
+          "unused::src/cli/output/utility_window.ts::visible_length:17",
+          "unused::src/core/edges/edge_context.ts::clamp01:27",
+          "unused::src/core/memory/consolidation.ts::now:80",
+          "unused::src/core/recall/historical_recall.ts::HydroNode:17",
+          "unused::src/mcp/transports/remote_proxy.test.ts::Tool:14"
+        ],
+        "covered_subjective_pruned_from_queue": [
+          "subjective::abstraction_fitness",
+          "subjective::ai_generated_debt",
+          "subjective::api_surface_coherence",
+          "subjective::authorization_consistency",
+          "subjective::contract_coherence",
+          "subjective::convention_outlier",
+          "subjective::cross_module_architecture",
+          "subjective::dependency_health",
+          "subjective::design_coherence",
+          "subjective::error_consistency",
+          "subjective::high_level_elegance",
+          "subjective::incomplete_migration",
+          "subjective::initialization_coupling",
+          "subjective::logic_clarity",
+          "subjective::low_level_elegance",
+          "subjective::mid_level_elegance",
+          "subjective::naming_quality",
+          "subjective::package_organization",
+          "subjective::test_strategy",
+          "subjective::type_safety"
+        ],
+        "covered_subjective": [
+          "subjective::abstraction_fitness",
+          "subjective::ai_generated_debt",
+          "subjective::api_surface_coherence",
+          "subjective::authorization_consistency",
+          "subjective::contract_coherence",
+          "subjective::convention_outlier",
+          "subjective::cross_module_architecture",
+          "subjective::dependency_health",
+          "subjective::design_coherence",
+          "subjective::error_consistency",
+          "subjective::high_level_elegance",
+          "subjective::incomplete_migration",
+          "subjective::initialization_coupling",
+          "subjective::logic_clarity",
+          "subjective::low_level_elegance",
+          "subjective::mid_level_elegance",
+          "subjective::naming_quality",
+          "subjective::package_organization",
+          "subjective::test_strategy",
+          "subjective::type_safety"
+        ],
+        "stale_sync_injected": [],
+        "stale_sync_pruned": [],
+        "auto_cluster_changes": 0,
+        "import_scores_injected": [],
+        "import_scores_pruned": [],
+        "sync_status": "synced",
+        "sync_message": null
+      }
+    },
+    {
+      "timestamp": "2026-12-04T00:09:08+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::api_surface_coherence::with_helpers_inconsistent_operation_contract"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: see commits 54e5edf, 7414079, c46f75a, 6a494f0, 778c13a",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:09+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::convention_outlier::core_types_file_dir_collision"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: see commits 54e5edf, 7414079, c46f75a, 6a494f0, 778c13a",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:10+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::dependency_health::dashboard_unused_dep_fossil"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: see commits 54e5edf, 7414079, c46f75a, 6a494f0, 778c13a",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:11+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::error_consistency::sqlite_silent_decode_drops"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: see commits 54e5edf, 7414079, c46f75a, 6a494f0, 778c13a",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:12+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::high_level_elegance::core_types_ts_dead_module"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: see commits 54e5edf, 7414079, c46f75a, 6a494f0, 778c13a",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:13+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::high_level_elegance::mcp_tool_count_doc_drift"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: see commits 54e5edf, 7414079, c46f75a, 6a494f0, 778c13a",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:14+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::high_level_elegance::stores_ready_dead_stub"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: see commits 54e5edf, 7414079, c46f75a, 6a494f0, 778c13a",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:14+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::incomplete_migration::duplicate_recall_mode_union"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: see commits 54e5edf, 7414079, c46f75a, 6a494f0, 778c13a",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:15+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::incomplete_migration::stale_core_types_file"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: see commits 54e5edf, 7414079, c46f75a, 6a494f0, 778c13a",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:16+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::logic_clarity::identical_ternary_content_extractor"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: see commits 54e5edf, 7414079, c46f75a, 6a494f0, 778c13a",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:17+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::logic_clarity::identical_ternary_file_analysis"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: see commits 54e5edf, 7414079, c46f75a, 6a494f0, 778c13a",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:17+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::low_level_elegance::sqlite_decode_inconsistency"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: see commits 54e5edf, 7414079, c46f75a, 6a494f0, 778c13a",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:18+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::test_strategy::test_suite_not_in_ci"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: see commits 54e5edf, 7414079, c46f75a, 6a494f0, 778c13a",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:19+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::type_safety::dead_divergent_core_types_file"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: see commits 54e5edf, 7414079, c46f75a, 6a494f0, 778c13a",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:20+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::type_safety::duplicate_recall_mode_union"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: see commits 54e5edf, 7414079, c46f75a, 6a494f0, 778c13a",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:21+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::type_safety::as_never_sketch_deserialize"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: see commits 54e5edf, 7414079, c46f75a, 6a494f0, 778c13a",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:21+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::type_safety::badge_name_as_any_bypass"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: see commits 54e5edf, 7414079, c46f75a, 6a494f0, 778c13a",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:22+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::type_safety::facet_names_constant_unused"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: see commits 54e5edf, 7414079, c46f75a, 6a494f0, 778c13a",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:23+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::authorization_consistency::rest_reads_skip_node_permission_checks"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: see commits 54e5edf, 7414079, c46f75a, 6a494f0, 778c13a",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:24+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::authorization_consistency::rest_read_routes_ignore_space_scope"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: see commits 54e5edf, 7414079, c46f75a, 6a494f0, 778c13a",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:25+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::error_consistency::mcp_http_error_leak"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: see commits 54e5edf, 7414079, c46f75a, 6a494f0, 778c13a",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:26+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::error_consistency::mcp_explain_swallows_space_errors"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: see commits 54e5edf, 7414079, c46f75a, 6a494f0, 778c13a",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:35+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::type_safety::facet_names_constant_unused"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "ingest route now builds its facet Set from the exported facet_names constant",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:42+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::type_safety::facet_names_constant_unused"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "ingest route now builds its facet Set from the exported facet_names constant",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:42+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "review::.::holistic::type_safety::facet_names_constant_unused"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "ingest route now builds its facet Set from the exported facet_names constant",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually ingest route now builds its facet Set from the exported facet_names constant and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-04T00:09:48+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::api_surface_coherence::with_helpers_inconsistent_operation_contract"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:48+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "review::.::holistic::api_surface_coherence::with_helpers_inconsistent_operation_contract"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-04T00:09:49+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::convention_outlier::core_types_file_dir_collision"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:49+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "review::.::holistic::convention_outlier::core_types_file_dir_collision"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-04T00:09:50+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::dependency_health::dashboard_unused_dep_fossil"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:50+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "review::.::holistic::dependency_health::dashboard_unused_dep_fossil"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-04T00:09:51+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::error_consistency::sqlite_silent_decode_drops"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:51+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "review::.::holistic::error_consistency::sqlite_silent_decode_drops"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-04T00:09:51+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::high_level_elegance::core_types_ts_dead_module"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:52+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "review::.::holistic::high_level_elegance::core_types_ts_dead_module"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-04T00:09:52+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::high_level_elegance::mcp_tool_count_doc_drift"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:53+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "review::.::holistic::high_level_elegance::mcp_tool_count_doc_drift"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-04T00:09:53+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::high_level_elegance::stores_ready_dead_stub"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:54+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "review::.::holistic::high_level_elegance::stores_ready_dead_stub"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-04T00:09:54+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::incomplete_migration::duplicate_recall_mode_union"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:54+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "review::.::holistic::incomplete_migration::duplicate_recall_mode_union"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-04T00:09:55+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::incomplete_migration::stale_core_types_file"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:55+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "review::.::holistic::incomplete_migration::stale_core_types_file"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-04T00:09:56+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::logic_clarity::identical_ternary_content_extractor"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:56+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "review::.::holistic::logic_clarity::identical_ternary_content_extractor"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-04T00:09:57+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::logic_clarity::identical_ternary_file_analysis"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:57+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "review::.::holistic::logic_clarity::identical_ternary_file_analysis"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-04T00:09:58+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::low_level_elegance::sqlite_decode_inconsistency"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:58+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "review::.::holistic::low_level_elegance::sqlite_decode_inconsistency"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-04T00:09:59+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::test_strategy::test_suite_not_in_ci"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:09:59+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "review::.::holistic::test_strategy::test_suite_not_in_ci"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-04T00:10:00+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::type_safety::dead_divergent_core_types_file"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:10:00+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "review::.::holistic::type_safety::dead_divergent_core_types_file"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-04T00:10:01+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::type_safety::duplicate_recall_mode_union"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:10:02+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "review::.::holistic::type_safety::duplicate_recall_mode_union"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-04T00:10:02+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::type_safety::as_never_sketch_deserialize"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:10:03+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "review::.::holistic::type_safety::as_never_sketch_deserialize"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-04T00:10:03+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::type_safety::badge_name_as_any_bypass"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:10:04+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "review::.::holistic::type_safety::badge_name_as_any_bypass"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-04T00:10:04+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::authorization_consistency::rest_reads_skip_node_permission_checks"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:10:04+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "review::.::holistic::authorization_consistency::rest_reads_skip_node_permission_checks"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-04T00:10:05+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::authorization_consistency::rest_read_routes_ignore_space_scope"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:10:05+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "review::.::holistic::authorization_consistency::rest_read_routes_ignore_space_scope"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-04T00:10:06+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::error_consistency::mcp_http_error_leak"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:10:06+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "review::.::holistic::error_consistency::mcp_http_error_leak"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-04T00:10:07+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::error_consistency::mcp_explain_swallows_space_errors"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:10:07+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "review::.::holistic::error_consistency::mcp_explain_swallows_space_errors"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Fixed on next branch: commits 54e5edf, 7414079, c46f75a, 6a494f0 and 778c13a address this finding with tests passing and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-04T00:11:55+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::mid_level_elegance::audit_outcome_by_message_regex"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: mcp_permission_error typed denials in permissions.ts/common.ts (e744cb1), models.yml deleted, exception tokens lazy-init, types.ts removed earlier",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:11:55+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "review::.::holistic::mid_level_elegance::audit_outcome_by_message_regex"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: mcp_permission_error typed denials in permissions.ts/common.ts (e744cb1), models.yml deleted, exception tokens lazy-init, types.ts removed earlier",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Fixed on next: mcp_permission_error typed denials in permissions.ts/common.ts (e744cb1), models.yml deleted, exception tokens lazy-init, types.ts removed earlier and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-04T00:11:56+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::error_consistency::audit_outcome_message_regex"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: mcp_permission_error typed denials in permissions.ts/common.ts (e744cb1), models.yml deleted, exception tokens lazy-init, types.ts removed earlier",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:11:56+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "review::.::holistic::error_consistency::audit_outcome_message_regex"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: mcp_permission_error typed denials in permissions.ts/common.ts (e744cb1), models.yml deleted, exception tokens lazy-init, types.ts removed earlier",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Fixed on next: mcp_permission_error typed denials in permissions.ts/common.ts (e744cb1), models.yml deleted, exception tokens lazy-init, types.ts removed earlier and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-04T00:11:57+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::high_level_elegance::models_yml_orphaned_config"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: mcp_permission_error typed denials in permissions.ts/common.ts (e744cb1), models.yml deleted, exception tokens lazy-init, types.ts removed earlier",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:11:57+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "review::.::holistic::high_level_elegance::models_yml_orphaned_config"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: mcp_permission_error typed denials in permissions.ts/common.ts (e744cb1), models.yml deleted, exception tokens lazy-init, types.ts removed earlier",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Fixed on next: mcp_permission_error typed denials in permissions.ts/common.ts (e744cb1), models.yml deleted, exception tokens lazy-init, types.ts removed earlier and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-04T00:11:58+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::initialization_coupling::import_time_token_computation"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: mcp_permission_error typed denials in permissions.ts/common.ts (e744cb1), models.yml deleted, exception tokens lazy-init, types.ts removed earlier",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:11:58+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "review::.::holistic::initialization_coupling::import_time_token_computation"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: mcp_permission_error typed denials in permissions.ts/common.ts (e744cb1), models.yml deleted, exception tokens lazy-init, types.ts removed earlier",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Fixed on next: mcp_permission_error typed denials in permissions.ts/common.ts (e744cb1), models.yml deleted, exception tokens lazy-init, types.ts removed earlier and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-04T00:11:59+00:00",
+      "action": "done",
+      "issue_ids": [
+        "review::.::holistic::naming_quality::types_ts_vs_types_dir"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: mcp_permission_error typed denials in permissions.ts/common.ts (e744cb1), models.yml deleted, exception tokens lazy-init, types.ts removed earlier",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-04T00:11:59+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "review::.::holistic::naming_quality::types_ts_vs_types_dir"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Fixed on next: mcp_permission_error typed denials in permissions.ts/common.ts (e744cb1), models.yml deleted, exception tokens lazy-init, types.ts removed earlier",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Fixed on next: mcp_permission_error typed denials in permissions.ts/common.ts (e744cb1), models.yml deleted, exception tokens lazy-init, types.ts removed earlier and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-04T00:12:15+00:00",
+      "action": "skip",
+      "issue_ids": [
+        "review::.::holistic::abstraction_fitness::dead_project_memory_wrappers",
+        "review::.::holistic::api_surface_coherence::dead_functional_wrappers_project_memory",
+        "review::.::holistic::design_coherence::dead_project_memory_delegates",
+        "review::.::holistic::mid_level_elegance::project_memory_pass_through_exports",
+        "review::.::holistic::convention_outlier::project_memory_camelcase_island",
+        "review::.::holistic::api_surface_coherence::dual_cased_factory_exports",
+        "review::.::holistic::convention_outlier::connector_camelcase_plugin_api"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Intentional public/plugin API surface shipped by upstream rewrite; deleting breaks downstream consumers of the published package. Kept as documented API, not dead code.",
+      "detail": {
+        "kind": "permanent",
+        "reason": null
+      }
+    }
+  ],
+  "epic_triage_meta": {},
+  "commit_log": [],
+  "uncommitted_issues": [
+    "review::.::holistic::type_safety::facet_names_constant_unused",
+    "review::.::holistic::api_surface_coherence::with_helpers_inconsistent_operation_contract",
+    "review::.::holistic::convention_outlier::core_types_file_dir_collision",
+    "review::.::holistic::dependency_health::dashboard_unused_dep_fossil",
+    "review::.::holistic::error_consistency::sqlite_silent_decode_drops",
+    "review::.::holistic::high_level_elegance::core_types_ts_dead_module",
+    "review::.::holistic::high_level_elegance::mcp_tool_count_doc_drift",
+    "review::.::holistic::high_level_elegance::stores_ready_dead_stub",
+    "review::.::holistic::incomplete_migration::duplicate_recall_mode_union",
+    "review::.::holistic::incomplete_migration::stale_core_types_file",
+    "review::.::holistic::logic_clarity::identical_ternary_content_extractor",
+    "review::.::holistic::logic_clarity::identical_ternary_file_analysis",
+    "review::.::holistic::low_level_elegance::sqlite_decode_inconsistency",
+    "review::.::holistic::test_strategy::test_suite_not_in_ci",
+    "review::.::holistic::type_safety::dead_divergent_core_types_file",
+    "review::.::holistic::type_safety::duplicate_recall_mode_union",
+    "review::.::holistic::type_safety::as_never_sketch_deserialize",
+    "review::.::holistic::type_safety::badge_name_as_any_bypass",
+    "review::.::holistic::authorization_consistency::rest_reads_skip_node_permission_checks",
+    "review::.::holistic::authorization_consistency::rest_read_routes_ignore_space_scope",
+    "review::.::holistic::error_consistency::mcp_http_error_leak",
+    "review::.::holistic::error_consistency::mcp_explain_swallows_space_errors",
+    "review::.::holistic::mid_level_elegance::audit_outcome_by_message_regex",
+    "review::.::holistic::error_consistency::audit_outcome_message_regex",
+    "review::.::holistic::high_level_elegance::models_yml_orphaned_config",
+    "review::.::holistic::initialization_coupling::import_time_token_computation",
+    "review::.::holistic::naming_quality::types_ts_vs_types_dir"
+  ],
+  "commit_tracking_branch": null,
+  "scan_count_at_plan_start": 1
+}

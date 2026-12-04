@@ -1,0 +1,141 @@
+{
+  "batch": "high_level_elegance",
+  "batch_index": 2,
+  "assessments": {"high_level_elegance": 86.0},
+  "dimension_notes": {
+    "high_level_elegance": {
+      "evidence": [
+        "src/ top level maps cleanly to surfaces and domain capabilities: cli/, server/, mcp/, connectors/, core/, control/, stores/, answering/, plus a single index.ts public entry.",
+        "src/cli/cli_app.ts centralizes all ~60 commands in one lazy-import registry map, so command ownership and discovery are predictable.",
+        "All surfaces (library, CLI, HTTP server, MCP transports, dashboard proxy) share one createMemory/long_memory engine contract; ARCHITECTURE.md documents this invariant and src/server/app.ts lazily imports mcp/transports/http.js rather than duplicating wiring.",
+        "Connector ownership is layered deliberately: src/core/connectors holds contracts/runtime (connector.ts, connector_registry.ts, source_event.ts) while src/connectors holds concrete connectors, transports, and the default_connector_registry — a new engineer can explain the split.",
+        "docs/ contains 36 subsystem documents indexed by docs/architecture.md and they broadly match the src/ layout.",
+        "Defects: docs/mcp.md states the allowlist contains 'exactly thirteen' tools and ARCHITECTURE.md says '13 governed tools', but src/mcp/mcp_server.ts and src/mcp/security/tool_allowlist.ts register 16 (longmemory_who_am_i and longmemory_list_spaces are missing from the mcp.md list); src/core/types.ts is a dead legacy module whose types are referenced nowhere and whose MemoryMode ('grounded') diverges from recall_mode ('world_grounded'); src/stores/index.ts exports an uncalled stores_ready() stub; root models.yml is referenced by nothing.",
+        "src/core/create_memory.ts is an 879-line composition root, but it exists to expose the single long_memory public contract — a defensible facade rather than blurred ownership."
+      ],
+      "impact_scope": "codebase",
+      "fix_scope": "multi_file_refactor",
+      "confidence": "high",
+      "issues_preventing_higher_score": "Reference docs have drifted from runtime on the MCP tool surface ('exactly thirteen' vs 16 registered tools), and there is scattered dead scaffolding (src/core/types.ts legacy module shadowing src/core/types/, uncalled stores_ready(), orphaned models.yml) that slightly erodes the 'docs and structure are trustworthy' criterion."
+    }
+  },
+  "dimension_judgment": {
+    "high_level_elegance": {
+      "dimension_character": "The codebase has a genuinely coherent top-level decomposition: src/ separates entry surfaces (cli, server, mcp) from domain packages (core engine, control plane, stores, connectors, answering), the CLI uses one central lazy command registry, and every surface funnels through a single createMemory engine contract that the architecture docs accurately describe. Ownership is predictable and a new engineer can explain why each package exists. The weaknesses are peripheral rather than structural: doc/runtime drift on the MCP tool count, a dead legacy types.ts module sitting next to the live types/ directory, and a few uncalled exports and an orphaned root config.",
+      "score_rationale": "This sits between the 90 anchor ('clear ownership with minor boundary blur') and 80 ('struggle to explain decomposition'): the decomposition itself is strong and consistent, but the 'project contracts and reference docs match runtime reality' criterion is weakened by the stale 'exactly thirteen tools' claim in docs/mcp.md and ARCHITECTURE.md versus 16 registered tools, plus small pockets of dead surface residue. Defects are isolated and cheap to fix, so the score stays well above the 80 'solid but uneven' band."
+    }
+  },
+  "issues": [
+    {
+      "dimension": "high_level_elegance",
+      "identifier": "mcp_tool_count_doc_drift",
+      "summary": "MCP tool docs claim 'exactly thirteen' tools but runtime registers 16; who_am_i and list_spaces are undocumented in docs/mcp.md",
+      "related_files": ["docs/mcp.md", "ARCHITECTURE.md", "src/mcp/mcp_server.ts", "src/mcp/security/tool_allowlist.ts"],
+      "evidence": [
+        "docs/mcp.md line ~59: 'The deny-by-default allowlist contains exactly thirteen high-level tools' followed by a list of 13 names that omits longmemory_who_am_i and longmemory_list_spaces.",
+        "ARCHITECTURE.md line 46: 'src/mcp: 13 governed tools, resources, prompts, and transports.'",
+        "src/mcp/security/tool_allowlist.ts mcp_tool_names and the tools map in src/mcp/mcp_server.ts (lines ~57-72) register 16 tools including longmemory_who_am_i and longmemory_list_spaces; docs/team-memory.md already references both, so the subsystem docs disagree with each other."
+      ],
+      "suggestion": "Update docs/mcp.md to list all 16 tools (add longmemory_who_am_i and longmemory_list_spaces) and drop the 'exactly thirteen' count or correct it; update ARCHITECTURE.md's '13 governed tools' to match. Consider deriving the count from mcp_tool_names in any future doc-generation step.",
+      "confidence": "high",
+      "impact_scope": "subsystem",
+      "fix_scope": "single_edit",
+      "root_cause_cluster": "doc_runtime_drift"
+    },
+    {
+      "dimension": "high_level_elegance",
+      "identifier": "core_types_ts_dead_module",
+      "summary": "src/core/types.ts is a dead legacy module whose types are referenced nowhere and whose MemoryMode diverges from the live recall_mode",
+      "related_files": ["src/core/types.ts", "src/core/index.ts", "src/core/types/recall_mode.ts"],
+      "evidence": [
+        "src/core/types.ts defines MemoryMode ('strict'|'historical'|'associative'|'grounded'), MemoryStatus, MemoryEngine, and CreateMemoryOptions; grep shows zero usages of any of these symbols outside the file itself and the `export * from './types.js'` re-export in src/core/index.ts line 18.",
+        "The file sits directly beside the live src/core/types/ directory (hydro_node.ts, recall_mode.ts, etc.) and is itself re-exported alongside `export * from './types/index.js'`, creating two competing 'types' modules under core.",
+        "MemoryMode uses 'grounded' while the canonical recall_mode in src/core/types/recall_mode.ts uses 'world_grounded' — a stale parallel definition that misleads readers about the recall vocabulary."
+      ],
+      "suggestion": "Delete src/core/types.ts and remove `export * from './types.js'` from src/core/index.ts (keep `export * from './types/index.js'`). This removes a shadow module and the divergent MemoryMode alias in one edit.",
+      "confidence": "high",
+      "impact_scope": "module",
+      "fix_scope": "single_edit",
+      "root_cause_cluster": "legacy_scaffold_residue"
+    },
+    {
+      "dimension": "high_level_elegance",
+      "identifier": "stores_ready_dead_stub",
+      "summary": "src/stores/index.ts exports stores_ready() — an unconditional `return true` stub with zero callers",
+      "related_files": ["src/stores/index.ts"],
+      "evidence": [
+        "src/stores/index.ts line ~54: `export function stores_ready(): true { return true; }` — grep across src/ finds no callers; the function carries no information and cannot fail.",
+        "It sits in the package's public-ish surface next to the real MemoryStore interface, slightly blurring what the stores package actually offers."
+      ],
+      "suggestion": "Delete the stores_ready() function; if a readiness probe is ever needed it should reflect real store state, not a constant.",
+      "confidence": "high",
+      "impact_scope": "local",
+      "fix_scope": "single_edit",
+      "root_cause_cluster": "legacy_scaffold_residue"
+    },
+    {
+      "dimension": "high_level_elegance",
+      "identifier": "models_yml_orphaned_config",
+      "summary": "Root-level models.yml declares embedding provider defaults but is referenced by no code, doc, or build file",
+      "related_files": ["models.yml", "src/core/embeddings/environment.ts"],
+      "evidence": [
+        "Recursive grep for 'models.yml' across the repo (excluding node_modules/.git) matches only the file itself.",
+        "src/core/embeddings/environment.ts resolves provider config from environment variables, not this YAML file, so the file is a historical accident at the repo root with no owning subsystem."
+      ],
+      "suggestion": "Either delete models.yml or move it under docs/ (or wire it into the embedding environment loader) so the file has an owner; a root config nothing reads misleads new engineers about where provider defaults live.",
+      "confidence": "medium",
+      "impact_scope": "local",
+      "fix_scope": "single_edit"
+    }
+  ],
+  "retrospective": {
+    "root_causes": [
+      "Feature additions (who_am_i, list_spaces tools) landed without updating the 'exactly N tools' contract docs — counts in prose docs are fragile.",
+      "Rewrite-era scaffolding (core/types.ts legacy aliases, stores_ready() probe) survived the migration to the current types/ directory and SqliteStore implementation."
+    ],
+    "likely_symptoms": ["mcp_tool_count_doc_drift", "stores_ready_dead_stub"],
+    "possible_false_positives": []
+  },
+  "context_updates": {
+    "high_level_elegance": {
+      "add": [
+        {
+          "header": "Surface-oriented src layout",
+          "description": "src/ top level separates entry surfaces (cli, server, mcp) from domain packages (core engine, control plane, stores, connectors, answering). A new engineer can predict where a change belongs from the directory name alone.",
+          "settled": true,
+          "positive": true
+        },
+        {
+          "header": "Central lazy CLI command registry",
+          "description": "src/cli/cli_app.ts maps every command name to a dynamic import in one table, giving predictable ownership and fast startup; commands live in domain subfolders (agent/, auth/, connectors/, porter/) that mirror the command namespace.",
+          "settled": true,
+          "positive": true
+        },
+        {
+          "header": "Single engine contract across all surfaces",
+          "description": "Library, CLI, HTTP server, MCP transports, and integrations all call the same createMemory/long_memory factory; ARCHITECTURE.md documents this invariant and runtime code (e.g. src/server/app.ts lazy-importing mcp/transports/http.js) honors it.",
+          "settled": true,
+          "positive": true
+        },
+        {
+          "header": "Layered connector split is deliberate",
+          "description": "src/core/connectors holds domain contracts and runtime (connector.ts, connector_registry.ts, source_event.ts) while src/connectors holds concrete connectors, transports, and default_connector_registry — same domain word at two layers, but the core-vs-implementation boundary is consistent.",
+          "settled": true,
+          "positive": true
+        },
+        {
+          "header": "create_memory.ts is a composition root facade",
+          "description": "The 879-line src/core/create_memory.ts exists to expose the single long_memory public interface and wire subsystems; its size is facade wiring plus type declarations, not blurred ownership — importers overwhelmingly consume the long_memory type or createMemory factory.",
+          "settled": true,
+          "positive": false
+        },
+        {
+          "header": "Prose docs carry fragile tool counts",
+          "description": "docs/mcp.md and ARCHITECTURE.md hardcode 'exactly thirteen' MCP tools while the allowlist has grown to 16; subsystem docs (team-memory.md) already reference the newer tools, so doc trust depends on manual sync.",
+          "settled": true,
+          "positive": false
+        }
+      ]
+    }
+  }
+}

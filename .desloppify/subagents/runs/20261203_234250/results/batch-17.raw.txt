@@ -1,0 +1,343 @@
+{
+  "batch": "design_coherence",
+  "batch_index": 17,
+  "assessments": {
+    "design_coherence": 84.0
+  },
+  "dimension_notes": {
+    "design_coherence": {
+      "evidence": [
+        "Uniform command contract: every CLI command exports `*_command: cli_command` and is dispatched lazily through the dynamic-import command map in src/cli/cli_app.ts:27-99 — the 'orphaned file' detector hits on ~13 command files are false positives.",
+        "Consistent connector mapper shape: all map_*_to_hydrograph functions follow the same plan-building pipeline (deletion_plan guard -> empty_plan -> worlds/nodes/edges -> finish tail), but the 4-line finalization tail is copy-pasted in domain_mapper.ts:25-32 (finish), docs_mapper.ts:53-56, github_mapper.ts:96-99, and youtube_mapper.ts:55-58.",
+        "src/core/recall/associative_recall.ts:558-973 is a ~415-line single function implementing a multi-stage scoring pipeline (admission gating, per-signal scoring arrays, matrix fusion, ranking, evidence rerank, diversification, context packet, trace assembly).",
+        "src/core/project/project_memory.ts:653-680 exports 28 pass-through consts that only forward to project_memory methods; 20 of them have zero non-test callers.",
+        "Large files are single-responsibility, not mixed-concern: create_memory.ts is the public-API factory/wiring point, ingest_engine.ts is one ingest pipeline (ingest_atomic is staged with numbered trace steps), sqlite_store.ts is one persistence adapter, providers.ts is a provider registry.",
+        "porter adapters share a uniform adapter shape (detect/discover/parse/session_ref/is_readable/walk_files) — the 'root' signature variance signal is per-adapter local helpers following the same naming convention.",
+        "src/connectors/transports/github.ts is one cohesive transport class; fetch/list/inspect methods each have a single responsibility despite the file's size."
+      ],
+      "impact_scope": "module",
+      "fix_scope": "multi_file_refactor",
+      "confidence": "high"
+    }
+  },
+  "dimension_judgment": {
+    "design_coherence": {
+      "dimension_character": "The codebase has strong, learnable structural patterns: a uniform cli_command contract with lazy dispatch, a consistent connector mapper/transport/adapter layering, and large files that are large because the domain is complex rather than because they mix concerns. The main coherence costs are localized: a copy-pasted plan-finalization tail across four mapper files, a block of dead pass-through exports on project_memory, and one outsized scoring function in associative_recall. A new team member would mostly find functions focused and patterns predictable, with a few spots requiring a second look.",
+      "score_rationale": "Consistent layering and a dominant command/mapper/adapter pattern put this near the 'solid but uneven' anchor rather than 'mixed': the defects are real but isolated, not systemic. Dedupe of the mapper tail and trimming the dead delegate block would close most of the remaining gap to exemplary."
+    }
+  },
+  "issues": [
+    {
+      "dimension": "design_coherence",
+      "identifier": "duplicated_plan_finalization_tail",
+      "summary": "Plan-finalization tail (entities_to_resolve/contracts/provenance/grounding_refs pushes) is copy-pasted across four mapper files",
+      "related_files": [
+        "src/connectors/domain_mapper.ts",
+        "src/connectors/docs/docs_mapper.ts",
+        "src/connectors/github/github_mapper.ts",
+        "src/connectors/youtube/youtube_mapper.ts",
+        "src/connectors/plan_helpers.ts"
+      ],
+      "evidence": [
+        "domain_mapper.ts:24-33 defines finish() which pushes entities_to_resolve, contracts, provenance, grounding_refs and calls add_update_actions.",
+        "docs_mapper.ts:53-56, github_mapper.ts:96-99, and youtube_mapper.ts:55-58 each inline the same four push statements (with minor per-mapper variations) instead of sharing the helper.",
+        "github_mapper.ts:99 and youtube_mapper.ts:58 compute `planned.url ?? planned.external_id` / `planned.url ?? document.external_id` slightly differently from finish()'s `planned.url ?? planned.external_id`, so the copies are already drifting."
+      ],
+      "suggestion": "Move finish() into plan_helpers.ts as an exported finalize_plan(plan, item, context, root_key, document) and call it from all four mappers; reconcile the grounding_refs ref-expression differences in one place.",
+      "confidence": "high",
+      "impact_scope": "module",
+      "fix_scope": "multi_file_refactor",
+      "root_cause_cluster": "mapper_plan_tail_duplication"
+    },
+    {
+      "dimension": "design_coherence",
+      "identifier": "dead_project_memory_delegates",
+      "summary": "28 exported pass-through consts on project_memory.ts duplicate the class API; 20 have zero callers",
+      "related_files": [
+        "src/core/project/project_memory.ts",
+        "src/core/project/index.ts"
+      ],
+      "evidence": [
+        "project_memory.ts:653-680 defines `export const recallProject = (manager, ...) => manager.recallProject(...)` and 27 siblings that only forward arguments.",
+        "Repo-wide grep shows no non-test imports for 20 of the 28 wrappers (createProjectSkill, getProjectSkill, listProjectSkills, matchProjectSkills, bindProjectSkill, archiveProjectSkill, searchProjectCodeSymbols, getProjectCodeCallers, getProjectCodeCallees, getProjectCodeImpact, importProjectSession, listProjectSessions, registerMemoryAsset, getMemoryAsset, listMemoryAssets, governMemoryAsset, resolveMemoryAssetLoadout, decideMemoryAssetAccess, buildAgentMemoryManifest, explainProjectMemory).",
+        "They are re-exported through core/project/index.ts, widening the package surface with dead indirection that a reader must mentally filter."
+      ],
+      "suggestion": "Delete the unused wrappers (or the whole block, keeping only the ones with real callers); consumers already use `new project_memory(...)` and call methods directly.",
+      "confidence": "high",
+      "impact_scope": "module",
+      "fix_scope": "single_edit",
+      "root_cause_cluster": "dead_pass_through_exports"
+    },
+    {
+      "dimension": "design_coherence",
+      "identifier": "associative_recall_monolith",
+      "summary": "associative_recall is a ~415-line function spanning six distinct pipeline stages",
+      "related_files": [
+        "src/core/recall/associative_recall.ts"
+      ],
+      "evidence": [
+        "associative_recall.ts:558-973 implements admission gating (588-605), per-signal score arrays (629-686), matrix fusion and seed selection (688-725), top-K ranking with binary-insert (727-821), evidence rerank and diversification (822-908), context packet assembly and trace construction (909-972) — all in one body.",
+        "The function already uses comment-marked stage boundaries ('Step 5', 'Steps 1-7', 'Step 6'), indicating the stages are conceptually separable."
+      ],
+      "suggestion": "Extract private stage helpers within the same file (e.g. score_signals, rank_candidates, apply_evidence_rerank, assemble_trace) that take the already-computed arrays; keep the public signature and data flow unchanged. No new files or abstractions needed.",
+      "confidence": "medium",
+      "impact_scope": "module",
+      "fix_scope": "single_edit"
+    },
+    {
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "7bf6c180eac6cc64",
+      "concern_type": "design_concern",
+      "concern_file": "src/answering/evidence_reader.ts",
+      "reasoning": "answer_from_evidence is a single coherent validate->select->call->verify pipeline with early returns and zod schemas; the branch count comes from schema/validation checks, not mixed responsibilities."
+    },
+    {
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "637c45486a9f1373",
+      "concern_type": "design_concern",
+      "concern_file": "src/cli/commands/asset/register.ts",
+      "reasoning": "Not dead: dispatched via dynamic import in cli_app.ts command map (asset:register -> asset_register_command)."
+    },
+    {
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "3a21559f64916558",
+      "concern_type": "design_concern",
+      "concern_file": "src/cli/commands/auth/init.ts",
+      "reasoning": "Not dead: cli_app.ts dynamically imports auth/init.js for the auth command family."
+    },
+    {
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "f686c6a9d95bedab",
+      "concern_type": "design_concern",
+      "concern_file": "src/cli/commands/auth/login.ts",
+      "reasoning": "Not dead: cli_app.ts dynamically imports auth/login.js for auth:login."
+    },
+    {
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "a2933cd8d7bbf0da",
+      "concern_type": "design_concern",
+      "concern_file": "src/cli/commands/auth/logout.ts",
+      "reasoning": "Not dead: cli_app.ts dynamically imports auth/logout.js for auth:logout."
+    },
+    {
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "261a70bb66382108",
+      "concern_type": "design_concern",
+      "concern_file": "src/cli/commands/connectors/add.ts",
+      "reasoning": "Not dead: cli_app.ts dynamically imports connectors/add.js for connectors:add."
+    },
+    {
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "3852f376aa9018c7",
+      "concern_type": "design_concern",
+      "concern_file": "src/cli/commands/connectors/list.ts",
+      "reasoning": "Not dead: cli_app.ts dynamically imports connectors/list.js for connectors:list."
+    },
+    {
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "211a751be3f574af",
+      "concern_type": "design_concern",
+      "concern_file": "src/cli/commands/explain.ts",
+      "reasoning": "Not dead: cli_app.ts dynamically imports commands/explain.js for the explain command."
+    },
+    {
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "013f1847cb760997",
+      "concern_type": "design_concern",
+      "concern_file": "src/cli/commands/ingest.ts",
+      "reasoning": "Not dead: cli_app.ts dynamically imports commands/ingest.js for the ingest command."
+    },
+    {
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "5c88a8e3073b1279",
+      "concern_type": "design_concern",
+      "concern_file": "src/cli/commands/maintenance/decay.ts",
+      "reasoning": "Not dead: cli_app.ts dynamically imports maintenance/decay.js for maintenance:decay."
+    },
+    {
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "9ab2145c93546459",
+      "concern_type": "design_concern",
+      "concern_file": "src/cli/commands/porter/tui.ts",
+      "reasoning": "Not dead: cli_app.ts dynamically imports porter/tui.js for the porter tui command."
+    },
+    {
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "891c0ef4242a1e78",
+      "concern_type": "design_concern",
+      "concern_file": "src/cli/commands/project/context.ts",
+      "reasoning": "Not dead: cli_app.ts dynamically imports project/context.js for project:context."
+    },
+    {
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "da0a999b6ac68906",
+      "concern_type": "design_concern",
+      "concern_file": "src/cli/commands/recall.ts",
+      "reasoning": "Not dead: cli_app.ts dynamically imports commands/recall.js for the recall command."
+    },
+    {
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "34887dc4882798eb",
+      "concern_type": "design_concern",
+      "concern_file": "src/cli/commands/session/import.ts",
+      "reasoning": "Not dead: cli_app.ts dynamically imports session/import.js for session:import."
+    },
+    {
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "3542b02c3e5c5b2e",
+      "concern_type": "design_concern",
+      "concern_file": "src/cli/output/utility_window.ts",
+      "reasoning": "utility_window is a pure panel-rendering function analogous to panel.ts; the 'stub' flag hits an inline lambda/value, not missing behavior. Single coherent responsibility."
+    },
+    {
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "442726e918736c95",
+      "concern_type": "design_concern",
+      "concern_file": "src/cli/porter/adapters/claude_code.ts",
+      "reasoning": "`type json = Record<string, any>` is the shared convention for parsing heterogeneous third-party session logs; a type_safety concern at most, not a design-coherence defect."
+    },
+    {
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "74b075464f2b25d3",
+      "concern_type": "design_concern",
+      "concern_file": "src/cli/porter/adapters/codex.ts",
+      "reasoning": "Same `json = Record<string, any>` boundary-parsing convention as sibling adapters; not a design problem."
+    },
+    {
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "f75c6b022782dd28",
+      "concern_type": "design_concern",
+      "concern_file": "src/cli/porter/adapters/opencode.ts",
+      "reasoning": "Same adapter `json` alias convention; heterogeneous external log parsing justifies loose typing here."
+    },
+    {
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "96c05eab843fface",
+      "concern_type": "design_concern",
+      "concern_file": "src/cli/porter/adapters/deepseek_harness.ts",
+      "reasoning": "Each porter adapter defines its own local `root`/`sessions_root`/`projects_root` env-resolution helper; consistent per-adapter pattern, not a shared-signature defect."
+    },
+    {
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "4f38e9aa2e75d85b",
+      "concern_type": "design_concern",
+      "concern_file": "src/cli/porter/orchestrator.ts",
+      "reasoning": "discover_sessions, parse_sessions, port_sessions, and verify_sessions all await real async work (adapter.detect, adapter.parse, project.* calls); the async_no_await signal is a false positive."
+    },
+    {
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "3a6ceea86d1df91b",
+      "concern_type": "design_concern",
+      "concern_file": "src/cli/porter/wiki.ts",
+      "reasoning": "sessions_to_wiki awaits discover_sessions, parse_sessions, and project calls; async_no_await flag is a false positive."
+    },
+    {
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "6af077421db3d211",
+      "concern_type": "design_concern",
+      "concern_file": "src/connectors/cloud/cloud_transports.ts",
+      "reasoning": "Hardcoded googleapis.com/graph.microsoft.com/api.notion.com URLs are legitimate public-API endpoints for cloud transports; there is no meaningful alternative source for these constants."
+    },
+    {
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "be684eb496a27014",
+      "concern_type": "design_concern",
+      "concern_file": "src/connectors/domain_mapper.ts",
+      "reasoning": "map_issue_tracker_to_hydrograph and map_chat_to_hydrograph are single-responsibility plan builders; branch count comes from optional-chain fallbacks over heterogeneous connector payloads, which is inherent to the domain."
+    },
+    {
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "4e73e02392a005c6",
+      "concern_type": "design_concern",
+      "concern_file": "src/connectors/extraction/content_extractor.ts",
+      "reasoning": "'https://api.openai.com/v1' is the standard default base URL with env/option overrides (OM_OPENAI_BASE_URL, openai_base_url) — a legitimate constant, not a magic URL."
+    },
+    {
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "cbb02a2b31f7c164",
+      "concern_type": "design_concern",
+      "concern_file": "src/connectors/github/github_mapper.ts",
+      "reasoning": "map_github_to_hydrograph is one focused plan builder; branches dispatch on item kind and enrich per-kind metadata — coherent single responsibility."
+    },
+    {
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "f2addb8a729b1a0b",
+      "concern_type": "design_concern",
+      "concern_file": "src/connectors/transports/github.ts",
+      "reasoning": "The file is a single cohesive github_transport class; no individual method exceeds ~50 LOC — the monster-function flag does not correspond to a real multi-responsibility body."
+    },
+    {
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "5676de1efa993317",
+      "concern_type": "design_concern",
+      "concern_file": "src/connectors/youtube/youtube_mapper.ts",
+      "reasoning": "map_youtube_to_hydrograph is a compact single-purpose plan builder (~60 LOC); branches handle video root plus transcript segments — coherent."
+    },
+    {
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "b0f798187d5dad18",
+      "concern_type": "design_concern",
+      "concern_file": "src/core/connectors/connector_ingest.ts",
+      "reasoning": "sync_connector awaits connector.sync, mapToHydrograph, applyImportPlan, and cursor writes throughout; async_no_await is a false positive."
+    },
+    {
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "fd688bd88075403d",
+      "concern_type": "design_concern",
+      "concern_file": "src/core/embeddings/utility.ts",
+      "reasoning": "request_json's Promise<any> is a type-safety looseness, not a structural design problem; the retry/timeout loop itself is focused."
+    },
+    {
+      "concern_verdict": "dismissed",
+      "concern_fingerprint": "a17b255a4fb6dab4",
+      "concern_type": "design_concern",
+      "concern_file": "src/core/engine/ingest_engine.ts",
+      "reasoning": "538 LOC is one cohesive ingest pipeline: ingest_atomic runs numbered trace steps through a single transaction; helper methods each own one stage (world selection, node creation, relationships, sketch ops). Size reflects domain complexity, not mixed concerns."
+    }
+  ],
+  "retrospective": {
+    "root_causes": [
+      "Mapper files evolved independently; the shared finish() helper exists in domain_mapper.ts but sibling mappers were written before/without it, producing drift-prone copies.",
+      "project_memory.ts grew a speculative functional-API facade (28 consts) that was never adopted; consumers use the class directly.",
+      "Orphaned-file detector does not model cli_app.ts's dynamic-import command map, producing ~13 systematic false positives for CLI commands."
+    ],
+    "likely_symptoms": [
+      "orphaned signals on src/cli/commands/** (all resolved via cli_app.ts dynamic imports)",
+      "async_no_await and stub_function smells across CLI/porter files (heuristic false positives on async wrappers and lambdas)"
+    ],
+    "possible_false_positives": [
+      "responsibility_cohesion hits on edge_context.ts/providers.ts/sketches.ts — large domain objects with many small accessors read as 'disconnected clusters'",
+      "signature variance on local `root` helpers in porter adapters"
+    ]
+  },
+  "context_updates": {
+    "design_coherence": {
+      "add": [
+        {
+          "header": "Uniform cli_command contract with lazy dispatch",
+          "description": "Every CLI command exports a `*_command: cli_command` and is registered in the dynamic-import map in cli_app.ts, so commands stay tree-shakeable and the 'orphaned file' detector's hits on src/cli/commands/** are systematic false positives.",
+          "settled": true,
+          "positive": true
+        },
+        {
+          "header": "Consistent connector mapper pipeline shape",
+          "description": "All map_*_to_hydrograph functions follow the same deletion_plan -> empty_plan -> worlds/nodes/edges -> finalize pipeline, making connector behavior predictable; the only defect is that the finalize tail is duplicated instead of shared via plan_helpers.",
+          "settled": true,
+          "positive": true
+        },
+        {
+          "header": "Large files are single-responsibility domains",
+          "description": "create_memory.ts (API factory wiring), ingest_engine.ts (numbered ingest pipeline), sqlite_store.ts (persistence adapter), and associative_recall.ts (scoring pipeline) are large because the domain is genuinely complex, not because they mix concerns.",
+          "settled": true,
+          "positive": false
+        },
+        {
+          "header": "Porter adapters share one adapter shape",
+          "description": "Each harness adapter implements the same detect/discover/parse contract with local env-resolution helpers; per-adapter `root`/`sessions_root` naming variance is a convention, not a defect.",
+          "settled": true,
+          "positive": true
+        }
+      ]
+    }
+  }
+}

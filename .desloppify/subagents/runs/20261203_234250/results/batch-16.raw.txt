@@ -1,0 +1,124 @@
+{
+  "batch": "initialization_coupling",
+  "batch_index": 16,
+  "assessments": {
+    "initialization_coupling": 88.0
+  },
+  "dimension_notes": {
+    "initialization_coupling": {
+      "evidence": [
+        "No module-level process.env reads: every env access is inside a function body or a default parameter (env: NodeJS.ProcessEnv = process.env) in server/config.ts:79, core/embeddings/environment.ts, mcp/runtime.ts:173, cli/porter/detect.ts:37, mcp/tools/common.ts:22, connectors/transports/base.ts:185 — all evaluated at call time and injectable for tests.",
+        "Deliberate lazy loading: cli_app.ts:25-92 registers ~66 commands behind dynamic import() loaders; cli_context.ts:107,115,123,133 dynamically imports control_db/create_memory/project_memory inside with_* helpers; server/app.ts:143-154 memoizes a lazy Promise.all import of MCP transport+runtime modules.",
+        "Entrypoints are side-effect guarded: cli/index.ts:23 uses is_cli_main() (realpath comparison in cli/main.ts), server/index.ts:25 checks fileURLToPath(import.meta.url) === resolve(process.argv[1]) before listen — importing either module does nothing.",
+        "Module-level constants are pure data or cheap factory registries: default_connector_registry (connectors/registry.ts:100) registers factories only, no connections; mcp_project_cache, mcp_runtime.projects, space_catalog.memories, SqliteStore.statements are all instance-scoped — no process-global mutable singletons found.",
+        "create_memory.ts:270 reads process.env inside the factory with an explicit comment that live env edits require re-creating the instance — env snapshot is taken at construction, not import.",
+        "recall_text.ts:42-45 uses WeakMap memoization keyed on HydroNode/vector identity — GC-safe, no boot-order dependency, relies on node immutability.",
+        "mcp/runtime.ts:276-277 for_space() assigns child.projects = this.projects and child.owns_projects = false after construction — private-field sharing across instances; project_key (line 365) prefixes space_id so keys cannot collide across child spaces."
+      ],
+      "impact_scope": "module",
+      "fix_scope": "single_edit",
+      "confidence": "high",
+      "issues_preventing_higher_score": "Two residual smells keep this below exemplary: mcp_runtime.for_space reaches into a sibling instance's private fields to share the projects map (works today because project_key namespaces by space_id, but the coupling is invisible to the type system and fragile if the constructor evolves), and associative_recall.ts:345 computes exception_evidence_tokens at import time by calling recall_tokens, creating an eager import-order dependency on the tokenizer."
+    }
+  },
+  "dimension_judgment": {
+    "initialization_coupling": {
+      "dimension_character": "Initialization is deliberately deferred and injectable throughout: env reads happen inside functions with overridable env parameters, heavy modules (DB, MCP, command handlers) load via dynamic import at first use, and entry points are guarded so importing a module never boots anything. Mutable state is instance-scoped (project caches, statement caches, registries of factories), with the only process-level singletons being immutable configuration data. The two blemishes — post-construction private-field sharing in mcp_runtime.for_space and one import-time tokenization in associative_recall — are contained and well-reasoned rather than accidental.",
+      "score_rationale": "This sits well above the 80 'solid but uneven' anchor: the codebase treats boot order as a designed concern, evidenced by lazy command loading, guarded mains, and call-time env resolution that makes tests straightforward. It falls short of exemplary only because of the private-field poke in for_space and the single import-time computed constant — minor, local issues rather than systemic coupling."
+    }
+  },
+  "issues": [
+    {
+      "dimension": "initialization_coupling",
+      "identifier": "runtime_child_private_field_sharing",
+      "summary": "mcp_runtime.for_space() mutates a sibling instance's private fields (projects, owns_projects) after construction to share the project-manager map",
+      "related_files": ["src/mcp/runtime.ts"],
+      "evidence": [
+        "src/mcp/runtime.ts:276-277: `child.projects = this.projects; child.owns_projects = false;` — for_space constructs a new mcp_runtime via the public constructor, then reaches into its private state to graft on the parent's project cache and disable its close() ownership.",
+        "The shared map is keyed by project_key() = `${space_id}:${project_id}` (line 365), so correctness currently depends on every consumer remembering that space_id must stay part of the key — an invariant enforced only by convention across ~30 call sites in server/routes/* and mcp/tools/*.",
+        "close() behavior (lines 341-346) is decided by the owns_projects flag set post-construction; a future constructor change or a new child-creation path that forgets the poke would silently leak or double-close project_memory managers."
+      ],
+      "suggestion": "Pass the shared project store through the constructor (e.g. an optional `projects`/`shared_projects` field in mcp_runtime_config, or a small ProjectStore class owned by the parent and handed to children) so ownership transfer is explicit at construction time rather than a private-field assignment after the fact.",
+      "confidence": "medium",
+      "impact_scope": "module",
+      "fix_scope": "single_edit"
+    },
+    {
+      "dimension": "initialization_coupling",
+      "identifier": "import_time_token_computation",
+      "summary": "associative_recall.ts computes exception_evidence_tokens at module scope by calling recall_tokens, an import-order dependency on the tokenizer",
+      "related_files": ["src/core/recall/associative_recall.ts", "src/core/recall/recall_text.ts"],
+      "evidence": [
+        "src/core/recall/associative_recall.ts:345: `const exception_evidence_tokens = new Set(exception_evidence_terms.flatMap(recall_tokens));` executes tokenization eagerly when the module is first imported.",
+        "recall_tokens (recall_text.ts:73-75) delegates to tokenize() from core/i18n/multilingual_tokenizer.js, so importing associative_recall transitively initializes the multilingual tokenizer at import time; any future stateful or heavier tokenizer init would silently become an import-order constraint.",
+        "The input is a fixed 16-word literal list — the computed Set could equally be a hardcoded literal or a lazily-initialized getter with zero behavioral difference."
+      ],
+      "suggestion": "Replace the eager computation with a literal Set of the already-normalized tokens, or wrap it in a lazy getter (let cached: Set<string> | null) so tokenizer initialization is deferred to first recall use like everything else in the module.",
+      "confidence": "medium",
+      "impact_scope": "local",
+      "fix_scope": "single_edit"
+    }
+  ],
+  "retrospective": {
+    "root_causes": [
+      "Runtime state sharing is solved ad hoc (private-field assignment) rather than through a constructor-visible abstraction — works, but leaves invariants implicit.",
+      "One-off eager computation slipped in where the rest of the recall pipeline defers work to call time."
+    ],
+    "likely_symptoms": [],
+    "possible_false_positives": []
+  },
+  "context_updates": {
+    "initialization_coupling": {
+      "add": [
+        {
+          "header": "Env reads are call-time and injectable everywhere",
+          "description": "Every process.env access sits inside a function body or a default parameter (env = process.env) in server config, embedding environment, MCP runtime, porter adapters, and connector transports — nothing is captured at import time, so tests can inject env deterministically.",
+          "settled": true,
+          "positive": true
+        },
+        {
+          "header": "Lazy module loading is a deliberate architecture",
+          "description": "CLI commands load via a Map of dynamic-import loaders (cli_app.ts), DB/core modules load inside with_memory/with_project/with_control helpers (cli_context.ts), and MCP transport+runtime modules are memoized behind a lazy Promise in server/app.ts — keeping startup light and eliminating import-order coupling.",
+          "settled": true,
+          "positive": true
+        },
+        {
+          "header": "Entry points are side-effect guarded",
+          "description": "cli/index.ts gates execution on is_cli_main() (realpath comparison) and server/index.ts on fileURLToPath(import.meta.url) === resolve(process.argv[1]), so importing either module for tests or as a library never boots a server or runs the CLI.",
+          "settled": true,
+          "positive": true
+        },
+        {
+          "header": "Mutable state is instance-scoped, not global",
+          "description": "Project caches (mcp_project_cache, mcp_runtime.projects), SQL statement caches, space catalog memories, and connector registries all live on instances; the only module-level singletons are immutable config data and a stateless connector factory registry.",
+          "settled": true,
+          "positive": true
+        },
+        {
+          "header": "Memory config snapshots env at construction",
+          "description": "create_memory() resolves associative_policy_from_env(process.env, ...) once inside the factory with an explicit comment that live env edits require re-creating the instance — a documented, predictable snapshot rather than hidden import-time capture.",
+          "settled": true,
+          "positive": true
+        },
+        {
+          "header": "Recall text caches use identity-keyed WeakMaps",
+          "description": "recall_text.ts memoizes documents and vectors in WeakMaps keyed on HydroNode/vector object identity — GC-safe, no global growth, and safe only because nodes are treated as immutable.",
+          "settled": true,
+          "positive": true
+        },
+        {
+          "header": "Child runtimes share project state via private-field poke",
+          "description": "mcp_runtime.for_space() assigns child.projects and child.owns_projects after construction; correctness relies on project_key namespacing by space_id and on every child-creation path remembering the poke — an implicit invariant.",
+          "settled": true,
+          "positive": false
+        },
+        {
+          "header": "One import-time token computation in recall",
+          "description": "associative_recall.ts eagerly builds exception_evidence_tokens by calling recall_tokens at module scope — the only place in the recall pipeline where tokenizer-dependent work runs at import rather than call time.",
+          "settled": true,
+          "positive": false
+        }
+      ]
+    }
+  }
+}

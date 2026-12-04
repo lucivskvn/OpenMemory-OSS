@@ -1,0 +1,119 @@
+{
+  "batch": "abstraction_fitness",
+  "batch_index": 6,
+  "assessments": {
+    "abstraction_fitness": 86.5
+  },
+  "dimension_notes": {
+    "abstraction_fitness": {
+      "evidence": [
+        "src/core/project/project_memory.ts:653-680 exports ~28 module-level consts that only forward (manager, ...) to manager.method(...) — zero callers anywhere; every consumer uses `new project_memory(...)` then calls methods directly (cli_context.ts:125, connectors/sync.ts:44, mcp/runtime.ts:371, ~30 test sites). These dead wrappers are re-exported publicly via core/project/index.ts -> src/index.ts.",
+        "src/core/project/project_memory.ts:645-651 `create_project_memory`/`createProjectMemory` factory also has zero callers; all call sites construct `new project_memory(...)` directly.",
+        "src/stores/index.ts:54 `stores_ready()` returns literal `true` with zero callers; `MemoryStore` interface (16 methods) and `StoreKind='sqlite'` single-member union have exactly one implementation (SqliteStore) and no consumer programs to the interface — create_memory.ts:273 holds a concrete `SqliteStore`.",
+        "Positive: connector layer is a genuine two-level seam — `Connector` (core/connectors/connector.ts) has multiple implementations (adapter_connector subclasses, youtube_connector, docs_connector, mock_connector) and `adapter_connector` performs real domain<->transport translation (kind_map, ref/document shaping, sync event synthesis).",
+        "Positive: MCP tool registration wrappers (src/mcp/tools/*.ts) add audit (`run_audited_tool`), permission scoping (`recall_permission`, `resolve_project`), and response shaping (recall.ts reply_item/context_trace) — earned indirection, not pass-through.",
+        "Positive: `cli_context` (src/cli/context/cli_context.ts) is a single DI root with with_memory/with_read_memory/with_project/with_control lifecycle helpers that add readonly guards, mkdir, and close semantics; commands do real validation and output shaping rather than forwarding.",
+        "Positive: one-implementation ports used as honest seams — `WorldDBAdapter` (worlddb_adapter.ts) is consumed as a parameter type across grounding/consolidation/reconsolidation for test substitution; `RecallIndex` (candidate_selection.ts) is a 2-member interface consumed by recall_planner; `source_adapter` has multiple transport implementations.",
+        "Mechanical evidence: 0 delegation-heavy classes, 0 facade-only modules, 0 typed_dict violations, 0 dict[Any] annotations, wrapper_rate 0.0 across 142 signatures."
+      ],
+      "impact_scope": "module",
+      "fix_scope": "single_edit",
+      "confidence": "high",
+      "issues_preventing_higher_score": "Two pockets of dead abstraction surface remain: ~30 unused pass-through exports in project_memory.ts and an unused MemoryStore interface/stores_ready stub in stores/index.ts. Both are isolated and cheap to remove, but they are exactly the kind of naming/indirection ceremony the dimension penalizes, and they sit on the public export path (src/index.ts).",
+      "sub_axes": {
+        "abstraction_leverage": 88.0,
+        "indirection_cost": 90.0,
+        "interface_honesty": 72.0,
+        "delegation_density": 98.0,
+        "definition_directness": 95.0,
+        "type_discipline": 95.0
+      }
+    }
+  },
+  "dimension_judgment": {
+    "abstraction_fitness": {
+      "dimension_character": "The codebase is mostly disciplined about earning its abstractions: real polymorphic seams exist where substitution is needed (Connector/source_adapter transports, long_memory public API, WorldDBAdapter/RecallIndex as narrow port types), and layer wrappers (MCP audit tools, CLI lifecycle helpers, adapter_connector translation) each add auth, validation, or data-shaping rather than forwarding unchanged. The blemish is dead surface: a ~30-function block of pass-through wrappers and an unused factory in project_memory.ts, plus an unconsumed MemoryStore interface and stores_ready() stub in stores/index.ts — all exported publicly with zero callers.",
+      "score_rationale": "Against the anchors this sits at 'strong but uneven' (~86): the overwhelming majority of type and interface layers improve safety and clarity, with mechanical evidence showing zero delegation-heavy classes, zero facade-only modules, and zero wrapper functions. The score is held below the 90 band by the dead pass-through export block and the unused store interface/stub, which are precisely the ceremony-without-substitution pattern this dimension targets, though they are localized and trivially removable."
+    }
+  },
+  "issues": [
+    {
+      "dimension": "abstraction_fitness",
+      "identifier": "dead_project_memory_wrappers",
+      "summary": "~28 exported pass-through functions plus an unused factory in project_memory.ts have zero callers",
+      "related_files": ["src/core/project/project_memory.ts", "src/core/project/index.ts", "src/index.ts"],
+      "evidence": [
+        "src/core/project/project_memory.ts:653-680 defines `export const recallProject = (manager, ...) => manager.recallProject(...)` and ~27 siblings that only forward arguments to a project_memory method.",
+        "Repo-wide grep shows no imports of any of these free functions; every caller (cli_context.ts:125, connectors/sync.ts:44, mcp/runtime.ts:371, ~30 test sites) uses `new project_memory(...)` and invokes methods directly.",
+        "`create_project_memory`/`createProjectMemory` (lines 645-651) also has zero callers — all construction is `new project_memory(...)`.",
+        "These are re-exported to the package surface via `export * from './project_memory.js'` in core/project/index.ts and `export * from './core/project/index.js'` in src/index.ts, so they widen the public API with dead indirection."
+      ],
+      "suggestion": "Delete lines 645-680 (create_project_memory, the createProjectMemory alias, and all 28 forwarding consts) from project_memory.ts. If a functional API is ever needed, callers can keep using the class methods; nothing to migrate.",
+      "confidence": "high",
+      "impact_scope": "module",
+      "fix_scope": "single_edit",
+      "root_cause_cluster": "dead_pass_through_exports"
+    },
+    {
+      "dimension": "abstraction_fitness",
+      "identifier": "unused_memory_store_interface",
+      "summary": "MemoryStore interface, StoreKind union, and stores_ready() in stores/index.ts are unused ceremony",
+      "related_files": ["src/stores/index.ts", "src/stores/sqlite/sqlite_store.ts", "src/core/create_memory.ts"],
+      "evidence": [
+        "src/stores/index.ts:33-52 declares `interface MemoryStore` (16 methods) and `type StoreKind = 'sqlite'`; the only reference is `SqliteStore implements MemoryStore` in sqlite_store.ts:52.",
+        "No code types a value as `MemoryStore` — create_memory.ts:273 holds a concrete `SqliteStore`, so there is no polymorphic usage pressure.",
+        "src/stores/index.ts:54 `export function stores_ready(): true { return true; }` has zero callers anywhere in the repo.",
+        "`StoreKind='sqlite'` duplicates `memory_store_kind='memory'|'sqlite'` (create_memory.ts:47) with a narrower, inconsistent taxonomy."
+      ],
+      "suggestion": "Either (a) type create_memory's store field as `MemoryStore` so the interface earns its place as the substitution seam it was clearly designed for, or (b) simplify: delete `stores_ready()`, collapse `StoreKind` to a literal, and let SqliteStore stand alone. Option (a) is preferred if a second store is plausibly planned; otherwise (b) reduces net surface.",
+      "confidence": "medium",
+      "impact_scope": "local",
+      "fix_scope": "single_edit",
+      "root_cause_cluster": "dead_pass_through_exports"
+    }
+  ],
+  "retrospective": {
+    "root_causes": [
+      "Dead pass-through exports suggest an earlier functional-API style was abandoned in favor of direct class-method calls, but the forwarding consts and stores stubs were never removed.",
+      "Single-implementation interfaces (MemoryStore, RecallIndex, WorldDBAdapter) appear to be deliberate port seams; only MemoryStore lacks a consumer that programs to it."
+    ],
+    "likely_symptoms": [],
+    "possible_false_positives": []
+  },
+  "context_updates": {
+    "abstraction_fitness": {
+      "add": [
+        {
+          "header": "Two-level connector seam earns its abstraction",
+          "description": "Connector (domain) vs source_adapter (transport) is a genuine two-level port: adapter_connector performs real translation (kind_map, ref/document shaping, sync-event synthesis) and multiple transports implement source_adapter. Substitution pressure is real, not ceremonial.",
+          "settled": true,
+          "positive": true
+        },
+        {
+          "header": "MCP and CLI wrappers add behavior, not forwarding",
+          "description": "MCP tool registrations wrap handlers in run_audited_tool (audit + allowlist) and permission scoping; CLI with_* helpers add readonly guards, mkdir, and close semantics. Each indirection layer contributes auth, validation, or lifecycle handling.",
+          "settled": true,
+          "positive": true
+        },
+        {
+          "header": "Narrow port interfaces used as honest seams",
+          "description": "WorldDBAdapter, RecallIndex, and source_adapter each have a single implementation today but are consumed as parameter types across subsystems, providing test-substitution seams without ceremony. MemoryStore is the exception — nothing programs to it.",
+          "settled": true,
+          "positive": false
+        },
+        {
+          "header": "cli_context is the single DI root for all commands",
+          "description": "A ~26-field context object flows through every CLI command, but commands extract and validate what they need and the with_* helpers centralize memory/project lifecycle. This is a deliberate framework-style context pattern, not a pass-through option bag.",
+          "settled": true,
+          "positive": true
+        },
+        {
+          "header": "Dead forwarding exports accumulate on public surface",
+          "description": "project_memory.ts carries ~28 unused manager-forwarding consts plus an unused factory, all re-exported through src/index.ts; stores/index.ts has an unconsumed MemoryStore interface and a stores_ready() stub. These look like remnants of an abandoned functional-wrapper style.",
+          "settled": true,
+          "positive": false
+        }
+      ]
+    }
+  }
+}
