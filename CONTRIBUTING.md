@@ -40,6 +40,8 @@ Use existing TypeScript conventions, explicit types at public boundaries, struct
 
 Naming: functions, variables, files, and most exported types use `snake_case`; domain-facing types in `src/core/recall`, `src/core/math`, `src/core/worlds`, and `src/stores` use `PascalCase`. Match the casing of the module you are editing rather than converting across the boundary.
 
+Complexity budget: prefer early returns and small helpers; a function approaching ~15 branches is a review flag, not a hard gate. Sorts that feed hashes, merkle roots, or canonical serialization must use an explicit comparator (`compare_strings` in `src/core/hash`) so ordering stays deterministic across locales.
+
 ## Security
 
 Do not open public issues for vulnerabilities. Follow [`SECURITY.md`](SECURITY.md).
