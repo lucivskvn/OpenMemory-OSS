@@ -153,3 +153,27 @@ pnpm sonar:stop
 
 The pinned image digests match the images pulled and verified in this
 environment on 2026-12-04; update them deliberately when upgrading.
+
+## CI gates (`.github/workflows/ci.yml`)
+
+CI is split into single-purpose parallel jobs so feedback is bounded by the
+slowest domain instead of the serial sum of every check:
+
+| Job | Catches | Blocking level |
+| --- | --- | --- |
+| `static-analysis` | Local Semgrep baseline (`.semgrep/rules`) + Ruff on the Python SDK | All findings |
+| `semgrep-registry` | Registry rulesets (`p/typescript`, `p/javascript`, `p/security-audit`) over `src apps integrations tools` — injection, crypto, correctness patterns beyond the baseline | All findings |
+| `core` | Branding, release files, Python SDK contract, `tsc`, full test suite, recall check, build | Fail-fast per step |
+| `integrations` | n8n/opencode integration checks + Claude plugin validation | Fail-fast per step |
+| `bench` | Benchmark typecheck + smoke benchmark gate | Fail-fast per step |
+| `dashboard` | Dashboard npm audit (moderate+) + production build | Moderate+ advisories |
+| `extension` | VS Code extension checks + compile | Fail-fast per step |
+| `audit` | Workspace production dependency audit — full report informational, **critical** advisories block | Critical only |
+
+The `audit` job intentionally does not block on high/moderate advisories yet:
+52 are already open in the backlog (mostly integration/build-tool transitive
+paths). Blocking at critical catches new severe regressions without
+deadlocking every PR on the pre-existing backlog — tighten the level as the
+backlog is remediated. `semgrep-registry` omits the resource flags
+(`--jobs`, `--max-memory`) that the local script uses for constrained hosts;
+CI runners have enough memory for Semgrep's defaults.
