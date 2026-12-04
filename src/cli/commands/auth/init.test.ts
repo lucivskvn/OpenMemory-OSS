@@ -31,7 +31,7 @@ test('auth:init --write-token writes a 0600 file and never prints the token', as
     const errors: string[] = [];
     try {
         const exit_code = await run_cli_app(
-            ['auth:init', '--user', 'carol', '--write-token', token_path, '--db', join(root, 'project.db'), '--json'],
+            ['auth:init', '--user', 'carol', '--write-token', token_path, '--control-db', join(root, 'control.db'), '--db', join(root, 'project.db'), '--json'],
             { HOME: root, NO_COLOR: '1' },
             { stdout: (value: string) => output.push(value), stderr: (value: string) => errors.push(value), terminal: false },
         );
