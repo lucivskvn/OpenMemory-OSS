@@ -249,7 +249,13 @@ export class MemorySketches {
     }
 
     static deserialize(value: string | MemorySketchSerialized): MemorySketches {
-        const data = typeof value === 'string' ? JSON.parse(value) as MemorySketchSerialized : value;
+        let data: MemorySketchSerialized;
+        if (typeof value === 'string') {
+            try { data = JSON.parse(value) as MemorySketchSerialized; }
+            catch { throw new Error('invalid sketch-layer serialization: malformed JSON'); }
+        } else {
+            data = value;
+        }
         if (data.kind !== 'memory-sketches' || data.version !== 1) throw new Error('unsupported sketch-layer serialization');
         const sketches = new MemorySketches(data.options);
         sketches.frequencies = Object.fromEntries(

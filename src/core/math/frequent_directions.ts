@@ -204,7 +204,13 @@ export class FrequentDirections {
     }
 
     static deserialize(value: string | FrequentDirectionsSerialized): FrequentDirections {
-        const data = typeof value === 'string' ? JSON.parse(value) as FrequentDirectionsSerialized : value;
+        let data: FrequentDirectionsSerialized;
+        if (typeof value === 'string') {
+            try { data = JSON.parse(value) as FrequentDirectionsSerialized; }
+            catch { throw new Error('invalid matrix sketch serialization: malformed JSON'); }
+        } else {
+            data = value;
+        }
         if (data.kind !== 'frequent-directions' || data.version !== 1) throw new Error('unsupported matrix sketch serialization');
         if (data.matrix.length > data.max_rows || data.matrix.some((row) => row.length !== data.dimension)) {
             throw new Error('invalid matrix sketch dimensions');

@@ -153,7 +153,13 @@ export class CountMinSketch {
     }
 
     static deserialize(value: string | CountMinSerialized): CountMinSketch {
-        const data = typeof value === 'string' ? JSON.parse(value) as CountMinSerialized : value;
+        let data: CountMinSerialized;
+        if (typeof value === 'string') {
+            try { data = JSON.parse(value) as CountMinSerialized; }
+            catch { throw new Error('invalid Count-Min serialization: malformed JSON'); }
+        } else {
+            data = value;
+        }
         if (data.kind !== 'count-min' || data.version !== 1) throw new Error('unsupported Count-Min serialization');
         if (data.tables.length !== data.depth || data.tables.some((row) => row.length !== data.width)) {
             throw new Error('invalid Count-Min table dimensions');

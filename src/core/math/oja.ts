@@ -118,7 +118,13 @@ export class OjaTracker {
     }
 
     static deserialize(value: string | OjaSerialized): OjaTracker {
-        const data = typeof value === 'string' ? JSON.parse(value) as OjaSerialized : value;
+        let data: OjaSerialized;
+        if (typeof value === 'string') {
+            try { data = JSON.parse(value) as OjaSerialized; }
+            catch { throw new Error('invalid Oja serialization: malformed JSON'); }
+        } else {
+            data = value;
+        }
         if (data.kind !== 'oja' || data.version !== 1) throw new Error('unsupported Oja serialization');
         const tracker = new OjaTracker(data.dimension, {
             learning_rate: data.learning_rate,

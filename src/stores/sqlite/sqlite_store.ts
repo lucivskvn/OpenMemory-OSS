@@ -46,7 +46,11 @@ function normalize_alias(value: string): string {
 }
 
 function sketch_kind(state: string): string {
-    return String((JSON.parse(state) as { kind?: string }).kind ?? 'unknown');
+    try {
+        return String((JSON.parse(state) as { kind?: string }).kind ?? 'unknown');
+    } catch {
+        throw new Error('sketch state is not valid JSON');
+    }
 }
 
 export class SqliteStore implements MemoryStore {

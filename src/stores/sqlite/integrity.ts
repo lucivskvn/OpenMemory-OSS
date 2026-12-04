@@ -65,7 +65,12 @@ export function decode_node_safely(
 }
 
 function validate_sketch(state: string): void {
-    const data = JSON.parse(state) as { kind?: string };
+    let data: { kind?: string };
+    try {
+        data = JSON.parse(state) as { kind?: string };
+    } catch {
+        throw new Error('sketch state is not valid JSON');
+    }
     if (data.kind === 'memory-sketches') MemorySketches.deserialize(state);
     else if (data.kind === 'count-min') CountMinSketch.deserialize(state);
     else if (data.kind === 'frequent-directions') FrequentDirections.deserialize(state);
