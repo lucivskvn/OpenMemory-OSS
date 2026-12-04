@@ -13,9 +13,9 @@
  */
 
 import type { McpServer as mcp_server_sdk } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { mcp_runtime } from '../runtime.js';
-import { run_audited_tool } from './common.js';
-import { who_am_i_view } from './identity.js';
+import type { mcp_runtime } from '../../runtime.js';
+import { run_audited_tool } from '../common.js';
+import { who_am_i_view } from '../identity.js';
 
 export function register_who_am_i_tool(server: mcp_server_sdk, runtime: mcp_runtime): void {
     server.registerTool('longmemory_who_am_i', {

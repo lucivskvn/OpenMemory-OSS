@@ -13,9 +13,9 @@
  */
 
 import type { McpServer as mcp_server_sdk } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { mcp_runtime } from '../runtime.js';
-import type { space_descriptor } from '../../control/space_catalog.js';
-import { run_audited_tool } from './common.js';
+import type { mcp_runtime } from '../../runtime.js';
+import type { space_descriptor } from '../../../control/space_catalog.js';
+import { run_audited_tool } from '../common.js';
 
 export type list_spaces_result = {
     spaces: readonly space_descriptor[];

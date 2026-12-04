@@ -13,11 +13,11 @@
 */
 
 import type { McpServer as mcp_server_sdk } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { asset_catalog_schema } from '../schemas/tool_schemas.js';
-import type { mcp_runtime } from '../runtime.js';
-import { resolve_agent, resolve_framework, resolve_project } from '../security/permissions.js';
-import { run_audited_tool } from './common.js';
-import { read_scopes, scoped_project } from './read_scope.js';
+import { asset_catalog_schema } from '../../schemas/tool_schemas.js';
+import type { mcp_runtime } from '../../runtime.js';
+import { resolve_agent, resolve_framework, resolve_project } from '../../security/permissions.js';
+import { run_audited_tool } from '../common.js';
+import { read_scopes, scoped_project } from '../read_scope.js';
 
 const required = (value: string | undefined, name: string): string => {
     if (!value) throw new Error(`${name} is required for this asset catalog action`);

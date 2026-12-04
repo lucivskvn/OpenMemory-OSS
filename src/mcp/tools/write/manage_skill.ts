@@ -13,10 +13,10 @@
 */
 
 import type { McpServer as mcp_server_sdk } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { mcp_runtime } from '../runtime.js';
-import { manage_skill_schema } from '../schemas/tool_schemas.js';
-import { assert_write_allowed, resolve_project } from '../security/permissions.js';
-import { run_audited_tool } from './common.js';
+import type { mcp_runtime } from '../../runtime.js';
+import { manage_skill_schema } from '../../schemas/tool_schemas.js';
+import { assert_write_allowed, resolve_project } from '../../security/permissions.js';
+import { run_audited_tool } from '../common.js';
 
 const required = (value: string | undefined, name: string): string => {
     if (!value) throw new Error(`${name} is required for this skill action`);

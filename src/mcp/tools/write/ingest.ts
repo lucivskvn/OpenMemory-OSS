@@ -13,10 +13,10 @@
 */
 
 import type { McpServer as mcp_server_sdk } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { mcp_runtime } from '../runtime.js';
-import { ingest_schema } from '../schemas/tool_schemas.js';
-import { assert_write_allowed, resolve_project, resolve_user } from '../security/permissions.js';
-import { run_audited_tool } from './common.js';
+import type { mcp_runtime } from '../../runtime.js';
+import { ingest_schema } from '../../schemas/tool_schemas.js';
+import { assert_write_allowed, resolve_project, resolve_user } from '../../security/permissions.js';
+import { run_audited_tool } from '../common.js';
 
 export function register_ingest_tool(server: mcp_server_sdk, runtime: mcp_runtime): void {
     server.registerTool('longmemory_ingest', {
