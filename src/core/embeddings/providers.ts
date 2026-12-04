@@ -30,7 +30,7 @@ abstract class remote_provider implements configured_embedding_provider {
         this.sleep = dependencies.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
     }
     abstract embed(text: string, context?: embedding_context): Promise<number[]>;
-    protected request(url: string, init: RequestInit): Promise<any> {
+    protected request(url: string, init: RequestInit): Promise<Record<string, any>> {
         return request_json(this.fetcher, url, init, this.config);
     }
 }
@@ -39,7 +39,7 @@ export class openai_embedding_provider extends remote_provider {
     readonly name = 'openai';
     private use_dimensions = true;
 
-    private async embedding_payload(input: string | string[]): Promise<any> {
+    private async embedding_payload(input: string | string[]): Promise<Record<string, any>> {
         if (!this.config.openai_api_key) throw new Error('OpenAI embeddings require OPENAI_API_KEY');
         const url = `${this.config.openai_base_url.replace(/\/$/, '')}/embeddings`;
         const init = (dimensions: boolean): RequestInit => ({

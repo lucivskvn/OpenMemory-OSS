@@ -27,12 +27,12 @@ export async function request_json(
     url: string,
     init: RequestInit,
     options: { timeout_ms: number; max_retries: number; retry_base_ms: number },
-): Promise<any> {
+): Promise<Record<string, any>> {
     let last: unknown;
     for (let attempt = 0; attempt <= options.max_retries; attempt++) {
         try {
             const response = await fetcher(url, { ...init, signal: AbortSignal.timeout(options.timeout_ms) });
-            if (response.ok) return response.json();
+            if (response.ok) return (await response.json()) as Record<string, any>;
             const detail = (await response.text()).slice(0, 500);
             const retryable = response.status === 408 || response.status === 429 || response.status >= 500;
             if (!retryable || attempt === options.max_retries) throw new Error(`${response.status} ${response.statusText}${detail ? `: ${detail}` : ''}`);
