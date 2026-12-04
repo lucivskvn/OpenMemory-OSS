@@ -18,9 +18,18 @@ import type { GateContext, RecallMode } from './recall_mode.js';
 export type public_recall_query = {
     text: string;
     mode?: RecallMode;
+    /** Evaluation clock; defaults to the current time. Used for currency, decay, and gate checks. */
     now?: number;
+    /**
+     * As-of instant, mode-dependent: for strict/associative/world_grounded it is the
+     * viewpoint freshness, decay, and gates evaluate against (world_grounded uses it
+     * in place of `now`); for historical it is an alias for `valid_time` — when the
+     * fact was true in the world. `valid_time` takes precedence over `at`.
+     */
     at?: number;
+    /** Bitemporal valid time: when the fact held in the world (historical mode). */
     valid_time?: number;
+    /** Bitemporal recorded time: when the system learned the fact (historical mode). */
     recorded_time?: number;
     world_id?: string;
     entity_names?: string[];
