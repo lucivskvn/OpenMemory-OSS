@@ -61,15 +61,53 @@ pnpm lint:python
 the suggested `typing.Self` would violate the SDK's Python 3.9 compatibility or
 require a new runtime dependency, contrary to its zero-dependency contract.
 
-## SonarQube Community Build
+## SonarQube Cloud (primary)
 
-`sonar-project.properties` includes the active source trees for the core,
-dashboard, extension, integrations, Python SDK, tools, and benchmarks. It
-classifies test files separately and excludes generated code plus benchmark
-data/runs. The
-SonarQube scanner is available as the official Docker image; its CLI was
-verified locally as version 8.5.0.16571. SonarQube Server is not running by
-default.
+The repository is linked to SonarCloud project `lucivskvn_OpenMemory-OSS` in
+organization `esbpcs` (`.sonar-config.json`, committed). The `sonar` CLI
+(v1.13.1) is authenticated through its keychain at
+`~/.sonar/sonarqube-cli/keychain.json`; tokens are never committed or echoed.
+
+`sonar-project.properties` targets the cloud project and includes the active
+source trees for the core, dashboard, extension, integrations, Python SDK,
+tools, and benchmarks. It classifies test files separately and excludes
+generated code plus benchmark data/runs.
+
+Cloud analysis flows two ways:
+
+- **Automatic Analysis** — the project currently uses SonarCloud Automatic
+  Analysis, which scans `main` on every push to GitHub. Manual scanner runs
+  are refused while it is enabled (`EXECUTION FAILURE` exit 3 with
+  "running manual analysis while Automatic Analysis is enabled").
+- **Scanner-based analysis** — `pnpm scan:sonar` uploads a full scan of the
+  current branch (`sonar.branch.name` is set automatically for non-`main`
+  branches) using the official scanner image and the keychain token. This
+  requires disabling Automatic Analysis first in the SonarCloud UI:
+  project → Administration → Analysis Method. The switch is reversible there;
+  scanner-based analysis is the recommended end state because it covers
+  long-lived branches such as `next` and supports CI quality gates.
+
+Useful read-only cloud commands that work regardless of analysis mode:
+
+```sh
+sonar list issues            # cloud issues for the linked project
+sonar quality-gate status    # quality gate for the linked project
+```
+
+Local-only checks that never upload anything:
+
+```sh
+sonar analyze secrets src    # hardcoded-secret scan (whole repo verified clean)
+```
+
+`sonar analyze dependency-risks` requires a SonarQube plan with Software
+Composition Analysis and is unavailable on the free tier; use
+`pnpm audit --prod --audit-level=high` instead.
+
+## SonarQube Community Build (optional local server)
+
+The scanner is also available as the official Docker image (CLI verified
+locally as version 8.5.0.16571). SonarQube Server is not running by default.
 
 The current WSL host has limited free memory. SonarQube Community Build
 guidance calls for 4 GB RAM to start a small-scale instance; do not start the
@@ -86,14 +124,17 @@ pnpm sonar:start
 ```
 
 Wait for `http://127.0.0.1:9000/api/system/status` to report `UP`, complete
-first-login setup, and create a project analysis token in the UI. Do not commit
-the token. Run the scanner; it prompts for the token without echoing it or
-placing it in shell history. Docker host networking makes loopback reachable
-on Linux:
+first-login setup, and create a project analysis token in the UI. Export it as
+`SONAR_TOKEN` for the scan (or store it in the CLI keychain). Scan the local
+server with:
 
 ```sh
-pnpm scan:sonar
+SONAR_LOCAL=1 SONAR_TOKEN=... pnpm scan:sonar
 ```
+
+Note the cloud-oriented `sonar.organization` in `sonar-project.properties` is
+ignored by SonarQube Server; the local server is a sandbox, not the system of
+record.
 
 The default credentials must be changed on first login. Bind the HTTP port to
 loopback as shown; do not expose this local instance to an untrusted network.
