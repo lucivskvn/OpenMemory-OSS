@@ -21,6 +21,7 @@ import { create_hydro_edge } from '../memory/durable_graph.js';
 import { project_memory } from '../project/project_memory.js';
 import { manual_provenance } from '../types/provenance.js';
 import { SqliteStore } from '../../stores/sqlite/sqlite_store.js';
+import { as_store_error_boundary } from '../../stores/errors.js';
 import { clean_legacy_data } from './legacy_cleaner.js';
 import { read_legacy_source } from './legacy_reader.js';
 import type { migration_benchmark_result, migration_report } from './migration_report.js';
@@ -55,7 +56,7 @@ async function benchmark_migration(
     imported_node_ids: string[],
     memory_config?: Omit<memory_config, 'store' | 'db_path' | 'readonly'>,
 ): Promise<migration_benchmark_result> {
-    const store = new SqliteStore(path, { startup_integrity_check: true });
+    const store = as_store_error_boundary(new SqliteStore(path, { startup_integrity_check: true }));
     const integrity = store.check_integrity();
     store.close();
     const memory = create_memory({ ...memory_config, store: 'sqlite', db_path: path, readonly: true });
@@ -84,7 +85,7 @@ async function copy_hydrograph(
     const memory = create_memory({ ...memory_config, store: 'sqlite', db_path: to, readonly: true });
     const stats = await memory.getStats();
     await memory.close();
-    const store = new SqliteStore(to);
+    const store = as_store_error_boundary(new SqliteStore(to));
     const node_ids = store.load_nodes().map((node) => node.id);
     const edge_ids = store.load_edges().map((edge) => edge.id);
     const world_ids = store.load_worlds().map((world) => world.id);
@@ -176,7 +177,7 @@ export async function migrate_legacy(options: legacy_migration_options): Promise
         const canonical = node_by_source.get(duplicate.canonical_id);
         if (canonical) node_by_source.set(duplicate.duplicate_id, canonical);
     }
-    const store = new SqliteStore(to, { startup_integrity_check: false });
+    const store = as_store_error_boundary(new SqliteStore(to, { startup_integrity_check: false }));
     try {
         for (const relation of clean.relations) {
             const from_id = node_by_source.get(clean.canonical_ids.get(relation.from) ?? relation.from);

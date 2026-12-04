@@ -18,6 +18,7 @@ import type { mcp_runtime } from '../runtime.js';
 import { assert_tool_allowed, mcp_permission_error } from '../security/permissions.js';
 import type { mcp_tool_name } from '../security/tool_allowlist.js';
 import { strip_vectors_replacer } from '../../core/recall/response.js';
+import { store_error } from '../../stores/errors.js';
 
 const include_vectors_by_default = (env: NodeJS.ProcessEnv = process.env) => {
     const raw = env.LONGMEMORY_MCP_INCLUDE_VECTORS?.trim().toLowerCase();
@@ -62,7 +63,11 @@ export async function run_audited_tool(
         return json_tool_result(value, includes_vectors(input));
     } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        record(error instanceof mcp_permission_error || /not allowed|read-only|permission denied|forbidden/i.test(message) ? 'denied' : 'error', message);
+        // A typed store failure is infrastructure, never a permission denial, even when its
+        // message happens to contain denial wording (e.g. a read-only database error).
+        const denied = error instanceof mcp_permission_error
+            || (!(error instanceof store_error) && /not allowed|read-only|permission denied|forbidden/i.test(message));
+        record(denied ? 'denied' : 'error', message);
         throw error;
     }
 }

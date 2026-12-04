@@ -14,4 +14,5 @@
 
 
 export type { MemoryStore, StoreKind, memory_maintenance_event } from './types.js';
+export { store_error, to_store_error, as_store_error_boundary } from './errors.js';
 export * from './sqlite/index.js';

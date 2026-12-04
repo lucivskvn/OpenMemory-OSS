@@ -39,6 +39,7 @@ import { EntityResolver } from './resolver/entity_resolver.js';
 import { WorldGraph } from './worlds/recursive_world.js';
 import { InMemoryWorldDB } from './grounding/worlddb_adapter.js';
 import { SqliteStore } from '../stores/sqlite/sqlite_store.js';
+import { as_store_error_boundary } from '../stores/errors.js';
 import { resolve_multilingual_entity } from './i18n/multilingual_entity_resolver.js';
 import { format_crosslingual_recall, type crosslingual_recall_query, type crosslingual_recall_result, type translation_provider } from './i18n/crosslingual_recall.js';
 import { detect_language, type language_code } from './i18n/language_detection.js';
@@ -257,13 +258,13 @@ export function create_memory(config: memory_config = {}): long_memory {
     const embedding_cache = new bounded_embedding_cache(cfg.embedding_cache_size);
     let store: SqliteStore | null = null;
     if (cfg.store === 'sqlite') {
-        store = new SqliteStore(cfg.db_path, {
+        store = as_store_error_boundary(new SqliteStore(cfg.db_path, {
             tenant_id: cfg.tenant_id,
             user_id: cfg.user_id,
             readonly: config.readonly ?? false,
             file_must_exist: config.readonly ?? false,
             startup_integrity_check: true,
-        });
+        }));
     }
 
     const recovered_nodes = store?.load_nodes() ?? [];
