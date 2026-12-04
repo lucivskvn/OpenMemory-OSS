@@ -39,6 +39,7 @@ import {
     memory_similarity,
     promote_current_items,
     score_associative_item,
+    type associative_channel_result,
     type associative_channel_scores,
     type associative_item_score_context,
 } from './associative_channels.js';
@@ -185,6 +186,99 @@ function select_associative_diverse(input: associative_diverse_input): Associati
     });
 }
 
+type current_recall_state = {
+    active: boolean;
+    predecessors: Map<string, string[]>;
+    terms: Set<string>;
+};
+
+// "now/current/latest" phrasing without historical qualifiers marks a current-state query;
+// supersedes edges then map each predecessor to its replacements for promotion.
+function current_recall_state(query: RecallQuery, intent_terms: readonly string[], edges: AssociativeDeps['edges']): current_recall_state {
+    const active = /\b(?:now|currently|current|latest)\b/i.test(query.text)
+        && !/\b(?:before|previously|formerly|historical|history|then|changed|evolved)\b/i.test(query.text)
+        && (query.at === undefined || query.at >= query.now);
+    const predecessors = new Map<string, string[]>();
+    if (active) {
+        for (const edge of edges ?? []) {
+            if (edge.type !== 'supersedes') continue;
+            predecessors.set(edge.from, [...(predecessors.get(edge.from) ?? []), edge.to]);
+        }
+    }
+    return { active, predecessors, terms: new Set(intent_terms) };
+}
+
+function associative_hopfield(policy: associative_policy, query_vector: number[] | null, admitted: readonly HydroNode[]): HopfieldResult | null {
+    if (!policy.flags.hopfield || !query_vector) return null;
+    const memories: HopfieldMemory[] = admitted
+        .filter((node) => node.vectors.semantic && node.vectors.semantic.length === query_vector.length)
+        .map((node) => ({ id: node.id, key: node.vectors.semantic!, value: node.vectors.semantic! }));
+    return hopfield_recall(query_vector, memories, policy.hopfield_beta);
+}
+
+type associative_trace_input = {
+    query: AssociativeQuery;
+    plan: ReturnType<typeof plan_strict_recall>;
+    retrieved_count: number;
+    admitted_count: number;
+    spread: SpreadResult;
+    spread_enabled: boolean;
+    seed_count: number;
+    matrix_query: boolean;
+    matrix: associative_channel_result['matrix'];
+    sparse_threshold: number;
+    matrix_retrieval: boolean;
+    seed_legacy_threshold: number;
+    candidates: AssociativeCandidateTrace[];
+    context: ContextPacket;
+    cold_scans: number;
+    evidence_enabled: boolean;
+    rerank_term_count: number;
+    ranked_candidate_count: number;
+    rerank_depth: number;
+    evidence_query: evidence_query | null;
+};
+
+function build_associative_trace(input: associative_trace_input): AssociativeTrace {
+    const { query, plan, retrieved_count, admitted_count, spread, spread_enabled, seed_count, matrix_query, matrix, sparse_threshold, matrix_retrieval, seed_legacy_threshold, candidates, context, cold_scans, evidence_enabled, rerank_term_count, ranked_candidate_count, rerank_depth, evidence_query } = input;
+    return {
+        query: query.text,
+        now: query.now,
+        intent: plan.intent,
+        resolved_entities: plan.resolved_entities,
+        selected_worlds: plan.world_ids,
+        retrieved: retrieved_count,
+        admitted: admitted_count,
+        rejected: retrieved_count - admitted_count,
+        spread: {
+            hops: spread.hops,
+            visited: spread_enabled ? spread.visited.length : seed_count,
+            seeds: seed_count,
+            seed_density: admitted_count > 0 ? seed_count / admitted_count : 0,
+            entropy: spread.entropy,
+            peak: spread.peak,
+            bypassed: spread.bypassed,
+        },
+        matrix: {
+            enabled: matrix_query,
+            features: matrix.active_features,
+            regularization: matrix.regularization,
+            temperature: matrix.temperature,
+            seed_threshold: matrix_retrieval ? sparse_threshold : seed_legacy_threshold,
+        },
+        candidates,
+        context_tokens: context.tokens_used,
+        budget: context.budget,
+        cold_scans,
+        evidence_rerank: {
+            enabled: evidence_enabled,
+            candidates: rerank_term_count > 0 && ranked_candidate_count > 1 ? Math.min(rerank_depth, ranked_candidate_count) : 0,
+            subject: evidence_query?.subject ?? null,
+            aggregate: evidence_query?.aggregate ?? false,
+        },
+    };
+}
+
 export function associative_recall(
     query: AssociativeQuery,
     deps: AssociativeDeps,
@@ -258,7 +352,7 @@ export function associative_recall(
         recommendation_query,
         exception_query,
     });
-    const { channels, session: session_scores, matrix, seeds } = channel_result;
+    const { channels, session: session_scores, seeds } = channel_result;
     const seed_count = seeds.size;
 
     // Step 5: controlled, bounded spreading activation over the graph.
@@ -319,14 +413,8 @@ export function associative_recall(
         derivation_rerank: policy.flags.derivation_rerank,
     });
     const ranked_candidate_count = ranked.length;
-    const current_query = /\b(?:now|currently|current|latest)\b/i.test(query.text)
-        && !/\b(?:before|previously|formerly|historical|history|then|changed|evolved)\b/i.test(query.text)
-        && (query.at === undefined || query.at >= query.now);
-    const replacements = current_query ? (deps.edges ?? []).filter((edge) => edge.type === 'supersedes') : [];
-    const predecessors = new Map<string, string[]>();
-    for (const edge of replacements) predecessors.set(edge.from, [...(predecessors.get(edge.from) ?? []), edge.to]);
-    const current_terms = new Set(plan.intent.terms);
-    if (current_query) promote_current_items(ranked, predecessors, current_terms);
+    const current = current_recall_state(query, plan.intent.terms, deps.edges);
+    if (current.active) promote_current_items(ranked, current.predecessors, current.terms);
     const aggregate_query = policy.flags.session_coverage && aggregate_query_re.test(query.text);
     if (limit !== null && !aggregate_query) ranked.splice(limit);
 
@@ -343,7 +431,7 @@ export function associative_recall(
         token_budget: query.token_budget,
         intent_terms: plan.intent.terms,
     });
-    if (current_query) promote_current_items(diverse, predecessors, current_terms);
+    if (current.active) promote_current_items(diverse, current.predecessors, current.terms);
     if (limit !== null) diverse.splice(limit);
     const { bundles, forward_ids } = policy.flags.matrix_retrieval && deps.edges?.length
         ? conversation_bundles(diverse, admitted, deps.edges)
@@ -363,50 +451,30 @@ export function associative_recall(
     }
 
     // Step 6: optional Hopfield-style associative retrieval (pattern, not truth).
-    let hopfield: HopfieldResult | null = null;
-    if (policy.flags.hopfield && query_vector) {
-        const memories: HopfieldMemory[] = admitted
-            .filter((n) => n.vectors.semantic && n.vectors.semantic.length === query_vector.length)
-            .map((n) => ({ id: n.id, key: n.vectors.semantic!, value: n.vectors.semantic! }));
-        hopfield = hopfield_recall(query_vector, memories, policy.hopfield_beta);
-    }
+    const hopfield = associative_hopfield(policy, query_vector, admitted);
 
-    const trace: AssociativeTrace = {
-        query: query.text,
-        now: query.now,
-        intent: plan.intent,
-        resolved_entities: plan.resolved_entities,
-        selected_worlds: plan.world_ids,
-        retrieved: retrieved.length,
-        admitted: admitted.length,
-        rejected: retrieved.length - admitted.length,
-        spread: {
-            hops: spread.hops,
-            visited: spread_enabled ? spread.visited.length : seed_count,
-            seeds: seed_count,
-            seed_density: admitted.length > 0 ? seed_count / admitted.length : 0,
-            entropy: spread.entropy,
-            peak: spread.peak,
-            bypassed: spread.bypassed,
-        },
-        matrix: {
-            enabled: matrix_query,
-            features: matrix.active_features,
-            regularization: matrix.regularization,
-            temperature: matrix.temperature,
-            seed_threshold: policy.flags.matrix_retrieval ? channel_result.sparse.threshold : policy.seeds.legacy_threshold,
-        },
+    const trace = build_associative_trace({
+        query,
+        plan,
+        retrieved_count: retrieved.length,
+        admitted_count: admitted.length,
+        spread,
+        spread_enabled,
+        seed_count,
+        matrix_query,
+        matrix: channel_result.matrix,
+        sparse_threshold: channel_result.sparse.threshold,
+        matrix_retrieval: policy.flags.matrix_retrieval,
+        seed_legacy_threshold: policy.seeds.legacy_threshold,
         candidates,
-        context_tokens: context.tokens_used,
-        budget: context.budget,
+        context,
         cold_scans: deps.index.cold_scans,
-        evidence_rerank: {
-            enabled: evidence_enabled,
-            candidates: rerank_query.terms.length > 0 && ranked_candidate_count > 1 ? Math.min(rerank_depth, ranked_candidate_count) : 0,
-            subject: evidence_query?.subject ?? null,
-            aggregate: evidence_query?.aggregate ?? false,
-        },
-    };
+        evidence_enabled,
+        rerank_term_count: rerank_query.terms.length,
+        ranked_candidate_count,
+        rerank_depth,
+        evidence_query,
+    });
 
     return { kind: 'associative', items: ranked, context, trace, hopfield };
 }
