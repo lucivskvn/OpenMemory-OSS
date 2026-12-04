@@ -18,6 +18,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { run_cli_app } from '../../cli_app.js';
+import { asset_govern_command } from './govern.js';
+import { asset_list_command } from './list.js';
+import { asset_loadout_command } from './loadout.js';
+import { asset_register_command } from './register.js';
 
 const make_fixture = () => {
     const root = mkdtempSync(join(tmpdir(), 'longmemory-asset-cmd-'));
@@ -46,6 +50,12 @@ const with_fixture = async (fn: (f: { root: string; db: string }) => Promise<voi
 };
 
 const json_of = (result: { output: string; errors: string }) => JSON.parse(result.output.trim() || result.errors.trim());
+
+test('asset command modules export cli_command handlers', () => {
+    for (const command of [asset_register_command, asset_govern_command, asset_list_command, asset_loadout_command]) {
+        assert.equal(typeof command, 'function');
+    }
+});
 
 const REGISTER_ARGS = [
     'asset', 'register',

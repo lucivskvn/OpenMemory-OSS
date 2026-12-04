@@ -19,13 +19,13 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { command_on_path, is_directory, is_file, is_readable, walk_files } from './filesystem.js';
 
-const fixture = (fn: (root: string) => void) => {
+const with_temp_fixture = (fn: (root: string) => void) => {
     const root = mkdtempSync(join(tmpdir(), 'longmemory-porter-'));
     try { fn(root); } finally { rmSync(root, { recursive: true, force: true }); }
 };
 
 test('is_directory and is_file classify paths and fail closed', () => {
-    fixture((root) => {
+    with_temp_fixture((root) => {
         mkdirSync(join(root, 'dir'));
         writeFileSync(join(root, 'file.txt'), 'x');
         assert.equal(is_directory(join(root, 'dir')), true);
@@ -37,7 +37,7 @@ test('is_directory and is_file classify paths and fail closed', () => {
 });
 
 test('is_readable reports access and fails closed on missing paths', () => {
-    fixture((root) => {
+    with_temp_fixture((root) => {
         const file = join(root, 'file.txt');
         writeFileSync(file, 'x');
         assert.equal(is_readable(file), true);
@@ -46,7 +46,7 @@ test('is_readable reports access and fails closed on missing paths', () => {
 });
 
 test('walk_files recurses, applies the accept filter, and sorts results', () => {
-    fixture((root) => {
+    with_temp_fixture((root) => {
         mkdirSync(join(root, 'a', 'b'), { recursive: true });
         mkdirSync(join(root, 'empty'));
         writeFileSync(join(root, 'b.txt'), 'x');
@@ -69,7 +69,7 @@ test('walk_files recurses, applies the accept filter, and sorts results', () => 
 });
 
 test('command_on_path finds executables on PATH and returns null otherwise', () => {
-    fixture((root) => {
+    with_temp_fixture((root) => {
         writeFileSync(join(root, 'longmemory-test-tool'), '#!/bin/sh\n');
         const env = { PATH: root };
         const found = command_on_path('longmemory-test-tool', env);

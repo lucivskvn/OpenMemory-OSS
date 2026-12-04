@@ -18,6 +18,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { run_cli_app } from '../../cli_app.js';
+import { agent_context_command } from './context.js';
+import { agent_manifest_command } from './manifest.js';
+import { agent_preflight_command } from './preflight.js';
+import { agent_remember_failure_command } from './remember_failure.js';
 
 const run = async (args: string[]) => {
     const home = mkdtempSync(join(tmpdir(), 'longmemory-agent-cmd-'));
@@ -37,6 +41,12 @@ const run = async (args: string[]) => {
 };
 
 const json_of = (result: { output: string; errors: string }) => JSON.parse(result.output.trim() || result.errors.trim());
+
+test('agent command modules export cli_command handlers', () => {
+    for (const command of [agent_context_command, agent_manifest_command, agent_preflight_command, agent_remember_failure_command]) {
+        assert.equal(typeof command, 'function');
+    }
+});
 
 test('agent context returns the agent-context schema for a positional task', async () => {
     const result = await run(['agent', 'context', 'fix the flaky test', '--json']);
