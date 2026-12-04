@@ -216,7 +216,12 @@ test('ollama provider prefers /api/embed and falls back to legacy /api/embedding
 
     const both_fail = fetch_stub(() => json_response({ error: 'down' }, 500));
     const p2 = new ollama_embedding_provider(config(), { fetch: both_fail.fetcher });
-    await assert.rejects(p2.embed('x'), /ollama \/api\/embed failed.*legacy \/api\/embeddings failed/s);
+    await assert.rejects(p2.embed('x'), (error: unknown) => {
+        assert.match((error as Error).message, /ollama \/api\/embed failed.*legacy \/api\/embeddings failed/s);
+        assert.ok((error as Error).cause instanceof Error);
+        assert.match(((error as Error).cause as Error).message, /500/);
+        return true;
+    });
 
     const good = fetch_stub(() => json_response({ embeddings: [[1, 0, 0, 0], [0, 1, 0, 0]] }));
     const p3 = new ollama_embedding_provider(config(), { fetch: good.fetcher });
