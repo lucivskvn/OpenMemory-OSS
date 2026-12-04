@@ -88,3 +88,13 @@ export function create_embedding_environment(env: NodeJS.ProcessEnv = process.en
     };
     return { config, embedding_provider, multilingual_embedding_provider, embedding_dimension: config.dimension };
 }
+
+export type embedding_environment = NonNullable<ReturnType<typeof create_embedding_environment>>;
+
+export function embedding_memory_fields(embeddings: embedding_environment) {
+    return {
+        embedding_provider: embeddings.embedding_provider,
+        multilingual_embedding_provider: embeddings.multilingual_embedding_provider,
+        embedding_dimension: embeddings.embedding_dimension,
+    };
+}

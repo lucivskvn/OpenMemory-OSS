@@ -14,7 +14,7 @@
 
 
 import type { memory_config } from '../core/create_memory.js';
-import { create_embedding_environment } from '../core/embeddings/environment.js';
+import { create_embedding_environment, embedding_memory_fields } from '../core/embeddings/environment.js';
 import type { embedding_provider_config } from '../core/embeddings/types.js';
 import type { rate_limit_config } from './middleware/rate_limit.js';
 
@@ -112,11 +112,7 @@ export function load_server_config(env: NodeJS.ProcessEnv = process.env): server
             preserve_original_text: bool_alias(env, ['LONGMEMORY_PRESERVE_ORIGINAL_TEXT'], true),
             enable_translation: bool_alias(env, ['LONGMEMORY_ENABLE_TRANSLATION'], false),
             enable_transliteration: bool_alias(env, ['LONGMEMORY_ENABLE_TRANSLITERATION'], true),
-            ...(embeddings ? {
-                embedding_provider: embeddings.embedding_provider,
-                multilingual_embedding_provider: embeddings.multilingual_embedding_provider,
-                embedding_dimension: embeddings.embedding_dimension,
-            } : {}),
+            ...(embeddings ? embedding_memory_fields(embeddings) : {}),
         },
     };
     if (config.control_db_path && config.api_key) {

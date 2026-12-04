@@ -22,7 +22,7 @@ import type { World } from '../core/types/world.js';
 import type { catalog_identity, space_catalog, space_descriptor } from '../control/space_catalog.js';
 import { control_error } from '../control/errors.js';
 import { mcp_audit_log } from './security/audit.js';
-import { create_embedding_environment } from '../core/embeddings/environment.js';
+import { create_embedding_environment, embedding_memory_fields } from '../core/embeddings/environment.js';
 import { create_tool_allowlist, type mcp_tool_name } from './security/tool_allowlist.js';
 import type { mcp_access } from './security/permissions.js';
 
@@ -178,7 +178,7 @@ export class mcp_runtime {
                 tenant_id: this.tenant_id,
                 user_id,
                 readonly: config.read_only ?? false,
-                ...(embeddings ? { embedding_provider: embeddings.embedding_provider, multilingual_embedding_provider: embeddings.multilingual_embedding_provider, embedding_dimension: embeddings.embedding_dimension } : {}),
+                ...(embeddings ? embedding_memory_fields(embeddings) : {}),
             });
             owns_memory = !config.memory;
             access = {
