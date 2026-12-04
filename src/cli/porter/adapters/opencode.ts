@@ -104,8 +104,7 @@ export const opencode_adapter: import_adapter = {
                 harness: 'opencode', source_session_id: String(row.id), source_path: path, title: String(row.title ?? row.id), cwd: String(row.directory ?? ''),
                 ...(typeof row.time_updated === 'number' ? { updated_at: row.time_updated } : {}),
             }));
-        } catch { return []; }
-        finally { database.close(); }
+        } finally { database.close(); }
     },
     async parse(ref, env = process.env): Promise<portable_session> {
         const command = command_on_path('opencode', env);

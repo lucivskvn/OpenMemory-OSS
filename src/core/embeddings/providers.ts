@@ -205,7 +205,12 @@ export class ollama_embedding_provider extends remote_provider {
             const payload = await this.request(`${base}/api/embed`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model: this.config.ollama_model, input: text, truncate: true }) });
             return normalize_embedding_vector(payload.embeddings?.[0], this.dimension);
         } catch (error) {
-            const payload = await this.request(`${base}/api/embeddings`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model: this.config.ollama_model, prompt: text }) });
+            let payload: Record<string, any>;
+            try {
+                payload = await this.request(`${base}/api/embeddings`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model: this.config.ollama_model, prompt: text }) });
+            } catch (fallback_error) {
+                throw new Error(`ollama /api/embed failed: ${error instanceof Error ? error.message : String(error)}; legacy /api/embeddings failed: ${fallback_error instanceof Error ? fallback_error.message : String(fallback_error)}`);
+            }
             if (!payload.embedding) throw error;
             return normalize_embedding_vector(payload.embedding, this.dimension);
         }
