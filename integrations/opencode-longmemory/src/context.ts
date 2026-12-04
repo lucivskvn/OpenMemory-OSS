@@ -10,6 +10,12 @@
 *  ----------------------------------------------------------
 *  file  : integrations/opencode-longmemory/src/context.ts
 *  usage : resolves safe automatic LongMemory context for OpenCode
+*
+*  NOTE: this file intentionally diverges from the canonical copy at
+*  integrations/kilo-longmemory/src/context.ts — the two host plugins have
+*  different config surfaces (kilo resolves a client file; opencode uses env
+*  + CLI fallback only). When porting fixes, treat kilo's version as the
+*  reference and adapt deliberately rather than copying verbatim.
 */
 
 import { execFile } from 'node:child_process';
