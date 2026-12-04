@@ -19,7 +19,7 @@ import { basename, dirname, join } from 'node:path';
 import { derive_session_preview } from '../preview.js';
 import { is_directory, is_readable, walk_files } from '../filesystem.js';
 import type { harness_capability, import_adapter, portable_session, portable_turn, session_ref } from '../types.js';
-import { jsonl_records, object, text_content, type json } from './shared.js';
+import { jsonl_records, text_content, type json } from './shared.js';
 
 const root = (env: NodeJS.ProcessEnv) => env.LONGMEMORY_DEEPSEEK_HARNESS_SESSIONS ?? env.DSH_SESSION_ROOT ?? join(env.DSH_HOME ?? join(env.HOME ?? homedir(), '.dsh'), 'sessions');
 const raw_records = (path: string): json[] => {

@@ -20,7 +20,6 @@ import type { GroundingSource } from '../grounding/types.js';
 import { create_hydro_edge, create_hydro_node } from './durable_graph.js';
 import { default_contract } from '../types/contract.js';
 import { empty_facets } from '../types/facets.js';
-import type { HydroNode } from '../types/hydro_node.js';
 import { default_node_state } from '../types/node_state.js';
 import type { Contradiction } from '../types/contradiction.js';
 import type { Provenance } from '../types/provenance.js';
