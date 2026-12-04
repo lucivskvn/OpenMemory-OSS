@@ -14,8 +14,16 @@
 
 import type { McpServer as mcp_server_sdk } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { mcp_runtime } from '../runtime.js';
+import type { space_descriptor } from '../../control/space_catalog.js';
 import { run_audited_tool } from './common.js';
-import { list_spaces_view } from './identity.js';
+
+export type list_spaces_result = {
+    spaces: readonly space_descriptor[];
+};
+
+export const list_spaces_view = (runtime: mcp_runtime): list_spaces_result => ({
+    spaces: runtime.spaces,
+});
 
 export function register_list_spaces_tool(server: mcp_server_sdk, runtime: mcp_runtime): void {
     server.registerTool('longmemory_list_spaces', {

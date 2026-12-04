@@ -20,7 +20,8 @@ import test from 'node:test';
 import { create_space_catalog } from '../../control/space_catalog.js';
 import { control_db } from '../../control/control_db.js';
 import { mcp_runtime } from '../runtime.js';
-import { list_spaces_view, who_am_i_view } from './identity.js';
+import { who_am_i_view } from './identity.js';
+import { list_spaces_view } from './list_spaces.js';
 
 const make_fixture = () => {
     const directory = mkdtempSync(join(tmpdir(), 'longmemory-identity-'));

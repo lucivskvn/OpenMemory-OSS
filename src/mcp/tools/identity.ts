@@ -9,7 +9,7 @@
  *  cavira oss (c) 2026  -  nullure (c) 2026
  *  ----------------------------------------------------------
  *  file  : src/mcp/tools/identity.ts
- *  usage : pure view functions for identity and space discovery
+ *  usage : pure view functions for identity (who_am_i)
  */
 
 import type { mcp_runtime } from '../runtime.js';
@@ -26,10 +26,6 @@ export type who_am_i_result = {
     tool_prefix: null;
 };
 
-export type list_spaces_result = {
-    spaces: readonly space_descriptor[];
-};
-
 export const who_am_i_view = (runtime: mcp_runtime): who_am_i_result => ({
     user_id: runtime.identity.user_id,
     display_name: runtime.identity.display_name,
@@ -42,8 +38,4 @@ export const who_am_i_view = (runtime: mcp_runtime): who_am_i_result => ({
     spaces: runtime.spaces,
     read_only: runtime.access.read_only,
     tool_prefix: null,
-});
-
-export const list_spaces_view = (runtime: mcp_runtime): list_spaces_result => ({
-    spaces: runtime.spaces,
 });
