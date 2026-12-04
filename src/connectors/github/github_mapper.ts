@@ -17,7 +17,29 @@ import type { SourceDocument } from '../../core/connectors/source_document.js';
 import type { connector_map_context, ConnectorSyncItem, HydrographImportPlan } from '../../core/connectors/source_event.js';
 import { add_update_actions, deletion_plan, edge, empty_plan, finalize_plan_refs, hash, node, world } from '../plan_helpers.js';
 
-const object = (value: unknown): Record<string, any> => value && typeof value === 'object' ? value as Record<string, any> : {};
+type json_record = Record<string, unknown>;
+
+const object = (value: unknown): json_record => value && typeof value === 'object' && !Array.isArray(value) ? value as json_record : {};
+const array = (value: unknown): unknown[] => Array.isArray(value) ? value : [];
+// Digs a path out of untyped GitHub payloads; dotted string segments and numeric array
+// indexes are both accepted.
+const at = (value: unknown, ...path: (string | number)[]): unknown => {
+    const keys = path.flatMap((segment): (string | number)[] => typeof segment === 'string' ? segment.split('.') : [segment]);
+    return keys.reduce<unknown>((current, key) => (
+        current !== null && typeof current === 'object'
+            ? (current as Record<PropertyKey, unknown>)[key]
+            : undefined
+    ), value);
+};
+const str = (value: unknown): string => value === null || value === undefined ? '' : String(value);
+
+type github_comment = {
+    id?: unknown;
+    user?: { login?: unknown } | null;
+    body?: unknown;
+    created_at?: string;
+    updated_at?: string;
+};
 
 function auxiliary(document: SourceDocument, connector_id: string, key: string, content: string, world_key: string, metadata: Record<string, unknown>) {
     const stable_document = { ...document, external_id: `${document.external_id}:${key}`, created_at: 1, updated_at: 1, fetched_at: 1, version: 'reference', checksum: hash(content) };
@@ -57,22 +79,23 @@ export async function map_github_to_hydrograph(connector_id: string, item: Conne
             { name: repository_name, type: 'project', observed_at: document.updated_at ?? document.fetched_at, metadata: { role: 'repository' } },
             ...(document.author ? [{ name: document.author, type: 'person' as const, observed_at: document.updated_at ?? document.fetched_at, metadata: { role: 'github_author' } }] : []),
         ],
-        metadata: { github_kind: kind, repository: repository_name, branch: source_item.metadata?.ref ?? document.metadata.ref, path, citation: { url: document.url, commit: source_item.metadata?.sha, path } },
+        metadata: { github_kind: kind, repository: repository_name, branch: at(source_item, 'metadata.ref') ?? document.metadata.ref, path, citation: { url: document.url, commit: at(source_item, 'metadata.sha'), path } },
     });
     plan.nodes_to_create.push(main);
     const metadata = object(document.metadata);
     if (kind === 'issue') {
         const comments = Array.isArray(metadata.comments) ? metadata.comments : [];
-        comments.forEach((comment: any, index: number) => {
-            const comment_key = `comment:${comment.id ?? index}`;
-            const comment_document = { ...document, external_id: `${document.external_id}:comment:${comment.id ?? index}`, title: `Comment by ${comment.user?.login ?? 'unknown'}`, content: String(comment.body ?? ''), checksum: hash(String(comment.body ?? '')), version: String(comment.updated_at ?? comment.id ?? index), created_at: Date.parse(comment.created_at ?? '') || document.created_at, updated_at: Date.parse(comment.updated_at ?? '') || document.updated_at };
-            plan.nodes_to_create.push(node(connector_id, comment_document, comment_key, repo_world, comment_document.content, { facet: 'semantic', metadata: { issue_comment: true, issue: source_item.metadata?.number } }));
+        comments.forEach((comment: github_comment, index: number) => {
+            const comment_key = `comment:${String(comment.id ?? index)}`;
+            const comment_body = String(comment.body ?? '');
+            const comment_document = { ...document, external_id: `${document.external_id}:comment:${String(comment.id ?? index)}`, title: `Comment by ${String(comment.user?.login ?? 'unknown')}`, content: comment_body, checksum: hash(comment_body), version: String(comment.updated_at ?? comment.id ?? index), created_at: Date.parse(comment.created_at ?? '') || document.created_at, updated_at: Date.parse(comment.updated_at ?? '') || document.updated_at };
+            plan.nodes_to_create.push(node(connector_id, comment_document, comment_key, repo_world, comment_document.content, { facet: 'semantic', metadata: { issue_comment: true, issue: at(source_item, 'metadata.number') } }));
             plan.edges_to_create.push(edge(`issue-contains:${comment_key}`, key, comment_key, 'contains', item.recorded_at));
         });
     }
     if (kind === 'pull_request') {
         const pull = object(metadata.pull);
-        const body = `${pull.body ?? document.content}`;
+        const body = str(pull.body ?? document.content);
         const issue_numbers = [...body.matchAll(/\b(?:fixe[sd]?|close[sd]?|resolve[sd]?)\s+#(\d+)/gi)].map((match) => match[1]);
         for (const issue_number of issue_numbers) {
             const issue_key = `issue-ref:${issue_number}`;
@@ -82,10 +105,12 @@ export async function map_github_to_hydrograph(connector_id: string, item: Conne
     }
     if (kind === 'commit') {
         const commit = object(metadata.commit);
-        for (const file of Array.isArray(commit.files) ? commit.files : []) {
-            const file_key = `file-ref:${file.filename}`;
-            plan.nodes_to_create.push(auxiliary(document, connector_id, file_key, `Repository file: ${file.filename}`, repo_world, { path: file.filename, repository: repository_name }));
-            plan.edges_to_create.push(edge(`commit-modifies:${file.filename}`, key, file_key, 'refers_to', item.recorded_at, { relation: 'modifies', additions: file.additions, deletions: file.deletions, status: file.status }));
+        for (const entry of array(commit.files)) {
+            const file = object(entry);
+            const file_name = str(file.filename);
+            const file_key = `file-ref:${file_name}`;
+            plan.nodes_to_create.push(auxiliary(document, connector_id, file_key, `Repository file: ${file_name}`, repo_world, { path: file.filename, repository: repository_name }));
+            plan.edges_to_create.push(edge(`commit-modifies:${file_name}`, key, file_key, 'refers_to', item.recorded_at, { relation: 'modifies', additions: file.additions, deletions: file.deletions, status: file.status }));
         }
     }
     if (kind === 'file' && /(^|\/)readme(?:\.[^/]*)?$/i.test(path)) {

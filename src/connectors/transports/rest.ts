@@ -51,9 +51,12 @@ export type rest_transport_options = connector_transport_options & {
     search_parameter?: string;
 };
 
-const at = (value: unknown, path: string | undefined): any => {
+const at = (value: unknown, path: string | undefined): unknown => {
     if (!path) return value;
-    return path.split('.').filter(Boolean).reduce<any>((current, key) => current?.[key], value);
+    return path.split('.').filter(Boolean).reduce<unknown>(
+        (current, key) => (current !== null && typeof current === 'object' ? (current as Record<string, unknown>)[key] : undefined),
+        value,
+    );
 };
 
 const string_at = (value: unknown, path: string | undefined, fallback = '') => {

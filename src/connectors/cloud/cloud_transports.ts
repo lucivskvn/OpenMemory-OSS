@@ -18,7 +18,25 @@ import { connector_transport, connector_transport_error, type connector_transpor
 import type { source_context, source_document, source_item, source_page, source_query } from '../transports/types.js';
 import { detect_content_type, extract_content } from '../extraction/content_extractor.js';
 
-type json = Record<string, any>;
+// Provider payloads are untyped external JSON; every access goes through the helpers below
+// so the `unknown` boundary is enforced by the compiler, not by convention.
+type json = Record<string, unknown>;
+
+const is_record = (value: unknown): value is json => value !== null && typeof value === 'object' && !Array.isArray(value);
+const object = (value: unknown): json => is_record(value) ? value : {};
+const array = (value: unknown): unknown[] => Array.isArray(value) ? value : [];
+// Digs a path out of untyped payloads; dotted string segments and numeric array indexes
+// are both accepted.
+const at = (value: unknown, ...path: (string | number)[]): unknown => {
+    const keys = path.flatMap((segment): (string | number)[] => typeof segment === 'string' ? segment.split('.') : [segment]);
+    return keys.reduce<unknown>((current, key) => (
+        current !== null && typeof current === 'object'
+            ? (current as Record<PropertyKey, unknown>)[key]
+            : undefined
+    ), value);
+};
+const str = (value: unknown): string => value === null || value === undefined ? '' : String(value);
+const str_null = (value: unknown): string | null => value === null || value === undefined ? null : String(value);
 
 export type cloud_transport_options = connector_transport_options & {
     access_token?: string;
@@ -79,8 +97,8 @@ export class google_workspace_transport extends oauth_transport {
             const params = new URLSearchParams({ q: clauses.join(' and '), pageSize: String(Math.min(100, limit - items.length)), fields: 'nextPageToken,files(id,name,mimeType,size,createdTime,modifiedTime,md5Checksum,version,webViewLink,parents,owners)' });
             if (cursor) params.set('pageToken', cursor);
             const payload = await this.json(`https://www.googleapis.com/drive/v3/files?${params}`, {}, context);
-            items.push(...(payload.files ?? []).map((file: json) => this.item(file)));
-            cursor = payload.nextPageToken ?? null;
+            items.push(...array(payload.files).map((file) => this.item(object(file))));
+            cursor = str_null(payload.nextPageToken);
         } while (cursor && items.length < limit);
         return { items: items.slice(0, limit), next_cursor: cursor, total: null, metadata: { provider: this.id } };
     }
@@ -90,7 +108,7 @@ export class google_workspace_transport extends oauth_transport {
         const item = this.item(file);
         if (this.mode === 'sheets') return this.fetch_sheet(item, context);
         if (this.mode === 'slides') return this.fetch_slides(item, context);
-        const google_type = String(file.mimeType ?? '');
+        const google_type = str(file.mimeType);
         let data: Uint8Array;
         let content_type: string;
         if (google_type === 'application/vnd.google-apps.document') {
@@ -107,36 +125,39 @@ export class google_workspace_transport extends oauth_transport {
             data = downloaded.data; content_type = detect_content_type(item.name, downloaded.content_type || google_type);
         }
         const extracted = await extract_content({ data, content_type, filename: item.name, fetch: this.options.fetch });
-        item.etag = file.md5Checksum ?? checksum(data);
+        item.etag = str_null(file.md5Checksum) ?? checksum(data);
         return { item, text: extracted.text, data, analysis: null, metadata: { ...extracted.metadata, provider: this.id, owners: file.owners ?? [], parents: file.parents ?? [] } };
     }
 
     private async fetch_sheet(item: source_item, context: source_context): Promise<source_document> {
         const payload = await this.json(`https://sheets.googleapis.com/v4/spreadsheets/${encode(item.id)}?includeGridData=true`, {}, context);
-        const text = (payload.sheets ?? []).map((sheet: json) => {
-            const title = sheet.properties?.title ?? 'Sheet';
-            const rows = (sheet.data ?? []).flatMap((grid: json) => grid.rowData ?? []).map((row: json) => (row.values ?? []).map((cell: json) => cell.formattedValue ?? cell.userEnteredValue?.formulaValue ?? '').join('\t')).filter(Boolean);
+        const sheets = array(payload.sheets);
+        const text = sheets.map((sheet) => {
+            const s = object(sheet);
+            const title = str(at(s, 'properties.title') ?? 'Sheet');
+            const rows = array(at(s, 'data')).flatMap((grid) => array(at(object(grid), 'rowData'))).map((row) => array(at(object(row), 'values')).map((cell) => str(at(object(cell), 'formattedValue') ?? at(object(cell), 'userEnteredValue.formulaValue'))).join('\t')).filter(Boolean);
             return `# ${title}\n\n${rows.join('\n')}`;
         }).join('\n\n');
         const data = Buffer.from(text);
         item.etag = checksum(data);
-        return { item, text, data, analysis: null, metadata: { provider: this.id, spreadsheet_id: item.id, locale: payload.properties?.locale, time_zone: payload.properties?.timeZone, sheets: (payload.sheets ?? []).map((sheet: json) => sheet.properties) } };
+        return { item, text, data, analysis: null, metadata: { provider: this.id, spreadsheet_id: item.id, locale: at(payload, 'properties.locale'), time_zone: at(payload, 'properties.timeZone'), sheets: sheets.map((sheet) => at(object(sheet), 'properties')) } };
     }
 
     private async fetch_slides(item: source_item, context: source_context): Promise<source_document> {
         const payload = await this.json(`https://slides.googleapis.com/v1/presentations/${encode(item.id)}`, {}, context);
-        const slides = (payload.slides ?? []).map((slide: json, index: number) => {
-            const values = (slide.pageElements ?? []).flatMap((element: json) => element.shape?.text?.textElements ?? []).map((element: json) => element.textRun?.content ?? '').join('').trim();
+        const slides = array(payload.slides).map((slide, index) => {
+            const s = object(slide);
+            const values = array(at(s, 'pageElements')).flatMap((element) => array(at(object(element), 'shape.text.textElements'))).map((element) => str(at(object(element), 'textRun.content'))).join('').trim();
             return `# Slide ${index + 1}\n\n${values}`;
         });
-        const text = `# ${payload.title ?? item.name}\n\n${slides.join('\n\n')}`;
+        const text = `# ${str(at(payload, 'title') ?? item.name)}\n\n${slides.join('\n\n')}`;
         const data = Buffer.from(text);
         item.etag = checksum(data);
         return { item, text, data, analysis: null, metadata: { provider: this.id, presentation_id: item.id, slide_count: slides.length, page_size: payload.pageSize } };
     }
 
     private item(file: json): source_item {
-        return { id: String(file.id), source: this.id, kind: 'document', name: String(file.name ?? file.id), uri: String(file.webViewLink ?? `https://drive.google.com/open?id=${file.id}`), path: null, mime_type: file.mimeType ?? null, size: file.size ? Number(file.size) : null, created_at: iso(file.createdTime), updated_at: iso(file.modifiedTime), etag: file.md5Checksum ?? file.version?.toString() ?? null, metadata: { mime_type: file.mimeType, parents: file.parents ?? [], owners: file.owners ?? [], version: file.version } };
+        return { id: String(file.id), source: this.id, kind: 'document', name: String(file.name ?? file.id), uri: String(file.webViewLink ?? `https://drive.google.com/open?id=${String(file.id)}`), path: null, mime_type: str_null(file.mimeType), size: file.size ? Number(file.size) : null, created_at: iso(file.createdTime), updated_at: iso(file.modifiedTime), etag: str_null(file.md5Checksum) ?? str_null(file.version), metadata: { mime_type: file.mimeType, parents: file.parents ?? [], owners: file.owners ?? [], version: file.version } };
     }
 }
 
@@ -152,8 +173,8 @@ export class onedrive_transport extends oauth_transport {
         const limit = query.limit ?? 1_000;
         while (url && items.length < limit) {
             const payload = await this.json(url, {}, context);
-            items.push(...(payload.value ?? []).filter((value: json) => value.file).map((value: json) => this.item(value)));
-            url = payload['@odata.nextLink'] ?? null;
+            items.push(...array(payload.value).filter((value) => at(object(value), 'file')).map((value) => this.item(object(value))));
+            url = str_null(payload['@odata.nextLink']);
         }
         return { items: items.slice(0, limit), next_cursor: url, total: null, metadata: { provider: this.id } };
     }
@@ -162,10 +183,10 @@ export class onedrive_transport extends oauth_transport {
         const item_payload = await this.json(`https://graph.microsoft.com/v1.0/me/drive/items/${encode(item_id)}`, {}, context);
         const item = this.item(item_payload);
         const downloaded = await this.binary(`https://graph.microsoft.com/v1.0/me/drive/items/${encode(item_id)}/content`, context);
-        const content_type = detect_content_type(item.name, downloaded.content_type || String(item_payload.file?.mimeType ?? ''));
+        const content_type = detect_content_type(item.name, downloaded.content_type || str(at(item_payload, 'file.mimeType')));
         const extracted = await extract_content({ data: downloaded.data, content_type, filename: item.name, fetch: this.options.fetch });
-        item.etag = item_payload.eTag ?? checksum(downloaded.data);
-        return { item, text: extracted.text, data: downloaded.data, analysis: null, metadata: { ...extracted.metadata, provider: this.id, parent_reference: item_payload.parentReference, hashes: item_payload.file?.hashes ?? {} } };
+        item.etag = str_null(item_payload.eTag) ?? checksum(downloaded.data);
+        return { item, text: extracted.text, data: downloaded.data, analysis: null, metadata: { ...extracted.metadata, provider: this.id, parent_reference: item_payload.parentReference, hashes: at(item_payload, 'file.hashes') ?? {} } };
     }
 
     private start_url(search?: string): string {
@@ -175,7 +196,7 @@ export class onedrive_transport extends oauth_transport {
     }
 
     private item(value: json): source_item {
-        return { id: String(value.id), source: this.id, kind: 'file', name: String(value.name ?? value.id), uri: String(value.webUrl ?? ''), path: value.parentReference?.path ?? null, mime_type: value.file?.mimeType ?? null, size: typeof value.size === 'number' ? value.size : null, created_at: iso(value.createdDateTime), updated_at: iso(value.lastModifiedDateTime), etag: value.eTag ?? value.cTag ?? null, metadata: { parent_reference: value.parentReference, hashes: value.file?.hashes ?? {}, created_by: value.createdBy, modified_by: value.lastModifiedBy } };
+        return { id: String(value.id), source: this.id, kind: 'file', name: String(value.name ?? value.id), uri: String(value.webUrl ?? ''), path: str_null(at(value, 'parentReference.path')), mime_type: str_null(at(value, 'file.mimeType')), size: typeof value.size === 'number' ? value.size : null, created_at: iso(value.createdDateTime), updated_at: iso(value.lastModifiedDateTime), etag: str_null(value.eTag) ?? str_null(value.cTag), metadata: { parent_reference: value.parentReference, hashes: at(value, 'file.hashes') ?? {}, created_by: value.createdBy, modified_by: value.lastModifiedBy } };
     }
 }
 
@@ -193,8 +214,8 @@ export class notion_transport extends oauth_transport {
             const payload = await this.json('https://api.notion.com/v1/search', {
                 method: 'POST', headers: this.headers(), body: JSON.stringify({ query: query.search, filter: { property: 'object', value: 'page' }, page_size: Math.min(100, limit - items.length), ...(cursor ? { start_cursor: cursor } : {}) }),
             }, context);
-            items.push(...(payload.results ?? []).map((page: json) => this.item(page)));
-            cursor = payload.has_more ? payload.next_cursor : null;
+            items.push(...array(payload.results).map((page) => this.item(object(page))));
+            cursor = payload.has_more ? str_null(payload.next_cursor) : null;
         } while (cursor && items.length < limit);
         return { items: items.slice(0, limit), next_cursor: cursor, total: null, metadata: { provider: this.id } };
     }
@@ -216,24 +237,31 @@ export class notion_transport extends oauth_transport {
         do {
             const params = new URLSearchParams({ page_size: '100', ...(cursor ? { start_cursor: cursor } : {}) });
             const payload = await this.json(`https://api.notion.com/v1/blocks/${encode(block_id)}/children?${params}`, { headers: this.headers() }, context);
-            for (const block of payload.results ?? []) {
-                const value = block[block.type] ?? {};
-                const text = this.rich_text(value.rich_text ?? value.caption ?? []);
+            for (const entry of array(payload.results)) {
+                const block = object(entry);
+                const value = object(at(block, str(block.type)));
+                const text = this.rich_text(array(at(value, 'rich_text') ?? at(value, 'caption')));
                 const prefix = block.type === 'heading_1' ? '# ' : block.type === 'heading_2' ? '## ' : block.type === 'heading_3' ? '### ' : block.type === 'bulleted_list_item' ? '- ' : block.type === 'numbered_list_item' ? '1. ' : block.type === 'to_do' ? `${value.checked ? '- [x] ' : '- [ ] '}` : block.type === 'quote' ? '> ' : '';
                 if (text) lines.push(`${prefix}${text}`);
-                if (block.has_children) lines.push(...await this.blocks(block.id, context, depth + 1));
+                if (block.has_children) lines.push(...await this.blocks(str(block.id), context, depth + 1));
             }
-            cursor = payload.has_more ? payload.next_cursor : null;
+            cursor = payload.has_more ? str_null(payload.next_cursor) : null;
         } while (cursor);
         return lines;
     }
 
     private item(page: json): source_item {
-        const title_property = Object.values(page.properties ?? {}).find((property: any) => property?.type === 'title') as json | undefined;
+        const properties = Object.values(object(page.properties)) as { type?: unknown; title?: unknown[] }[];
+        const title_property = properties.find((property) => property?.type === 'title');
         const name = this.rich_text(title_property?.title ?? []) || 'Untitled Notion page';
-        return { id: String(page.id), source: this.id, kind: 'page', name, uri: String(page.url ?? ''), path: null, mime_type: 'text/markdown', size: null, created_at: iso(page.created_time), updated_at: iso(page.last_edited_time), etag: page.last_edited_time ?? null, metadata: { parent: page.parent, archived: page.archived, in_trash: page.in_trash, created_by: page.created_by, last_edited_by: page.last_edited_by } };
+        return { id: String(page.id), source: this.id, kind: 'page', name, uri: String(page.url ?? ''), path: null, mime_type: 'text/markdown', size: null, created_at: iso(page.created_time), updated_at: iso(page.last_edited_time), etag: str_null(page.last_edited_time), metadata: { parent: page.parent, archived: page.archived, in_trash: page.in_trash, created_by: page.created_by, last_edited_by: page.last_edited_by } };
     }
 
-    private rich_text(values: json[]): string { return values.map((value) => value.plain_text ?? value.text?.content ?? '').join(''); }
+    private rich_text(values: unknown[]): string {
+        return values.map((value) => {
+            const v = object(value);
+            return str(at(v, 'plain_text') ?? at(v, 'text.content'));
+        }).join('');
+    }
     private headers(): Record<string, string> { return { 'content-type': 'application/json', 'notion-version': this.options.notion_version ?? '2022-06-28' }; }
 }
