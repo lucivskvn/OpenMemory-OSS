@@ -26,8 +26,39 @@ export type ExtractedClaim = {
 
 const preference = /\b(?:I|we)\s+(?:(?:now|also|really|especially|generally)\s+)*(?:prefer|like|love|dislike|hate)\s+(.+?)(?:\s+instead of\s+(.+))?$/i;
 const moved_location = /\b(?:my\s+(?:friend|colleague|coworker|partner)\s+)?([A-Z][\p{L}'-]+)\b[^.!?]{0,80}?\bmov(?:ed|ing)\b[^.!?]{0,40}?\b(?:back\s+)?to\s+(?:the\s+)?(.+)$/iu;
-const location = /\b(.+?)\s+(?:is|are|was|were)\s+(?:currently\s+|now\s+)?(?:in|at|on)\s+(.+)$/i;
-const copula = /\b(.+?)\s+(?:is|are|was|were)\s+(.+)$/i;
+// The copula/location extractions were lazy-quantifier regexes whose \s+ overlapped
+// the subject capture, backtracking quadratically on copula-free adversarial input
+// (S8786: ~1s at 10k chars against a 1MB payload cap). These scanners find the first
+// copula occurrence left-to-right and split there — the same split the lazy regex
+// converges to — in linear time. Captures mirror the regex groups: [1] subject,
+// [2] object, and consumers trim through clean() as before.
+const copula_word = /\s+(?:is|are|was|were)\s+/gi;
+
+const scan_splits = (text: string): Array<{ subject: string; object: string }> => {
+    const splits: Array<{ subject: string; object: string }> = [];
+    copula_word.lastIndex = 0;
+    let match: RegExpExecArray | null;
+    while ((match = copula_word.exec(text))) {
+        const subject = text.slice(0, match.index).replace(/^[^\p{L}\p{N}_]+/u, '');
+        const object = text.slice(match.index + match[0].length);
+        if (subject.trim() && object.trim()) splits.push({ subject, object });
+        copula_word.lastIndex = match.index + 1;
+    }
+    return splits;
+};
+
+const location = (text: string): [string, string, string] | null => {
+    for (const { subject, object } of scan_splits(text)) {
+        const placed = object.match(/^(?:currently\s+|now\s+)?(?:in|at|on)\s+/i);
+        if (placed && object.slice(placed[0].length).trim()) return [text, subject, object.slice(placed[0].length)];
+    }
+    return null;
+};
+
+const copula = (text: string): [string, string, string] | null => {
+    const [first] = scan_splits(text);
+    return first ? [text, first.subject, first.object] : null;
+};
 const first_person = /^(?:(?:hi|hello|hey)[,\s]+)?(?:i\s+am|i['\u2019]m|my\s+name\s+is)\s+(.+)$/i;
 const contact = /^(?:please\s+)?(?:ping|contact|message|reach)\s+me\s+(?:on|via|by)\s+(.+?)(?:\s+(?:instead of|rather than)\s+.+)?$/i;
 const mode_change = /^(?:(?:actually|please|now)[,\s]+)*(?:switch|change)\s+me\s+to\s+(.+\b(?:mode|theme))$/i;
@@ -82,7 +113,7 @@ export function extract_claims(text: string): ExtractedClaim[] {
         .replace(/(?<=\d)\.(?=\d)/g, '<period>').replace(/\b(Dr|Mr|Mrs|Ms|Prof|[A-Z])\./g, '$1<period>');
     const lines = protected_text.split(/\n+/).reduce<string[]>((joined, line) => {
         const candidate = line.replace(/^\s*(?:[-*+]|\d+[.)])\s+/, '').replace(/^\s*(?:user|assistant|system|tool|function):\s*/i, '').trim();
-        const starts_claim = [preference, moved_location, location, copula, first_person, contact, mode_change].some((pattern) => pattern.test(candidate));
+        const starts_claim = [preference, moved_location, first_person, contact, mode_change].some((pattern) => pattern.test(candidate)) || location(candidate) !== null || copula(candidate) !== null;
         if (!joined.length || starts_claim || /^\s*(?:[-*+]|\d+[.)])\s+/.test(line)) joined.push(line);
         else joined[joined.length - 1] += ` ${line.trim()}`;
         return joined;
@@ -127,14 +158,14 @@ export function extract_claims(text: string): ExtractedClaim[] {
                 topic: `located_in:${clean(moved[1])}`,
             };
         }
-        const place = statement.match(location);
+        const place = location(statement);
         if (place) {
             return {
                 kind: 'fact', statement, subject: clean(place[1]), predicate: 'located_in', object: clean(place[2]),
                 topic: `located_in:${clean(place[1])}`,
             };
         }
-        const fact = statement.match(copula);
+        const fact = copula(statement);
         if (fact) {
             return {
                 kind: 'fact', statement, subject: clean(fact[1]), predicate: 'is', object: clean(fact[2]),
