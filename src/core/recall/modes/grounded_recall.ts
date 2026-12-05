@@ -25,6 +25,7 @@ import type { HydroNode } from '../../types/hydro_node.js';
 import type { GateContext } from '../../types/recall_mode.js';
 import { build_context_packet, type ContextPacket } from '../output/context_builder.js';
 import { gate_world_grounded_recall } from './mode_gates.js';
+import { dedupe_assertions } from '../dedupe_assertions.js';
 import { plan_strict_recall, type RecallDeps } from './recall_planner.js';
 import type {
     GroundedCandidateTrace,
@@ -97,7 +98,9 @@ export function grounded_recall(query: GroundedQuery, deps: GroundedDeps): Groun
     // Step 4: find endocortex memories related to the query.
     const retrieved = deps.index.active_nodes(plan.world_ids);
     const relevance = prepare_subject_relevance(plan.intent.terms, plan.resolved_entities);
-    const endocortex = retrieved.filter(
+    // duplicate assertions collapse before fact mapping so identical memories cannot
+    // consume multiple grounded slots; the newest assertion represents the group.
+    const endocortex = dedupe_assertions(retrieved).filter(
         (node) => node.world.zone === 'endocortex' && is_subject_relevant(node, relevance),
     );
 

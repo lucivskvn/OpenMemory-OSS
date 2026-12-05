@@ -17,6 +17,7 @@ import type { HydroNode } from '../../types/hydro_node.js';
 import type { GateContext } from '../../types/recall_mode.js';
 import { build_context_packet, type ContextPacket } from '../output/context_builder.js';
 import { gate_strict_recall } from './mode_gates.js';
+import { dedupe_assertions } from '../dedupe_assertions.js';
 import { plan_strict_recall, type RecallDeps, type RecallQuery } from './recall_planner.js';
 import {
     default_strict_scoring_weights,
@@ -83,10 +84,11 @@ export function strict_recall(
     }
 
 
+    const deduped_accepted = dedupe_assertions(accepted);
     const limit = query.k == null ? null : Math.max(0, query.k);
     const ranked_entries: Array<{ candidate: ScoredCandidate; order: number }> = [];
-    for (let node_index = 0; node_index < accepted.length; node_index++) {
-        const node = accepted[node_index];
+    for (let node_index = 0; node_index < deduped_accepted.length; node_index++) {
+        const node = deduped_accepted[node_index];
         const base = score_candidate(
             node,
             {

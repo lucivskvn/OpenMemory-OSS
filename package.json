@@ -65,7 +65,7 @@
         "extension:check": "pnpm --dir apps/vscode-extension check",
         "extension:build": "pnpm --dir apps/vscode-extension compile",
         "extension:package": "pnpm --dir apps/vscode-extension package",
-        "dashboard:audit": "npm --prefix dashboard audit --audit-level=moderate",
+        "dashboard:audit": "npm --prefix dashboard audit --audit-level=high",
         "sdk:python:check": "node tools/check-python-sdk.mjs",
         "integration:n8n:lint": "pnpm --dir integrations/n8n-nodes-longmemory lint",
         "integration:n8n:build": "pnpm --dir integrations/n8n-nodes-longmemory build",

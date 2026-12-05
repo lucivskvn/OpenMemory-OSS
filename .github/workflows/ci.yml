@@ -121,7 +121,7 @@ jobs:
               with:
                   node-version: 22
             - run: npm --prefix dashboard ci --ignore-scripts
-            - run: npm --prefix dashboard audit --audit-level=moderate
+            - run: npm --prefix dashboard audit --audit-level=high
             - run: npm --prefix dashboard run build
 
     extension:

@@ -59,6 +59,10 @@ export const recall_route: route_handler = async ({ body, config, runtime, ident
     for (const key of ['now', 'at', 'valid_time', 'recorded_time', 'k', 'token_budget', 'min_confidence', 'min_freshness', 'min_source_reliability', 'grounding_threshold']) optional_number(input, key);
     optional_array(input, 'entity_names', 'string');
     optional_array(input, 'vector', 'number');
+    // unbounded k serializes the entire store into one response; memory recall beyond
+    // a few hundred items is never useful downstream, so clamp instead of erroring to
+    // stay compatible with clients that already pass large values.
+    if (typeof input.k === 'number') input.k = Math.min(Math.max(0, Math.floor(input.k)), 1000);
     const permission_context = optional_permission_context(input);
     const requested = (typeof input.space === 'string' ? input.space : header_space) ?? undefined;
     const budget = typeof input.token_budget === 'number' ? input.token_budget : 256;

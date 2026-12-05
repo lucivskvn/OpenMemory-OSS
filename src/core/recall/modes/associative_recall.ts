@@ -30,6 +30,7 @@ import { gate_associative_recall } from './mode_gates.js';
 import { plan_strict_recall, type RecallQuery } from './recall_planner.js';
 import { recall_document, recall_tokens, recall_vector } from '../output/recall_text.js';
 import { select_diverse_head } from '../scoring/fusion.js';
+import { dedupe_assertions } from '../dedupe_assertions.js';
 import {
     aggregate_query_re,
     conversation_bundles,
@@ -329,28 +330,7 @@ export function associative_recall(
     }
 
 
-    // Exact duplicate assertions (same content re-ingested into the same world) are
-    // independent nodes that would otherwise consume multiple k-slots and token budget
-    // with byte-identical evidence. Retrieval order is not guaranteed newest-first, so
-    // the representative is chosen by recorded_at rather than position. The dedup key is
-    // the canonical text plus speaker attribution — not content_hash, whose policy mixes
-    // in temporal fields, so each re-ingest of the same text hashes differently and would
-    // never collapse. Speaker stays in the key because the same sentence asserted by the
-    // user and by the assistant are distinct memories with different trust implications.
-    const deduped = new Map<string, HydroNode>();
-    let duplicates = 0;
-    for (const node of admitted) {
-        const speaker = (node.metadata.speaker ?? node.metadata.role ?? '') as string;
-        const key = `${node.world.world_id}:${speaker}:${node.content.canonical}`;
-        const prior = deduped.get(key);
-        if (prior) {
-            duplicates++;
-            if (node.temporal.recorded_at > prior.temporal.recorded_at) deduped.set(key, node);
-        } else {
-            deduped.set(key, node);
-        }
-    }
-    const deduped_admitted = duplicates ? [...deduped.values()] : admitted;
+    const deduped_admitted = dedupe_assertions(admitted);
 
     // computed early (not just at rerank time) so aggregate/list queries can widen the
     // candidate window before the initial top-K cut discards distinct-but-lower-scoring facts.
