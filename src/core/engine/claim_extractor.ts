@@ -109,7 +109,9 @@ export function extract_claims(text: string): ExtractedClaim[] {
     const table_claims = extract_table_claims(text);
     const source_role = text.match(/^\s*(user|assistant|system|tool|function):\s*/i)?.[1].toLowerCase() ?? 'user';
     const prose = text.split(/\r?\n/).filter((line) => !line.trim().startsWith('|')).join('\n');
-    const protected_text = prose.replace(/[\p{L}\p{N}.!#$%&'*+/=?^_`{|}~-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu, (email) => email.replaceAll('.', '<period>').replaceAll('!', '<exclaim>').replaceAll('?', '<question>'))
+    // RFC 5321 caps local parts at 64 chars; the bounded repetition keeps the scan linear —
+    // unbounded + before a required @ backtracks quadratically on dotted runs without one.
+    const protected_text = prose.replace(/[\p{L}\p{N}.!#$%&'*+/=?^_`{|}~-]{1,64}@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu, (email) => email.replaceAll('.', '<period>').replaceAll('!', '<exclaim>').replaceAll('?', '<question>'))
         .replace(/(?<=\d)\.(?=\d)/g, '<period>').replace(/\b(Dr|Mr|Mrs|Ms|Prof|[A-Z])\./g, '$1<period>');
     const lines = protected_text.split(/\n+/).reduce<string[]>((joined, line) => {
         const candidate = line.replace(/^\s*(?:[-*+]|\d+[.)])\s+/, '').replace(/^\s*(?:user|assistant|system|tool|function):\s*/i, '').trim();
