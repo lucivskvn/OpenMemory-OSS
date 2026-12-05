@@ -74,6 +74,40 @@ test('associative_recall admits nodes, ranks by score, and reports trace counts'
     assert.equal(result.items[0].breakdown.score, result.items[0].score);
 });
 
+test('associative_recall deduplicates identical content_hash assertions within a world', () => {
+    const shared_hash = 'h-duplicate-content';
+    const older = { ...node('dup-old', { raw: 'the deploy window is tuesday' }), content_hash: shared_hash };
+    const newer = {
+        ...node('dup-new', { raw: 'the deploy window is tuesday' }),
+        content_hash: shared_hash,
+        temporal: { ...node('x').temporal, valid_from: 0, valid_to: null, observed_at: 200, recorded_at: 200, superseded_at: null },
+    };
+    const distinct = node('other', { raw: 'unrelated database migration notes' });
+    const result = associative_recall(
+        { text: 'deploy window', now: 1000, at: 1000, k: 10 },
+        deps_for([older, newer, distinct]),
+    );
+    const duplicates = result.items.filter((item) => item.node.content.raw === 'the deploy window is tuesday');
+    assert.equal(duplicates.length, 1, 'byte-identical assertions must not consume multiple k-slots');
+    assert.equal(duplicates[0].node.id, 'dup-new', 'the newest assertion represents the group');
+});
+
+test('associative_recall keeps identical content asserted in different worlds', () => {
+    const shared_hash = 'h-cross-world';
+    const in_w1 = { ...node('w1-copy', { raw: 'shared fact' }), content_hash: shared_hash };
+    const in_w2 = {
+        ...node('w2-copy', { raw: 'shared fact' }),
+        content_hash: shared_hash,
+        world: { world_id: 'w2', parent_world_id: null, zone: 'endocortex', scope_path: [] },
+    };
+    const result = associative_recall(
+        { text: 'shared fact', now: 1000, at: 1000, k: 10 },
+        deps_for([in_w1, in_w2 as HydroNode]),
+    );
+    const copies = result.items.filter((item) => item.node.content.raw === 'shared fact');
+    assert.equal(copies.length, 2, 'per-world assertions are distinct memories');
+});
+
 test('associative_recall honors k limit and returns empty items for k=0', () => {
     const nodes = [node('a'), node('b'), node('c')];
     const limited = associative_recall({ text: 'anything', now: 1000, at: 1000, k: 1 }, deps_for(nodes));

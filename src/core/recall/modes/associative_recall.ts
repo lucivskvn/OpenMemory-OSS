@@ -329,15 +329,38 @@ export function associative_recall(
     }
 
 
+    // Exact duplicate assertions (same content re-ingested into the same world) are
+    // independent nodes that would otherwise consume multiple k-slots and token budget
+    // with byte-identical evidence. Retrieval order is not guaranteed newest-first, so
+    // the representative is chosen by recorded_at rather than position. The dedup key is
+    // the canonical text plus speaker attribution — not content_hash, whose policy mixes
+    // in temporal fields, so each re-ingest of the same text hashes differently and would
+    // never collapse. Speaker stays in the key because the same sentence asserted by the
+    // user and by the assistant are distinct memories with different trust implications.
+    const deduped = new Map<string, HydroNode>();
+    let duplicates = 0;
+    for (const node of admitted) {
+        const speaker = (node.metadata.speaker ?? node.metadata.role ?? '') as string;
+        const key = `${node.world.world_id}:${speaker}:${node.content.canonical}`;
+        const prior = deduped.get(key);
+        if (prior) {
+            duplicates++;
+            if (node.temporal.recorded_at > prior.temporal.recorded_at) deduped.set(key, node);
+        } else {
+            deduped.set(key, node);
+        }
+    }
+    const deduped_admitted = duplicates ? [...deduped.values()] : admitted;
+
     // computed early (not just at rerank time) so aggregate/list queries can widen the
     // candidate window before the initial top-K cut discards distinct-but-lower-scoring facts.
     const evidence_enabled = policy.flags.evidence_rerank;
-    const evidence_query = evidence_enabled ? prepare_evidence_query(query.text, admitted) : null;
+    const evidence_query = evidence_enabled ? prepare_evidence_query(query.text, deduped_admitted) : null;
     const rerank_depth = evidence_query?.aggregate ? Math.max(policy.budgets.rerank_depth, policy.budgets.aggregate_rerank_depth) : policy.budgets.rerank_depth;
 
     const prepared_query = recall_vector(query_vector);
     const channel_result = compute_associative_channels({
-        admitted,
+        admitted: deduped_admitted,
         query_terms: plan.intent.terms,
         query_text: query.text,
         query_vector: prepared_query,
@@ -389,7 +412,7 @@ export function associative_recall(
         min_confidence,
     };
     const ranked = rank_associative_candidates({
-        admitted,
+        admitted: deduped_admitted,
         limit,
         candidate_limit,
         channels,
@@ -434,7 +457,7 @@ export function associative_recall(
     if (current.active) promote_current_items(diverse, current.predecessors, current.terms);
     if (limit !== null) diverse.splice(limit);
     const { bundles, forward_ids } = policy.flags.matrix_retrieval && deps.edges?.length
-        ? conversation_bundles(diverse, admitted, deps.edges)
+        ? conversation_bundles(diverse, deduped_admitted, deps.edges)
         : { bundles: new Map<string, readonly HydroNode[]>(), forward_ids: new Set<string>() };
     const context: ContextPacket = build_context_packet(diverse, query.token_budget ?? Number.POSITIVE_INFINITY, { query_terms: plan.intent.terms, bundles, forward_bundle_ids: forward_ids });
     const included_ids = new Set(context.items.map((n) => n.id));
@@ -451,7 +474,7 @@ export function associative_recall(
     }
 
     // Step 6: optional Hopfield-style associative retrieval (pattern, not truth).
-    const hopfield = associative_hopfield(policy, query_vector, admitted);
+    const hopfield = associative_hopfield(policy, query_vector, deduped_admitted);
 
     const trace = build_associative_trace({
         query,
