@@ -25,8 +25,11 @@ const equal = (left: string, right: string) => {
     return a.length === b.length && timingSafeEqual(a, b);
 };
 
+// \s+ and .+ overlap on whitespace, so a failing match like "Bearer" followed by
+// many spaces backtracks quadratically (S8786). \S is disjoint from \s, which makes
+// the scan linear; valid tokens never contain whitespace.
 const bearer = (request: IncomingMessage): string | undefined =>
-    request.headers.authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
+    request.headers.authorization?.match(/^Bearer\s+(\S+)\s*$/i)?.[1];
 
 const header_value = (request: IncomingMessage, key: string): string | undefined => {
     const value = request.headers[key];
