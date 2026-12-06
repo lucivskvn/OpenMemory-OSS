@@ -33,8 +33,51 @@ concurrency:
     cancel-in-progress: true
 
 jobs:
+    changes:
+        if: github.event_name != 'push' || contains(github.event.head_commit.message, 'contrib-readme-action') == false
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        outputs:
+            dashboard: ${{ steps.detect.outputs.dashboard }}
+            extension: ${{ steps.detect.outputs.extension }}
+            integrations: ${{ steps.detect.outputs.integrations }}
+            bench: ${{ steps.detect.outputs.bench }}
+        steps:
+            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+              with:
+                  fetch-depth: 0
+            - id: detect
+              run: |
+                  # diff base: the PR base for pull requests, the before-commit for pushes
+                  if [ "${{ github.event_name }}" = "pull_request" ]; then
+                      base="${{ github.event.pull_request.base.sha }}"
+                  else
+                      base="${{ github.event.before }}"
+                  fi
+                  dashboard=false; extension=false; integrations=false; bench=false
+                  # a missing/zero base (new branch, shallow history) means everything changed
+                  if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$base" 2>/dev/null; then
+                      dashboard=true; extension=true; integrations=true; bench=true
+                  else
+                      changed=$(git diff --name-only "$base" "${{ github.sha }}")
+                      # root manifests affect every node job in the workspace
+                      manifests=false
+                      grep -qE '^(package.json|pnpm-lock.yaml|pnpm-workspace.yaml)$' <<< "$changed" && manifests=true
+                      if grep -q '^dashboard/' <<< "$changed" || [ "$manifests" = true ] || grep -q '^dashboard$' <<< "$changed"; then dashboard=true; fi
+                      if grep -q '^apps/vscode-extension/' <<< "$changed" || [ "$manifests" = true ]; then extension=true; fi
+                      if grep -q '^integrations/' <<< "$changed" || [ "$manifests" = true ]; then integrations=true; fi
+                      # bench exercises src/core through the benchmark harness
+                      if grep -qE '^(benchmarks/|src/)' <<< "$changed" || [ "$manifests" = true ]; then bench=true; fi
+                  fi
+                  echo "dashboard=$dashboard" >> "$GITHUB_OUTPUT"
+                  echo "extension=$extension" >> "$GITHUB_OUTPUT"
+                  echo "integrations=$integrations" >> "$GITHUB_OUTPUT"
+                  echo "bench=$bench" >> "$GITHUB_OUTPUT"
+
+
     static-analysis:
         runs-on: ubuntu-latest
+        if: github.event_name != 'push' || contains(github.event.head_commit.message, 'contrib-readme-action') == false
         timeout-minutes: 10
         steps:
             - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -48,6 +91,7 @@ jobs:
     # deep scan: the full registry rulesets catch injection, crypto, and
     # correctness patterns that the 4-rule local baseline does not.
     semgrep-registry:
+        if: github.event_name != 'push' || contains(github.event.head_commit.message, 'contrib-readme-action') == false
         runs-on: ubuntu-latest
         timeout-minutes: 20
         steps:
@@ -59,6 +103,7 @@ jobs:
             - run: semgrep scan --config p/typescript --config p/javascript --config p/security-audit --metrics=off --error src apps integrations tools
 
     core:
+        if: github.event_name != 'push' || contains(github.event.head_commit.message, 'contrib-readme-action') == false
         runs-on: ubuntu-latest
         timeout-minutes: 30
         steps:
@@ -81,6 +126,8 @@ jobs:
 
     integrations:
         runs-on: ubuntu-latest
+        needs: changes
+        if: (github.event_name != 'push' || contains(github.event.head_commit.message, 'contrib-readme-action') == false) && needs.changes.outputs.integrations == 'true'
         timeout-minutes: 30
         steps:
             - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -98,6 +145,8 @@ jobs:
 
     bench:
         runs-on: ubuntu-latest
+        needs: changes
+        if: (github.event_name != 'push' || contains(github.event.head_commit.message, 'contrib-readme-action') == false) && needs.changes.outputs.bench == 'true'
         timeout-minutes: 30
         steps:
             - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -114,6 +163,8 @@ jobs:
 
     dashboard:
         runs-on: ubuntu-latest
+        needs: changes
+        if: (github.event_name != 'push' || contains(github.event.head_commit.message, 'contrib-readme-action') == false) && needs.changes.outputs.dashboard == 'true'
         timeout-minutes: 20
         steps:
             - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -126,6 +177,8 @@ jobs:
 
     extension:
         runs-on: ubuntu-latest
+        needs: changes
+        if: (github.event_name != 'push' || contains(github.event.head_commit.message, 'contrib-readme-action') == false) && needs.changes.outputs.extension == 'true'
         timeout-minutes: 20
         steps:
             - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -144,6 +197,7 @@ jobs:
     # is informational while the known high-severity backlog is triaged;
     # only critical advisories fail the gate today.
     audit:
+        if: github.event_name != 'push' || contains(github.event.head_commit.message, 'contrib-readme-action') == false
         runs-on: ubuntu-latest
         timeout-minutes: 10
         steps:
